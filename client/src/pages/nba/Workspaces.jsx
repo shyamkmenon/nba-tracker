@@ -1,0 +1,154 @@
+// NBA criterion workspaces: every sub-criterion of C1–C9 for the selected CAY, with its owner, status and
+// expected marks. The totals are the first version of the score predictor.
+import { useEffect, useMemo, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { api } from '../../api.js';
+import { useCay, relYears } from '../../components/nba/Cay.jsx';
+
+const KIND = (s) => (s.obe ? ['obe', 'OBE tables'] : s.hasForm ? ['form', 'Data form'] : s.scoring.some((x) => x === 'FORMULA' || x === 'COUNT_SLAB') ? ['', 'Form to come'] : ['', 'Evidence']);
+const fmt = (n) => (Math.round(n * 100) / 100).toString();
+
+export default function Workspaces() {
+  const { cay } = useCay();
+  const [params, setParams] = useSearchParams();
+  const [d, setD] = useState(null);
+  const [err, setErr] = useState('');
+  const [msg, setMsg] = useState(null);
+  const [f, setF] = useState({ status: '', who: params.get('mine') ? 'me' : '', q: '' });
+  const [sel, setSel] = useState([]);
+  const [to, setTo] = useState('');
+  // which criteria are open (accordion): one at a time, remembered for this browser tab
+  const [open, setOpen] = useState(() => { try { return JSON.parse(sessionStorage.getItem('nba-open') || '[]'); } catch { return []; } });
+  const [many, setMany] = useState(false);
+  const setOpenSaved = (list) => { setOpen(list); try { sessionStorage.setItem('nba-open', JSON.stringify(list)); } catch { /* ignore */ } };
+  const flip = (code) => setOpenSaved(open.includes(code) ? open.filter((x) => x !== code) : (many ? [...open, code] : [code]));
+  const dept = params.get('id') || '';
+  const load = () => api(`/nba-work?cay=${encodeURIComponent(cay)}${dept ? `&department=${dept}` : ''}`).then((r) => { setD(r); setErr(''); }).catch((e) => setErr(e.message));
+  useEffect(() => { load(); setSel([]); }, [cay, dept]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const show = useMemo(() => {
+    if (!d) return [];
+    const q = f.q.trim().toLowerCase();
+    return d.criteria.map((c) => ({
+      ...c,
+      subs: c.subs.filter((s) => (!f.status || s.status === f.status)
+        && (!f.who || (f.who === 'me' ? s.owner?._id === d.me : f.who === 'none' ? !s.owner : s.owner?._id === f.who))
+        && (!q || `${s.code} ${s.title} ${s.owner?.name || ''}`.toLowerCase().includes(q)))
+    })).filter((c) => c.subs.length);
+  }, [d, f]);
+
+  if (err) return <><Head cay={cay} /><div className="notice error">{err}</div></>;
+  if (!d) return <><Head cay={cay} /><div className="empty">Loading…</div></>;
+  if (!d.criteria.length) return <><Head cay={cay} /><div className="notice info">The NBA criteria are not loaded yet. Open <Link to="/criteria">NBA structure</Link> to load them from the master sheet.</div></>;
+
+  const filtering = Boolean(f.status || f.who || f.q);
+  const mine = d.criteria.flatMap((c) => c.subs).filter((s) => s.owner?._id === d.me);
+  const toggle = (code) => setSel(sel.includes(code) ? sel.filter((x) => x !== code) : [...sel, code]);
+  async function assign() {
+    try { const r = await api('/nba-work/assign', { method: 'POST', body: { department: d.department, cay: d.cay, codes: sel, owner: to || null } }); setMsg({ t: 'ok', m: r.message }); setSel([]); load(); }
+    catch (e) { setMsg({ t: 'error', m: e.message }); }
+  }
+  const pct = d.total.max ? (d.total.expected / d.total.max) * 100 : 0;
+  return (
+    <>
+      <Head cay={d.cay} />
+      {d.departments.length > 1 && (
+        <label className="field" style={{ maxWidth: 360 }}>Department
+          <select value={d.department} onChange={(e) => { const p = new URLSearchParams(params); p.set('id', e.target.value); setParams(p); }}>
+            {d.departments.map((x) => <option key={x._id} value={x._id}>{x.code} · {x.name}</option>)}
+          </select>
+        </label>
+      )}
+      {msg && <div className={`notice ${msg.t}`} role="status">{msg.m}</div>}
+      <div className="tiles">
+        <div className="tile"><span>Expected score (so far)</span><b>{fmt(d.total.expected)}<span style={{ fontSize: 15, color: 'var(--muted)' }}> / {d.total.max}</span></b><div className="score-bar" aria-hidden="true"><span style={{ width: `${Math.min(100, pct)}%` }} /></div></div>
+        <div className="tile"><span>Marks in verified sub-criteria</span><b>{fmt(d.total.verified)}</b></div>
+        <button type="button" className="tile" style={{ textAlign: 'left', cursor: 'pointer' }} onClick={() => setF({ ...f, status: 'submitted' })}><span>Waiting for verification</span><b>{d.counts.submitted}</b></button>
+        <button type="button" className="tile" style={{ textAlign: 'left', cursor: 'pointer' }} onClick={() => setF({ ...f, status: 'returned' })}><span>Returned for correction</span><b>{d.counts.returned}</b></button>
+        <button type="button" className="tile" style={{ textAlign: 'left', cursor: 'pointer' }} onClick={() => setF({ ...f, status: 'not_started' })}><span>Not started</span><b>{d.counts.not_started}</b></button>
+        <button type="button" className="tile" style={{ textAlign: 'left', cursor: 'pointer' }} onClick={() => setF({ ...f, who: 'me', status: '' })}><span>Mine</span><b>{mine.length}</b></button>
+      </div>
+      <p className="muted" style={{ fontSize: 13, margin: 0 }}>The expected score adds, for each rubric part, the marks worked out by a data form or OBE table where there is one, else the owner's self-assessed marks. It grows as each criterion's data form is added.</p>
+
+      <div className="pills" style={{ alignItems: 'end' }}>
+        <label className="field">Status<select value={f.status} onChange={(e) => setF({ ...f, status: e.target.value })}><option value="">All</option>{Object.entries(d.statusText).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
+        <label className="field">Owner<select value={f.who} onChange={(e) => setF({ ...f, who: e.target.value })}><option value="">Everyone</option><option value="me">Mine</option><option value="none">No owner yet</option>{d.people.map((p) => <option key={p._id} value={p._id}>{p.name}</option>)}</select></label>
+        <label className="field" style={{ flex: '1 1 220px' }}>Find<input value={f.q} placeholder="code, title or name" onChange={(e) => setF({ ...f, q: e.target.value })} /></label>
+        {(f.status || f.who || f.q) && <button type="button" className="btn" onClick={() => setF({ status: '', who: '', q: '' })}>Clear</button>}
+      </div>
+
+      {d.canReview && sel.length > 0 && (
+        <div className="card" style={{ flexDirection: 'row', alignItems: 'end', flexWrap: 'wrap', gap: 10, position: 'sticky', top: 8, zIndex: 3 }}>
+          <b style={{ alignSelf: 'center' }}>{sel.length} selected</b>
+          <label className="field">Give them to<select value={to} onChange={(e) => setTo(e.target.value)}><option value="">— nobody (remove owner) —</option>{d.people.map((p) => <option key={p._id} value={p._id}>{p.name}{p.designation ? `, ${p.designation}` : ''}</option>)}</select></label>
+          <button type="button" className="btn primary" onClick={assign}>Assign</button>
+          <button type="button" className="btn" onClick={() => setSel([])}>Clear selection</button>
+        </div>
+      )}
+
+      <div className="pills" style={{ justifyContent: 'flex-end', marginTop: -4 }}>
+        <span className="muted" style={{ fontSize: 13, alignSelf: 'center' }}>{filtering ? 'Showing every criterion that has a match.' : 'Click a criterion to open it.'}</span>
+        <button type="button" className="btn small" onClick={() => { setMany(true); setOpenSaved(show.map((c) => c.code)); }}>Open all</button>
+        <button type="button" className="btn small" onClick={() => { setMany(false); setOpenSaved([]); }}>Close all</button>
+      </div>
+      {show.map((c) => {
+        const all = d.criteria.find((x) => x.code === c.code);
+        const isOpen = filtering || open.includes(c.code);
+        const n = (st) => all.subs.filter((s) => s.status === st).length;
+        const mineHere = all.subs.filter((s) => s.owner?._id === d.me).length;
+        return (
+          <section key={c.code} className={`card crit-card${isOpen ? ' is-open' : ''}`}>
+            <button type="button" className="crit-head" aria-expanded={isOpen} onClick={() => flip(c.code)} disabled={filtering}>
+              <span className="chev" aria-hidden="true">▸</span>
+              <h2>{c.code} · {c.title.replace(/\s*\(\d+\)\s*$/, '')}</h2>
+              <span className="crit-chips">
+                <span className="muted">{n('verified')} of {all.subs.length} verified</span>
+                {n('returned') > 0 && <span className="st st-returned">{n('returned')} returned</span>}
+                {n('submitted') > 0 && <span className="st st-submitted">{n('submitted')} to verify</span>}
+                {mineHere > 0 && <span className="kind form">{mineHere} mine</span>}
+              </span>
+              <span style={{ minWidth: 150, display: 'flex', alignItems: 'center', gap: 8 }}><div className="score-bar" style={{ flex: 1 }}><span style={{ width: `${Math.min(100, (all.expected / all.maxMarks) * 100)}%` }} /></div><b>{fmt(all.expected)} / {all.maxMarks}</b></span>
+            </button>
+            {isOpen && <div className="table-wrap" style={{ border: 0 }}>
+              <table className="ws-table">
+                <thead><tr>
+                  {d.canReview && <th style={{ width: 34 }}><input type="checkbox" aria-label={`Select all of ${c.code}`} checked={c.subs.every((s) => sel.includes(s.code))} onChange={(e) => setSel(e.target.checked ? [...new Set([...sel, ...c.subs.map((s) => s.code)])] : sel.filter((x) => !c.subs.some((s) => s.code === x)))} /></th>}
+                  <th style={{ width: 70 }}>Code</th><th>Sub-criterion</th><th>Type</th><th>Owner</th><th>Status</th><th className="num">Expected / max</th>
+                </tr></thead>
+                <tbody>
+                  {c.subs.map((s) => {
+                    const [k, label] = KIND(s);
+                    return (
+                      <tr key={s.code}>
+                        {d.canReview && <td><input type="checkbox" aria-label={`Select ${s.code}`} checked={sel.includes(s.code)} onChange={() => toggle(s.code)} /></td>}
+                        <td><b><Link to={`/nba/${s.code}`}>{s.code}</Link></b></td>
+                        <td><Link to={`/nba/${s.code}`} style={{ color: 'inherit', textDecoration: 'none' }}>{s.title}</Link>{s.status === 'returned' && s.remarks && <div style={{ fontSize: 12, color: 'var(--bad)' }}>Remark: {s.remarks}</div>}</td>
+                        <td><span className={`kind ${k}`}>{label}</span></td>
+                        <td>{s.owner ? s.owner.name : <span className="muted">—</span>}</td>
+                        <td><span className={`st st-${s.status}`}>{d.statusText[s.status]}</span></td>
+                        <td className="num">{s.expected || s.complete ? fmt(s.expected) : <span className="muted">–</span>} / {s.maxMarks}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>}
+          </section>
+        );
+      })}
+      {!show.length && <div className="empty">No sub-criterion matches the filter.</div>}
+    </>
+  );
+}
+
+function Head({ cay }) {
+  return (
+    <div className="page-head">
+      <div>
+        <h1>Criterion workspaces</h1>
+        <p className="sub">One workspace for each sub-criterion: data, expected marks, the written answer for the SAR / QAR, and its evidence.</p>
+        <p className="muted" style={{ fontSize: 13, marginTop: 4 }}>{relYears(cay, 4).map((y) => `${y.rel} ${y.label}`).join(' · ')} — change the CAY at the top right.</p>
+      </div>
+    </div>
+  );
+}

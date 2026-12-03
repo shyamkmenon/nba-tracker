@@ -1,0 +1,487 @@
+// One course file (mounted at /api/obe/offerings/:oid): overview and checklist, details and COs,
+// CO-WK, CO-PO and CO-PSO (PI ticks), justification, final mapping tables and the Word / PDF report.
+// Also /api/obe/my-courses (the faculty's list of course files).
+// Access as in the PHP module: the admin (super admin / department admin) and the coordinator change the
+// shared parts; division faculty and viewers (principal, HoD …) can read.
+import { Router } from 'express';
+import multer from 'multer';
+import mongoose from 'mongoose';
+import { z } from 'zod';
+import { Offering, CoMapping, CourseDocument, ObeLog, OutcomeSet, DepartmentOutcomes, Institution, Department, User, AcademicYear } from '../../models/index.js';
+import { asyncHandler, validate, httpError } from '../../middleware/common.js';
+import { ROLES, hasAnyRole, canManageDepartment, canReviewDepartment } from '../../utils/roles.js';
+import { rulesWith } from '../../services/obe/attainment.js';
+import { outcomeTree } from '../../services/obe/outcomes.js';
+import { pairAllowed, wkSuggests, piCount } from '../../services/obe/mapping.js';
+import { ACTIVITIES, ACTIVITY_KEYS } from '../../services/obe/activities.js';
+import { DIVISION_KEYS } from '../../services/obe/attainmentRun.js';
+import {
+  applicableAkeys, courseProgress, nextStep, setActivity, touchStep, statusOf, offeringTemplate, PAGE_OF, PAGE_OWNER, STATUS_LABELS
+} from '../../services/obe/checklist.js';
+import {
+  plainTree, plainCos, poWkOf, coWkOf, ticksOf, checkCos, recompute, missingJustifications, pruneUnsupported, visibleOutcomes,
+  applyPiTicks, justificationCells, applyJustifications, mappingReport, mappingReportBody, reportDocument, reportFilename,
+  REPORT_SECTIONS, DEFAULT_SECTIONS, divisionList, MIN_JUSTIFICATION_WORDS
+} from '../../services/obe/courseFile.js';
+import { wkAllowed } from '../../services/obe/mapping.js';
+import { letterSort } from '../../services/obe/offerings.js';
+import { DOC_TYPES, DIVISION_DOCS, pdfProblem, safeName, humanSize, currentDivision } from '../../services/obe/documents.js';
+import { saveFile, openFile } from '../../services/storage.js';
+import { syncObeTasks } from '../../services/obe/taskSync.js';
+import { LOCK_PAGES, LOCK_MESSAGE, lockedPages, isLocked, openRequests, requestProblem } from '../../services/obe/locks.js';
+import { notifyUser } from '../../services/notify.js';
+
+const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 50 * 1024 * 1024, files: 1 } });
+
+const router = Router({ mergeParams: true });
+export const myCoursesRouter = Router();
+const isId = (x) => mongoose.isValidObjectId(x);
+const S = (x) => String(x?._id ?? x ?? '');
+
+// ------------------------------------------------------------------ loading and access
+
+/** Coordinator, member (division faculty), viewer, or '' (no access). */
+export function roleIn(user, off) {
+  const uid = S(user._id);
+  if (S(off.coordinator) === uid) return 'coordinator';
+  if (off.divisions.some((d) => S(d.faculty) === uid)) return 'member';
+  // point 9: the HoD, PC, department admin and super admin monitor the course files; they view, not edit
+  if (canManageDepartment(user, off.department)) return 'viewer';
+  if (hasAnyRole(user, [ROLES.PRINCIPAL])) return 'viewer';
+  if (hasAnyRole(user, [ROLES.HOD, ROLES.VIEWER, ROLES.COORDINATOR, ROLES.OBE_COORDINATOR, ROLES.DEPT_ADMIN]) && S(user.departmentRef) === S(off.department)) return 'viewer';
+  return '';
+}
+
+export async function load(req) {
+  if (!isId(req.params.oid)) throw httpError(404, 'Course offering not found.');
+  const off = await Offering.findById(req.params.oid)
+    .populate({ path: 'course', select: 'code name ltpc semesterNo scheme', populate: { path: 'scheme', select: 'name' } })
+    .populate('category', 'code name template').populate('academicYear', 'label')
+    .populate('divisions.faculty', 'name designation').populate('coordinator', 'name designation').lean();
+  if (!off) throw httpError(404, 'Course offering not found.');
+  const role = roleIn(req.user, off);
+  if (!role) throw httpError(403, 'You are not assigned to this course.');
+  const [set, deptOut, inst, cells] = await Promise.all([
+    OutcomeSet.findById(off.outcomeSet).lean(),
+    DepartmentOutcomes.findOne({ department: off.department, outcomeSet: off.outcomeSet }).lean(),
+    Institution.findOne({ key: 'main' }).lean(),
+    CoMapping.find({ offering: off._id }).lean()
+  ]);
+  off.checklist = off.checklist || []; off.divisionChecklist = off.divisionChecklist || [];
+  const ctx = {
+    off, role,
+    canEdit: !off.isLocked && (role === 'admin' || role === 'coordinator'),
+    canReview: canReviewDepartment(req.user, off.department),
+    tree: plainTree(outcomeTree(set, deptOut)),
+    wks: [...(set?.wks || [])].sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0)).map((w) => ({ code: w.code, statement: w.statement || '' })),
+    rules: rulesWith(inst?.calcRules || {}),
+    cos: plainCos(off.cos),
+    cells: cells.map((c) => ({ coId: S(c.coId), outcomeId: S(c.outcomeId), piIds: (c.piIds || []).map(S), strength: c.strength, value: c.value ?? null, justification: c.justification ?? null })),
+    institutionName: inst?.name || '',
+    maxMb: inst?.maxUploadMb || 10
+  };
+  ctx.template = offeringTemplate(off.templateSnapshot, off.category?.template);
+  ctx.applicable = applicableAkeys(ACTIVITY_KEYS, ctx.template, off.divisions.length);
+  return ctx;
+}
+
+/** Changes to the shared parts: the coordinator or the admin, and not locked. page: refuse if that step was submitted (locked). */
+export function mustEdit(ctx, page = null) {
+  if (ctx.off.isLocked) throw httpError(403, 'This course file is locked by the admin. You can view it, not change it.');
+  if (!ctx.canEdit) throw httpError(403, 'This part of the course file is prepared by the coordinator.');
+  if (page && lockedPages(ctx.off)[page]) throw httpError(403, LOCK_MESSAGE);
+}
+
+/** Division letters in order, and the ones this user teaches (only those can be changed by them). */
+export const lettersOf = (off) => [...off.divisions].sort((a, b) => letterSort(a.letter, b.letter)).map((d) => d.letter);
+export function myDivisionsOf(ctx, user) {
+  // only the divisions the user teaches: everyone else (coordinator, PC, HoD, admins) views and monitors them
+  return [...ctx.off.divisions].filter((d) => S(d.faculty) === S(user._id)).map((d) => d.letter).sort(letterSort);
+}
+/** May the user change this division's parts? Only its own faculty member (and not when the course file is locked). */
+export const canEditDivision = (ctx, user, div) => !ctx.off.isLocked && div !== null && myDivisionsOf(ctx, user).includes(div);
+
+const cellKey = (c) => `${c.coId}|${c.outcomeId}`;
+
+/** Record an action in the course file's activity log (log_action). Never stops the request. */
+export function logAction(offeringId, user, action, detail = '') {
+  ObeLog.create({ offering: offeringId, user: user?._id ?? null, action, detail: String(detail).slice(0, 500) }).catch(() => {});
+}
+
+/** Write the cells that changed; remove cells of removed COs / outcomes. */
+async function saveCells(ctx, next) {
+  const old = new Map(ctx.cells.map((c) => [cellKey(c), c]));
+  const keep = new Set(next.map(cellKey));
+  const ops = [];
+  for (const c of next) {
+    const o = old.get(cellKey(c));
+    const same = o && o.strength === c.strength && o.value === c.value && o.justification === c.justification
+      && o.piIds.length === c.piIds.length && o.piIds.every((p, i) => p === c.piIds[i]);
+    if (same) continue;
+    ops.push({ updateOne: { filter: { offering: ctx.off._id, coId: c.coId, outcomeId: c.outcomeId }, update: { $set: { piIds: c.piIds, strength: c.strength, value: c.value, justification: c.justification } }, upsert: true } });
+  }
+  const gone = ctx.cells.filter((c) => !keep.has(cellKey(c)));
+  for (const c of gone) ops.push({ deleteOne: { filter: { offering: ctx.off._id, coId: c.coId, outcomeId: c.outcomeId } } });
+  if (ops.length) await CoMapping.bulkWrite(ops, { ordered: false });
+  ctx.cells = next;
+}
+
+/** refresh_mapping: bring stored values up to date (rules may have changed), unless locked. */
+export async function refresh(ctx) {
+  if (!ctx.off.isLocked && ctx.cos.length) await saveCells(ctx, recompute(ctx.cos, ctx.tree, ctx.cells, ctx.rules));
+}
+
+export async function saveChecklist(ctx, extra = {}) {
+  await Offering.updateOne({ _id: ctx.off._id }, { $set: { checklist: ctx.off.checklist, divisionChecklist: ctx.off.divisionChecklist, ...extra } });
+  syncObeTasks(ctx.off);                       // the course file's NBA tasks follow its steps (in the background)
+}
+
+export const progressOf = (ctx) => courseProgress(ctx.off.checklist, ctx.applicable, ctx.off.templateSnapshot);
+export const nextOf = (ctx, page) => nextStep(progressOf(ctx), page);
+
+/** The answer of every save: messages, the next page (after "Save and continue") and the new progress. */
+export const reply = (res, ctx, messages, next = null) => res.json({ ok: true, messages, next, progress: progressOf(ctx) });
+
+// ------------------------------------------------------------------ overview
+
+router.get('/', asyncHandler(async (req, res) => {
+  const ctx = await load(req);
+  const { off } = ctx;
+  const uid = S(req.user._id);
+  const ids = [...new Set([...off.checklist, ...off.divisionChecklist].map((r) => S(r.updatedBy)).concat((off.unlockRequests || []).map((r) => S(r.by))).filter(Boolean))];
+  const names = Object.fromEntries((await User.find({ _id: { $in: ids } }).select('name').lean()).map((u) => [S(u._id), u.name]));
+  const st = Object.fromEntries(off.checklist.map((r) => [r.akey, r]));
+  const checklist = ACTIVITIES.map((a) => {
+    const r = st[a.key] || {};
+    return { akey: a.key, label: a.label, status: r.status || 'not_started', remarks: r.remarks || null, updatedAt: r.updatedAt || null, updatedBy: names[S(r.updatedBy)] || '', applicable: ctx.applicable.includes(a.key), page: PAGE_OF[a.key] || null };
+  });
+  const divisions = [...off.divisions].sort((a, b) => letterSort(a.letter, b.letter)).map((d) => ({ letter: d.letter, faculty: d.faculty ? { _id: S(d.faculty), name: d.faculty.name } : null }));
+  const myDivisions = divisions.filter((d) => d.faculty?._id === uid).map((d) => d.letter);
+  const faculty = [];
+  const seen = new Set();
+  for (const d of divisions) if (d.faculty && !seen.has(d.faculty._id)) { seen.add(d.faculty._id); faculty.push({ name: d.faculty.name, coordinator: d.faculty._id === S(off.coordinator) }); }
+  if (off.coordinator && !seen.has(S(off.coordinator))) faculty.push({ name: off.coordinator.name, coordinator: true });
+  const poWk = poWkOf(ctx.tree);
+  res.json({
+    offering: {
+      _id: off._id, code: off.course?.code, name: off.course?.name, ltpc: off.course?.ltpc || '', scheme: off.course?.scheme?.name || '',
+      category: off.category?.name, categoryCode: off.category?.code, semesterNo: off.semesterNo, term: off.term, year: off.academicYear?.label,
+      batch: off.batch || '', isLocked: off.isLocked, divisions, coordinator: off.coordinator ? { _id: S(off.coordinator), name: off.coordinator.name } : null, department: off.department
+    },
+    role: ctx.role, canEdit: ctx.canEdit, canReview: ctx.canReview, myDivisions, faculty,
+    locked: lockedPages(off), lockPages: LOCK_PAGES,
+    requests: openRequests(off).map((r) => ({ _id: r._id, page: r.page, reason: r.reason, at: r.at, by: names[S(r.by)] || '' })),
+    // point 9: every division's plans, marks, results, survey and attainment at a glance (for monitoring)
+    monitor: divisions.map((d) => ({ letter: d.letter, faculty: d.faculty?.name || '', steps: DIVISION_KEYS.filter((k) => ctx.applicable.includes(k)).map((k) => {
+      const r = off.divisionChecklist.find((x) => x.division === d.letter && x.akey === k) || {};
+      return { akey: k, page: PAGE_OF[k], status: r.status || 'not_started', remarks: r.remarks || null };
+    }) })),
+    progress: progressOf(ctx), checklist, statusLabels: STATUS_LABELS, pageOwner: PAGE_OWNER,
+    cos: ctx.cos, missing: ctx.cos.length ? missingJustifications(ctx.cells) : 0,
+    used: ctx.cos.filter((c) => c.wks.length || ctx.cells.some((m) => m.coId === c.id && m.piIds.length)).map((c) => c.co_no),
+    ref: {
+      outcomes: ctx.tree.map((o) => ({ id: o.id, type: o.type, code: o.code, title: o.title, statement: o.statement, piCount: piCount(o) })),
+      wks: ctx.wks, poWk
+    },
+    rules: { map_levels: ctx.rules.map_levels, ignore_low_mapping: Boolean(ctx.rules.ignore_low_mapping) },
+    minWords: MIN_JUSTIFICATION_WORDS
+  });
+}));
+
+// ------------------------------------------------------------------ details and COs (details.php)
+
+router.put('/cos', validate(z.object({ count: z.union([z.string(), z.number()]).default(4), mode: z.enum(['draft', 'complete']).default('draft'), cos: z.array(z.object({ statement: z.string().default(''), bloom: z.string().default(''), kLevel: z.string().default('') })).default([]) })), asyncHandler(async (req, res) => {
+  const ctx = await load(req); mustEdit(ctx, 'details');
+  const complete = req.body.mode === 'complete';
+  const { rows, errors } = checkCos(req.body, complete);
+  if (errors.length) return res.status(400).json({ error: 'Not saved.', errors });
+  const old = Object.fromEntries((ctx.off.cos || []).map((c) => [c.coNo, c]));
+  const gone = (ctx.off.cos || []).filter((c) => c.coNo > rows.length && (c.wks?.length || ctx.cells.some((m) => m.coId === S(c._id) && m.piIds.length)));
+  const lockedLater = ['co_wk', 'co_pi_po', 'co_pi_pso', 'justification'].filter((k) => isLocked(ctx.off, k));
+  if (gone.length && lockedLater.length) throw httpError(403, `Removing ${gone.map((c) => `CO${c.coNo}`).join(', ')} would change mapping steps that are submitted and locked. Ask the HoD or PC to unlock those steps too.`);
+  const cos = rows.map((r) => {
+    const o = old[r.co_no];
+    return { _id: o?._id || new mongoose.Types.ObjectId(), coNo: r.co_no, statement: r.statement, bloom: r.bloom, kLevel: r.kLevel, wks: o?.wks || [] };
+  });
+  ctx.off.cos = cos;
+  ctx.cos = plainCos(cos);
+  const uid = req.user._id;
+  if (complete) { setActivity(ctx.off, 'course_info', 'submitted', null, uid); setActivity(ctx.off, 'cos', 'submitted', null, uid); }
+  else { touchStep(ctx.off, 'course_info', uid); touchStep(ctx.off, 'cos', uid); }
+  await saveChecklist(ctx, { cos });
+  await saveCells(ctx, recompute(ctx.cos, ctx.tree, ctx.cells, ctx.rules));      // removed COs lose their mappings
+  logAction(ctx.off._id, req.user, 'cos:save', `${cos.length} COs${complete ? ', completed' : ''}`);
+  reply(res, ctx, [{ t: 'ok', m: complete ? 'Course outcomes saved.' : 'Draft saved.' }], complete ? nextOf(ctx, 'details') : null);
+}));
+
+// ------------------------------------------------------------------ CO-WK (wk.php)
+
+router.put('/co-wk', validate(z.object({ wks: z.record(z.array(z.string())).default({}), mode: z.enum(['draft', 'complete']).default('draft') })), asyncHandler(async (req, res) => {
+  const ctx = await load(req); mustEdit(ctx, 'wk');
+  if (!ctx.cos.length) throw httpError(400, 'Enter the COs first under Details & COs.');
+  const valid = new Set(ctx.wks.map((w) => w.code));
+  const order = ctx.wks.map((w) => w.code);
+  const cos = (ctx.off.cos || []).map((c) => ({ ...c, wks: order.filter((code) => valid.has(code) && (req.body.wks[S(c._id)] || []).includes(code)) }));
+  ctx.off.cos = cos; ctx.cos = plainCos(cos);
+  const uid = req.user._id;
+  const messages = [];
+  const { cells, removed } = pruneUnsupported(ctx.cos, ctx.tree, ctx.cells);
+  if (removed && isLocked(ctx.off, 'co_pi_po')) throw httpError(403, `These WK changes would remove ${removed} PI tick(s) on the CO–PO page, which is submitted and locked. Ask the HoD or PC to unlock CO–PO mapping too.`);
+  if (removed) { touchStep(ctx.off, 'co_pi_po', uid); messages.push({ t: 'error', m: `${removed} PI tick(s) on the CO–PO page were removed because the WKs you chose no longer support those POs.` }); }
+  const complete = req.body.mode === 'complete';
+  const empty = ctx.cos.filter((c) => !c.wks.length);
+  if (complete && empty.length) {
+    touchStep(ctx.off, 'co_wk', uid);
+    messages.push({ t: 'error', m: `Saved, but not marked complete: ${empty.map((c) => `CO${c.co_no}`).join(', ')} has no WK ticked.` });
+  } else {
+    if (complete) setActivity(ctx.off, 'co_wk', 'submitted', null, uid); else touchStep(ctx.off, 'co_wk', uid);
+    if (!removed) messages.push({ t: 'ok', m: complete ? 'CO–WK mapping saved.' : 'Draft saved.' });
+  }
+  await saveChecklist(ctx, { cos });
+  await saveCells(ctx, recompute(ctx.cos, ctx.tree, cells, ctx.rules));
+  logAction(ctx.off._id, req.user, 'co_wk:save', removed ? `${removed} PI tick(s) removed` : '');
+  reply(res, ctx, messages, complete && !empty.length ? nextOf(ctx, 'wk') : null);
+}));
+
+// ------------------------------------------------------------------ CO-PO / CO-PSO (pi_mapping.php)
+
+const typeOf = (req) => {
+  const t = String(req.params.type).toUpperCase();
+  if (t !== 'PO' && t !== 'PSO') throw httpError(404, 'Not found.');
+  return t;
+};
+
+router.get('/mapping/:type', asyncHandler(async (req, res) => {
+  const type = typeOf(req);
+  const ctx = await load(req);
+  await refresh(ctx);
+  const { list, hidden } = visibleOutcomes(type, ctx.cos, ctx.tree);
+  const poWk = poWkOf(ctx.tree); const coWk = coWkOf(ctx.cos);
+  const allowed = wkAllowed(ctx.cos, coWk, poWk);
+  res.json({
+    type, hidden, cos: ctx.cos, canEdit: ctx.canEdit,
+    outcomes: list.map((o) => ({
+      ...o, piCount: piCount(o), wkLinked: Boolean(poWk[o.id]),
+      allowed: Object.fromEntries(ctx.cos.map((c) => [c.id, pairAllowed(allowed, poWk, c.id, o.id)])),
+      suggests: Object.fromEntries(ctx.cos.map((c) => [c.id, wkSuggests(coWk, poWk, c.id, o.id)]))
+    })),
+    ticks: ticksOf(ctx.cells),
+    rules: { map_levels: ctx.rules.map_levels, ignore_low_mapping: Boolean(ctx.rules.ignore_low_mapping) }
+  });
+}));
+
+router.put('/mapping/:type', validate(z.object({ ticks: z.record(z.array(z.string())).default({}), mode: z.enum(['draft', 'complete']).default('draft') })), asyncHandler(async (req, res) => {
+  const type = typeOf(req);
+  const ctx = await load(req); mustEdit(ctx, type.toLowerCase());
+  if (!ctx.cos.length) throw httpError(400, 'Enter the COs first under Details & COs.');
+  const akey = type === 'PO' ? 'co_pi_po' : 'co_pi_pso';
+  const base = recompute(ctx.cos, ctx.tree, ctx.cells, ctx.rules);
+  const before = missingJustifications(base);
+  const next = recompute(ctx.cos, ctx.tree, applyPiTicks(type, ctx.cos, ctx.tree, base, req.body.ticks), ctx.rules);
+  const uid = req.user._id;
+  const complete = req.body.mode === 'complete';
+  if (complete) setActivity(ctx.off, akey, 'submitted', null, uid); else touchStep(ctx.off, akey, uid);
+  // new mapping cells without a justification re-open the justification step
+  if (missingJustifications(next) > before && ['submitted', 'approved'].includes(statusOf(ctx.off, 'justification'))) touchStep(ctx.off, 'justification', uid);
+  await saveCells(ctx, next);
+  await saveChecklist(ctx);
+  logAction(ctx.off._id, req.user, `mapping:${type.toLowerCase()}`, complete ? 'completed' : 'draft');
+  reply(res, ctx, [{ t: 'ok', m: complete ? `CO–${type} mapping saved.` : 'Draft saved.' }], complete ? nextOf(ctx, type.toLowerCase()) : null);
+}));
+
+// ------------------------------------------------------------------ justification (justify.php)
+
+router.get('/justify', asyncHandler(async (req, res) => {
+  const ctx = await load(req);
+  await refresh(ctx);
+  res.json({ canEdit: ctx.canEdit, minWords: MIN_JUSTIFICATION_WORDS, cells: justificationCells(ctx.cos, ctx.tree, ctx.cells, ctx.wks) });
+}));
+
+router.put('/justify', validate(z.object({ texts: z.record(z.string()).default({}), mode: z.enum(['draft', 'complete']).default('draft') })), asyncHandler(async (req, res) => {
+  const ctx = await load(req); mustEdit(ctx, 'justify');
+  await refresh(ctx);
+  const need = justificationCells(ctx.cos, ctx.tree, ctx.cells, ctx.wks);
+  const { cells, short } = applyJustifications(ctx.cells, need, req.body.texts);
+  await saveCells(ctx, cells);
+  const complete = req.body.mode === 'complete';
+  const uid = req.user._id;
+  let messages; let next = null;
+  if (complete && short.length) {
+    touchStep(ctx.off, 'justification', uid);
+    messages = [{ t: 'error', m: `Saved, but not marked complete. These need at least ${MIN_JUSTIFICATION_WORDS} words: ${short.join(', ')}` }];
+  } else if (complete && !need.length) {
+    messages = [{ t: 'error', m: 'There are no mappings to justify yet.' }];
+  } else {
+    if (complete) setActivity(ctx.off, 'justification', 'submitted', null, uid); else touchStep(ctx.off, 'justification', uid);
+    messages = [{ t: 'ok', m: complete ? 'Justifications saved.' : 'Draft saved.' }];
+    if (complete) next = nextOf(ctx, 'justify');
+  }
+  await saveChecklist(ctx);
+  logAction(ctx.off._id, req.user, 'justification:save', complete ? 'completed' : 'draft');
+  reply(res, ctx, messages, next);
+}));
+
+// ------------------------------------------------------------------ final mapping and the report (final.php)
+
+router.get('/final', asyncHandler(async (req, res) => {
+  const ctx = await load(req);
+  await refresh(ctx);
+  res.json({
+    hasCos: ctx.cos.length > 0, report: mappingReport(ctx.cos, ctx.tree, ctx.cells, ctx.wks),
+    sections: REPORT_SECTIONS, defaultSections: DEFAULT_SECTIONS, ignoreLow: Boolean(ctx.rules.ignore_low_mapping),
+    next: nextOf(ctx, 'final')
+  });
+}));
+
+router.get('/final/download', asyncHandler(async (req, res) => {
+  const ctx = await load(req);
+  await refresh(ctx);
+  const kind = req.query.format === 'pdf' ? 'pdf' : 'word';
+  const sections = req.query.s ? String(req.query.s).split(',') : DEFAULT_SECTIONS;
+  const withAvg = req.query.avg !== '0';
+  const { off } = ctx;
+  const dept = await Department.findById(off.department).select('name').lean();
+  const faculty = [];
+  const seen = new Set();
+  for (const d of [...off.divisions].sort((a, b) => letterSort(a.letter, b.letter))) {
+    if (d.faculty && !seen.has(S(d.faculty))) { seen.add(S(d.faculty)); faculty.push({ name: d.faculty.name, designation: d.faculty.designation, coordinator: S(d.faculty) === S(off.coordinator) }); }
+  }
+  if (off.coordinator && !seen.has(S(off.coordinator))) faculty.unshift({ name: off.coordinator.name, designation: off.coordinator.designation, coordinator: true });
+  faculty.sort((a, b) => (b.coordinator - a.coordinator) || a.name.localeCompare(b.name));   // coordinator first, as in PHP (ORDER BY role)
+  const d = new Date();
+  const meta = {
+    institution: ctx.institutionName, department: dept?.name || '', code: off.course?.code || '', name: off.course?.name || '',
+    category: off.category?.name || '', ltpc: off.course?.ltpc || '', semester: off.semesterNo, scheme: off.course?.scheme?.name || '',
+    year: off.academicYear?.label || '', batchDivision: `${off.batch || ''} / ${divisionList(off.divisions)}`, faculty,
+    ignoreLow: Boolean(ctx.rules.ignore_low_mapping),
+    date: `${String(d.getDate()).padStart(2, '0')}-${String(d.getMonth() + 1).padStart(2, '0')}-${d.getFullYear()}`
+  };
+  const body = mappingReportBody(mappingReport(ctx.cos, ctx.tree, ctx.cells, ctx.wks), ctx.cos, ctx.wks, meta, sections, withAvg);
+  const name = reportFilename(meta.code);
+  const doc = reportDocument(body, 'CO-PO-PSO Mapping', name, kind);
+  if (kind === 'pdf') { res.type('html').send(doc); return; }
+  res.setHeader('Content-Type', 'application/msword; charset=utf-8');
+  res.setHeader('Content-Disposition', `attachment; filename="${name}.doc"`);
+  res.send(doc);
+}));
+
+// ------------------------------------------------------------------ request to unlock a submitted step
+
+/** The editor of a locked step asks the HoD / PC to unlock it for a correction. */
+router.post('/unlock-request', validate(z.object({ page: z.string(), reason: z.string().default('') })), asyncHandler(async (req, res) => {
+  const ctx = await load(req);
+  if (ctx.off.isLocked) throw httpError(403, 'This course file is locked by the admin. You can view it, not change it.');
+  if (!ctx.canEdit) throw httpError(403, 'This part of the course file is prepared by the coordinator.');
+  const problem = requestProblem(ctx.off, req.body.page, req.body.reason);
+  if (problem) throw httpError(400, problem);
+  const reason = req.body.reason.trim();
+  const akeys = LOCK_PAGES[req.body.page].filter((k) => isLocked(ctx.off, k));
+  await Offering.updateOne({ _id: ctx.off._id }, { $push: { unlockRequests: { page: req.body.page, akeys, reason, by: req.user._id, at: new Date(), status: 'open' } } });
+  logAction(ctx.off._id, req.user, 'unlock:request', `${req.body.page}: ${reason}`);
+  // tell the department's reviewers (HoD, PC, OBE coordinator, department admin)
+  const reviewers = await User.find({ departmentRef: ctx.off.department, isActive: true, roles: { $in: [ROLES.HOD, ROLES.COORDINATOR, ROLES.OBE_COORDINATOR, ROLES.DEPT_ADMIN] } });
+  const title = `Unlock request: ${ctx.off.course?.code} – ${ACTIVITIES.find((a) => a.key === akeys[0])?.label || req.body.page}`;
+  for (const u of reviewers) {
+    if (S(u._id) === S(req.user._id)) continue;
+    await notifyUser(u, { type: 'unlock_request', title, message: `${req.user.name} asks to correct "${title.split(' – ')[1]}" of ${ctx.off.course?.code}: ${reason}`, link: `/obe/review/${ctx.off._id}` }).catch(() => {});
+  }
+  res.json({ ok: true, messages: [{ t: 'ok', m: 'Request sent to the HoD and programme coordinator. You will be told when the step is unlocked.' }] });
+}));
+
+// ------------------------------------------------------------------ documents (docs.php, Uploads.php, download.php)
+
+const docView = (d, names) => ({ _id: d._id, originalName: d.originalName, versionNo: d.versionNo, size: humanSize(d.size), uploadedBy: names[S(d.uploadedBy)] || '', uploadedAt: d.uploadedAt });
+
+router.get('/docs', asyncHandler(async (req, res) => {
+  const ctx = await load(req);
+  const { off } = ctx;
+  const all = lettersOf(off); const mine = myDivisionsOf(ctx, req.user);
+  const div = currentDivision(all, mine, req.query.div, null);
+  const docs = await CourseDocument.find({ offering: off._id, docType: { $in: Object.keys(DOC_TYPES) } }).sort({ versionNo: -1 }).lean();
+  const names = Object.fromEntries((await User.find({ _id: { $in: [...new Set(docs.map((d) => S(d.uploadedBy)))] } }).select('name').lean()).map((u) => [S(u._id), u.name]));
+  const listOf = (type, d) => docs.filter((x) => x.docType === type && (type === 'syllabus' ? true : x.division === d)).map((x) => docView(x, names));
+  const row = (type, d) => (d === null || !DIVISION_DOCS.includes(type) ? off.checklist.find((r) => r.akey === type) : off.divisionChecklist.find((r) => r.akey === type && r.division === d)) || {};
+  const box = (type, d) => { const r = row(type, d); return { type, label: DOC_TYPES[type], list: listOf(type, d), status: r.status || 'not_started', remarks: r.remarks || null }; };
+  const facultyOf = Object.fromEntries(off.divisions.map((d) => [d.letter, d.faculty?.name || '']));
+  res.json({
+    div, divisions: all.map((l) => ({ letter: l, faculty: facultyOf[l] })), myDivisions: mine, maxMb: ctx.maxMb,
+    canEditCourse: ctx.canEdit, canEditDivision: canEditDivision(ctx, req.user, div),
+    syllabus: box('syllabus', null),
+    plans: DIVISION_DOCS.map((t) => box(t, div)),
+    all: all.map((l) => ({ letter: l, faculty: facultyOf[l], docs: DIVISION_DOCS.map((t) => { const b = box(t, l); return { type: t, current: b.list[0] || null, status: b.status }; }) })),
+    next: nextOf(ctx, 'docs')
+  });
+}));
+
+router.post('/docs', upload.single('file'), asyncHandler(async (req, res) => {
+  const ctx = await load(req);
+  const type = String(req.body.docType || '');
+  if (!DOC_TYPES[type]) throw httpError(400, 'Unknown document type.');
+  const perDiv = DIVISION_DOCS.includes(type);
+  const all = lettersOf(ctx.off);
+  const div = perDiv ? currentDivision(all, myDivisionsOf(ctx, req.user), req.body.div, null) : null;
+  const allowed = perDiv ? canEditDivision(ctx, req.user, div) : ctx.canEdit;
+  if (!allowed) throw httpError(403, perDiv ? `Only the faculty of division ${div} can upload this.` : 'Only the coordinator can upload the syllabus.');
+  const problem = pdfProblem(req.file?.buffer, ctx.maxMb);
+  if (problem) throw httpError(400, problem);
+  const name = safeName(req.file.originalname);
+  const storageId = await saveFile({ buffer: req.file.buffer, filename: name, contentType: 'application/pdf', bucketName: 'coursefiles', metadata: { offering: S(ctx.off._id), docType: type, division: div, uploadedBy: S(req.user._id) } });
+  const q = { offering: ctx.off._id, docType: type, division: div };
+  const last = await CourseDocument.findOne(q).sort({ versionNo: -1 }).select('versionNo').lean();
+  await CourseDocument.updateMany(q, { $set: { isCurrent: false } });
+  await CourseDocument.create({ ...q, originalName: name, storageId, mimeType: 'application/pdf', size: req.file.size, versionNo: (last?.versionNo || 0) + 1, isCurrent: true, uploadedBy: req.user._id, uploadedAt: new Date() });
+  setActivity(ctx.off, type, 'submitted', null, req.user._id, perDiv ? div : null);
+  await saveChecklist(ctx);
+  logAction(ctx.off._id, req.user, `doc:${type}`, `${name}${perDiv ? ` (division ${div})` : ''}`);
+  reply(res, ctx, [{ t: 'ok', m: `${DOC_TYPES[type]} uploaded${perDiv ? ` for division ${div}` : ''}.` }]);
+}));
+
+/** Sends a stored document, only to the course's faculty, viewers and the admin. ?dl=1 to download. */
+router.get('/docs/:docId/file', asyncHandler(async (req, res) => {
+  if (!isId(req.params.oid) || !isId(req.params.docId)) throw httpError(404, 'File not found.');
+  const off = await Offering.findById(req.params.oid).select('department coordinator divisions').lean();
+  if (!off) throw httpError(404, 'File not found.');
+  if (!roleIn(req.user, off)) throw httpError(403, 'You are not assigned to this course.');
+  const d = await CourseDocument.findOne({ _id: req.params.docId, offering: off._id }).lean();
+  if (!d) throw httpError(404, 'File not found.');
+  const name = d.originalName.replace(/["\r\n]/g, '');
+  res.setHeader('Content-Type', d.mimeType === 'application/pdf' ? 'application/pdf' : 'application/octet-stream');
+  const ascii = name.replace(/[^\x20-\x7E]/g, '_');   // header values must be plain ASCII; the real name goes in filename*
+  res.setHeader('Content-Disposition', `${req.query.dl === '1' ? 'attachment' : 'inline'}; filename="${ascii}"; filename*=UTF-8''${encodeURIComponent(name)}`);
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  openFile(d.storageId, 'coursefiles').on('error', () => { if (!res.headersSent) res.status(404).json({ error: 'The file is missing on the server. Tell the admin.' }); else res.end(); }).pipe(res);
+}));
+
+// ================================================================== my courses (dashboard.php)
+
+myCoursesRouter.get('/', asyncHandler(async (req, res) => {
+  const years = await AcademicYear.find().sort({ label: -1 }).lean();
+  const yearId = isId(req.query.year) ? req.query.year : (years.find((y) => y.isCurrent) || years[0])?._id;
+  const term = ['odd', 'even'].includes(req.query.term) ? req.query.term : null;
+  if (!yearId) return res.json({ years, year: null, courses: [] });
+  const uid = req.user._id;
+  const q = { academicYear: yearId };
+  if (term) q.term = term;
+  const all = req.query.all === '1' && (hasAnyRole(req.user, [ROLES.SUPERADMIN, ROLES.PRINCIPAL]) || req.user.departmentRef);
+  if (all) {
+    if (!hasAnyRole(req.user, [ROLES.SUPERADMIN, ROLES.PRINCIPAL])) q.department = req.user.departmentRef;
+  } else q.$or = [{ coordinator: uid }, { 'divisions.faculty': uid }];
+  const list = await Offering.find(q).populate('course', 'code name').populate('category', 'name template')
+    .populate('divisions.faculty', 'name').populate('coordinator', 'name').lean();
+  const courses = list.map((o) => {
+    const role = roleIn(req.user, o);
+    if (!role) return null;
+    const app = applicableAkeys(ACTIVITY_KEYS, offeringTemplate(o.templateSnapshot, o.category?.template), o.divisions.length);
+    const p = courseProgress(o.checklist, app, o.templateSnapshot);
+    return {
+      _id: o._id, code: o.course?.code, name: o.course?.name, category: o.category?.name, semesterNo: o.semesterNo, term: o.term,
+      coordinator: o.coordinator?.name || '', role,
+      divisions: [...o.divisions].sort((a, b) => letterSort(a.letter, b.letter)).map((d) => ({ letter: d.letter, faculty: d.faculty?.name || '' })),
+      mine: o.divisions.filter((d) => S(d.faculty) === S(uid)).map((d) => d.letter).sort(letterSort),
+      done: p.done, total: p.total, pct: p.pct
+    };
+  }).filter(Boolean).sort((a, b) => a.semesterNo - b.semesterNo || String(a.code).localeCompare(String(b.code)));
+  res.json({ years, year: String(yearId), courses, canSeeAll: Boolean(hasAnyRole(req.user, [ROLES.SUPERADMIN, ROLES.PRINCIPAL]) || hasAnyRole(req.user, [ROLES.DEPT_ADMIN, ROLES.HOD, ROLES.COORDINATOR, ROLES.OBE_COORDINATOR])) });
+}));
+
+export default router;

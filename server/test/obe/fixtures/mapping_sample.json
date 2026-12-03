@@ -1,0 +1,1129 @@
+{
+ "po": [
+  {
+   "code": "PO1",
+   "title": "Engineering Knowledge",
+   "statement": "Apply knowledge of mathematics, natural science, computing, engineering fundamentals and an engineering specialization as specified in WK1 to WK4 respectively to develop to the solution of complex engineering problems.",
+   "competencies": [
+    {
+     "code": "1.1",
+     "text": "Demonstrate competence in mathematical modeling.",
+     "pis": [
+      {
+       "code": "1.1.1",
+       "text": "Apply the knowledge of discrete structures, linear algebra, statistics and numerical techniques to solve problems.",
+       "sample": [
+        0,
+        1,
+        3
+       ]
+      },
+      {
+       "code": "1.1.2",
+       "text": "Apply the concepts of probability, statistics and queuing theory in modeling of computer-based systems, data and network protocols.",
+       "sample": []
+      }
+     ]
+    },
+    {
+     "code": "1.2",
+     "text": "Demonstrate competence in basic sciences",
+     "pis": [
+      {
+       "code": "1.2.1",
+       "text": "Apply laws of natural science to an engineering problem.",
+       "sample": []
+      }
+     ]
+    },
+    {
+     "code": "1.3",
+     "text": "Demonstrate competence in engineering fundamentals",
+     "pis": [
+      {
+       "code": "1.3.1",
+       "text": "Apply engineering fundamentals",
+       "sample": [
+        0,
+        2
+       ]
+      }
+     ]
+    },
+    {
+     "code": "1.4",
+     "text": "Demonstrate competence in specialized engineering knowledge to the program",
+     "pis": [
+      {
+       "code": "1.4.1",
+       "text": "Apply theory and principles of computer science and engineering to solve an engineering problem",
+       "sample": [
+        0,
+        2
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "PO2",
+   "title": "Problem Analysis",
+   "statement": "Identify, formulate, review research literature and analyze complex engineering problems reaching substantiated conclusions with consideration for sustainable development. (WK1 to WK4)",
+   "competencies": [
+    {
+     "code": "2.1",
+     "text": "Demonstrate an ability to identify and formulate complex engineering problem",
+     "pis": [
+      {
+       "code": "2.1.1",
+       "text": "Evaluate problem statements and identifies objectives",
+       "sample": [
+        0
+       ]
+      },
+      {
+       "code": "2.1.2",
+       "text": "Identify processes/modules/algorithms of a computer-based system and parameters to solve a problem",
+       "sample": [
+        0
+       ]
+      },
+      {
+       "code": "2.1.3",
+       "text": "Identify mathematical algorithmic knowledge that applies to a given problem",
+       "sample": [
+        0,
+        2
+       ]
+      }
+     ]
+    },
+    {
+     "code": "2.2",
+     "text": "Demonstrate an ability to formulate a solution plan and methodology for an engineering problem with due considerations for sustainable development",
+     "pis": [
+      {
+       "code": "2.2.1",
+       "text": "Reframe the computer-based system into interconnected subsystems",
+       "sample": []
+      },
+      {
+       "code": "2.2.2",
+       "text": "Identify functionalities and computing resources.",
+       "sample": []
+      },
+      {
+       "code": "2.2.3",
+       "text": "Identify existing solution/methods to solve the problem, including forming justified approximations and assumptions",
+       "sample": [
+        0,
+        1,
+        2
+       ]
+      },
+      {
+       "code": "2.2.4",
+       "text": "Compare and contrast alternative solution processes to select the best process that can also satisfy the technical, socio-economic and environmental dimensions of sustainability",
+       "sample": []
+      }
+     ]
+    },
+    {
+     "code": "2.3",
+     "text": "Demonstrate an ability to formulate and interpret a model",
+     "pis": [
+      {
+       "code": "2.3.1",
+       "text": "Able to apply computer engineering principles to formulate modules of a system with required applicability and performance.",
+       "sample": [
+        0,
+        1
+       ]
+      },
+      {
+       "code": "2.3.2",
+       "text": "Identify design constraints for required performance criteria.",
+       "sample": []
+      }
+     ]
+    },
+    {
+     "code": "2.4",
+     "text": "Demonstrate an ability to execute a solution process and analyze results",
+     "pis": [
+      {
+       "code": "2.4.1",
+       "text": "Applies engineering mathematics to implement the solution.",
+       "sample": [
+        0,
+        1
+       ]
+      },
+      {
+       "code": "2.4.2",
+       "text": "Analyze and interpret the results using contemporary tools.",
+       "sample": [
+        0,
+        3
+       ]
+      },
+      {
+       "code": "2.4.3",
+       "text": "Identify the limitations of the solution and sources/causes",
+       "sample": [
+        0
+       ]
+      },
+      {
+       "code": "2.4.4",
+       "text": "Arrive at conclusions with respect to the objectives.",
+       "sample": [
+        0
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "PO3",
+   "title": "Design/Development of Solutions",
+   "statement": "Design creative solutions for complex engineering problems and design/develop systems/components/processes to meet identified needs with consideration for the public health and safety, whole-life cost, net zero carbon, culture, society and environment as required. (WK5)",
+   "competencies": [
+    {
+     "code": "3.1",
+     "text": "Demonstrate an ability to define a complex/ open-ended problem in engineering terms",
+     "pis": [
+      {
+       "code": "3.1.1",
+       "text": "Able to define a precise problem statement with objectives and scope.",
+       "sample": []
+      },
+      {
+       "code": "3.1.2",
+       "text": "Able to identify and document system requirements from stakeholders.",
+       "sample": []
+      },
+      {
+       "code": "3.1.3",
+       "text": "Able to review state-of-the-art literature to synthesize system requirements.",
+       "sample": []
+      },
+      {
+       "code": "3.1.4",
+       "text": "Able to choose appropriate quality attributes as defined by ISO/IEC/IEEE standards.",
+       "sample": []
+      },
+      {
+       "code": "3.1.5",
+       "text": "Able to explore and synthesize system requirements considering larger social and professional concerns.",
+       "sample": []
+      },
+      {
+       "code": "3.1.6",
+       "text": "Able to develop Software Requirement Specifications (SRS).",
+       "sample": []
+      }
+     ]
+    },
+    {
+     "code": "3.2",
+     "text": "Demonstrate an ability to generate a diverse set of alternative design solutions",
+     "pis": [
+      {
+       "code": "3.2.1",
+       "text": "Able to explore design alternatives.",
+       "sample": [
+        0,
+        2
+       ]
+      },
+      {
+       "code": "3.2.2",
+       "text": "Able to produce a variety of potential design solutions suited to meet functional requirements.",
+       "sample": [
+        0,
+        1,
+        2
+       ]
+      },
+      {
+       "code": "3.2.3",
+       "text": "Able to identify suitable non-functional requirements for evaluation of alternate design solutions.",
+       "sample": [
+        1,
+        2
+       ]
+      }
+     ]
+    },
+    {
+     "code": "3.3",
+     "text": "Demonstrate an ability to select an optimal design scheme for further development",
+     "pis": [
+      {
+       "code": "3.3.1",
+       "text": "Able to perform systematic evaluation of the degree to which several design concepts meet the criteria.",
+       "sample": [
+        0,
+        1,
+        2
+       ]
+      },
+      {
+       "code": "3.3.2",
+       "text": "Consult with domain experts and stakeholders to select candidate engineering design solution for further development",
+       "sample": [
+        0,
+        2
+       ]
+      }
+     ]
+    },
+    {
+     "code": "3.4",
+     "text": "Demonstrate an ability to advance an engineering design with consideration for the public health and saftey, whole-life cost, net-zero carbon, culture, society and environment as required to defined end state",
+     "pis": [
+      {
+       "code": "3.4.1",
+       "text": "Able to refine architecture design into a detailed design within the existing constraints.",
+       "sample": [
+        1,
+        2
+       ]
+      },
+      {
+       "code": "3.4.2",
+       "text": "Able to implement and integrate the modules.",
+       "sample": [
+        0
+       ]
+      },
+      {
+       "code": "3.4.3",
+       "text": "Able to verify the functionalities and validate the design",
+       "sample": []
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "PO4",
+   "title": "Conduct Investigations of Complex Problems",
+   "statement": "Conduct investigations of complex engineering problems using research-based knowledge including design of experiments, modelling, analysis & interpretation of data to provide valid conclusions. (WK8).",
+   "competencies": [
+    {
+     "code": "4.1",
+     "text": "Demonstrate an ability to conduct investigations of technical issues consistent with their level of knowledge and understanding",
+     "pis": [
+      {
+       "code": "4.1.1",
+       "text": "Define a problem for purposes of investigation, its scope and importance",
+       "sample": [
+        2
+       ]
+      },
+      {
+       "code": "4.1.2",
+       "text": "Able to choose appropriate procedure/algorithm, dataset and test cases.",
+       "sample": []
+      },
+      {
+       "code": "4.1.3",
+       "text": "Able to choose appropriate hardware/software tools to conduct the experiment",
+       "sample": []
+      }
+     ]
+    },
+    {
+     "code": "4.2",
+     "text": "Demonstrate an ability to design experiments to solve open-ended problems",
+     "pis": [
+      {
+       "code": "4.2.1",
+       "text": "Design and develop appropriate procedures/methodologies based on the study objectives",
+       "sample": []
+      }
+     ]
+    },
+    {
+     "code": "4.3",
+     "text": "Demonstrate an ability to analyze data and reach a valid conclusion",
+     "pis": [
+      {
+       "code": "4.3.1",
+       "text": "Use appropriate procedures, tools and techniques to collect and analyze data",
+       "sample": []
+      },
+      {
+       "code": "4.3.2",
+       "text": "Critically analyze data for trends and correlations, stating possible errors and limitations",
+       "sample": []
+      },
+      {
+       "code": "4.3.3",
+       "text": "Represent data (in tabular and/or graphical forms) so as to facilitate analysis and explanation of the data, and drawing of conclusions",
+       "sample": []
+      },
+      {
+       "code": "4.3.4",
+       "text": "Synthesize information and knowledge about the problem from the raw data to reach appropriate conclusions",
+       "sample": []
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "PO5",
+   "title": "Engineering Tool Usage",
+   "statement": "Create, select and apply appropriate techniques, resources and modern engineering & IT tools, including prediction and modelling recognizing their limitations to solve complex engineering problems. (WK2 and WK6)",
+   "competencies": [
+    {
+     "code": "5.1",
+     "text": "Demonstrate an ability to identify/ create modern engineering tools, techniques and resources",
+     "pis": [
+      {
+       "code": "5.1.1",
+       "text": "Identify modern engineering tools, techniques and resources for engineering activities",
+       "sample": [
+        0,
+        3
+       ]
+      },
+      {
+       "code": "5.1.2",
+       "text": "Create/adapt/modify/extend tools and techniques to solve engineering problems",
+       "sample": []
+      }
+     ]
+    },
+    {
+     "code": "5.2",
+     "text": "Demonstrate an ability to select and apply discipline specific tools, techniques and resources",
+     "pis": [
+      {
+       "code": "5.2.1",
+       "text": "Identify the strengths and limitations of tools for (i) acquiring information, (ii) modeling and simulating, (iii) monitoring system performance, and (iv) creating engineering designs.",
+       "sample": [
+        0,
+        1,
+        2
+       ]
+      },
+      {
+       "code": "5.2.2",
+       "text": "Demonstrate proficiency in using discipline-specific tools",
+       "sample": [
+        0,
+        1,
+        2,
+        3
+       ]
+      }
+     ]
+    },
+    {
+     "code": "5.3",
+     "text": "Demonstrate an ability to evaluate the suitability and limitations of tools used to solve an engineering problem",
+     "pis": [
+      {
+       "code": "5.3.1",
+       "text": "Discuss limitations and validate tools, techniques and resources",
+       "sample": [
+        0,
+        1,
+        2
+       ]
+      },
+      {
+       "code": "5.3.2",
+       "text": "Verify the credibility of results from tool use with reference to the accuracy and limitations, and the assumptions inherent in their use.",
+       "sample": [
+        0
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "PO6",
+   "title": "The Engineer and The World",
+   "statement": "Analyze and evaluate societal and environmental aspects while solving complex engineering problems for its impact on sustainability with reference to economy, health, safety, legal framework, culture and environment. (WK1, WK5, and WK7).",
+   "competencies": [
+    {
+     "code": "6.1",
+     "text": "Demonstrate an ability to describe engineering roles in a broader context, e.g. pertaining to the environment, health, safety, legal and public welfare",
+     "pis": [
+      {
+       "code": "6.1.1",
+       "text": "Identify and describe various engineering roles; particularly as pertains to protection of the public and public interest at the global, regional and local level",
+       "sample": [
+        1
+       ]
+      }
+     ]
+    },
+    {
+     "code": "6.2",
+     "text": "Demonstrate an understanding of professional engineering regulations, legislation and standards",
+     "pis": [
+      {
+       "code": "6.2.1",
+       "text": "Interpret legislation, regulations, codes, and standards relevant to your discipline and explain its contribution to the protection of the public",
+       "sample": []
+      }
+     ]
+    },
+    {
+     "code": "6.3",
+     "text": "Demonstrate an understanding of the impact of engineering and industrial practices on social, environmental and in economic contexts",
+     "pis": [
+      {
+       "code": "6.3.1",
+       "text": "Identify risks/impacts in the life-cycle of an engineering product or activity",
+       "sample": []
+      },
+      {
+       "code": "6.3.2",
+       "text": "Understand the relationship between the technical, socio-economic and environmental dimensions of sustainability",
+       "sample": []
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "PO7",
+   "title": "Ethics",
+   "statement": "Apply ethical principles and commit to professional ethics, human values, diversity and inclusion; adhere to national & international laws. (WK9)",
+   "competencies": [
+    {
+     "code": "7.1",
+     "text": "Demonstrate an ability to recognize ethical dilemmas",
+     "pis": [
+      {
+       "code": "7.1.1",
+       "text": "Identify situations of unethical professional conduct and propose ethical alternatives",
+       "sample": []
+      }
+     ]
+    },
+    {
+     "code": "7.2",
+     "text": "Demonstrate an ability to apply the Code of Ethics",
+     "pis": [
+      {
+       "code": "7.2.1",
+       "text": "Identify tenets of the ASME professional code of ethics",
+       "sample": []
+      },
+      {
+       "code": "7.2.2",
+       "text": "Examine and apply moral & ethical principles to known case studies",
+       "sample": []
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "PO8",
+   "title": "Individual and Collaborative Team work",
+   "statement": "Function effectively as an individual, and as a member or leader in diverse/multi-disciplinary teams.",
+   "competencies": [
+    {
+     "code": "8.1",
+     "text": "Demonstrate an ability to form a team and define a role for each member",
+     "pis": [
+      {
+       "code": "8.1.1",
+       "text": "Recognize a variety of working and learning preferences; appreciate the value of diversity on a team",
+       "sample": []
+      },
+      {
+       "code": "8.1.2",
+       "text": "Implement the norms of practice (e.g. rules, roles, charters, agendas, etc.) of effective team work, to accomplish a goal.",
+       "sample": []
+      }
+     ]
+    },
+    {
+     "code": "8.2",
+     "text": "Demonstrate effective individual and team operations-- communication, problemsolving, conflict resolution and leadership skills",
+     "pis": [
+      {
+       "code": "8.2.1",
+       "text": "Demonstrate effective communication, problem-solving, conflict resolution and leadership skills",
+       "sample": []
+      },
+      {
+       "code": "8.2.2",
+       "text": "Treat other team members respectfully",
+       "sample": []
+      },
+      {
+       "code": "8.2.3",
+       "text": "Listen to other members",
+       "sample": []
+      },
+      {
+       "code": "8.2.4",
+       "text": "Maintain composure in difficult situations",
+       "sample": []
+      }
+     ]
+    },
+    {
+     "code": "8.3",
+     "text": "Demonstrate success in a team-based project",
+     "pis": [
+      {
+       "code": "8.3.1",
+       "text": "Present results as a team, with smooth integration of contributions from all individual efforts",
+       "sample": []
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "PO9",
+   "title": "Communication",
+   "statement": "Communicate effectively and inclusively within the engineering community and society at large, such as being able to comprehend and write effective reports and design documentation, make effective presentations considering cultural, language, and learning differences",
+   "competencies": [
+    {
+     "code": "9.1",
+     "text": "Demonstrate an ability to comprehend technical literature and document project work",
+     "pis": [
+      {
+       "code": "9.1.1",
+       "text": "Read, understand and interpret technical and non-technical information",
+       "sample": []
+      },
+      {
+       "code": "9.1.2",
+       "text": "Produce clear, well-constructed, and well-supported written engineering documents",
+       "sample": [
+        0
+       ]
+      },
+      {
+       "code": "9.1.3",
+       "text": "Create flow in a document or presentation - a logical progression of ideas so that the main point is clear",
+       "sample": []
+      }
+     ]
+    },
+    {
+     "code": "9.2",
+     "text": "Demonstrate competence in listening, speaking, and presentation",
+     "pis": [
+      {
+       "code": "9.2.1",
+       "text": "Listen to and comprehend information, instructions, and viewpoints of others",
+       "sample": []
+      },
+      {
+       "code": "9.2.2",
+       "text": "Deliver effective oral presentations to technical and non-technical audiences",
+       "sample": []
+      }
+     ]
+    },
+    {
+     "code": "9.3",
+     "text": "Demonstrate the ability to integrate different modes of communication",
+     "pis": [
+      {
+       "code": "9.3.1",
+       "text": "Create engineering-standard figures, reports and drawings to complement writing and presentations",
+       "sample": [
+        0
+       ]
+      },
+      {
+       "code": "9.3.2",
+       "text": "Use a variety of media effectively to convey a message in a document or a presentation",
+       "sample": []
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "PO10",
+   "title": "Project Management and Finance",
+   "statement": "Apply knowledge and understanding of engineering management principles and economic decision-making and apply these to one’s own work, as a member and leader in a team, and to manage projects and in multidisciplinary environments.",
+   "competencies": [
+    {
+     "code": "10.1",
+     "text": "Demonstrate an ability to evaluate the economic and financial performance of an engineering activity",
+     "pis": [
+      {
+       "code": "10.1.1",
+       "text": "Describe various economic and financial costs/benefits of an engineering activity",
+       "sample": []
+      },
+      {
+       "code": "10.1.2",
+       "text": "Analyze different forms of financial statements to evaluate the financial status of an engineering project",
+       "sample": []
+      }
+     ]
+    },
+    {
+     "code": "10.2",
+     "text": "Demonstrate an ability to compare and contrast the costs/benefits of alternate proposals for an engineering activity",
+     "pis": [
+      {
+       "code": "10.2.1",
+       "text": "Analyze and select the most appropriate proposal based on economic and financial considerations.",
+       "sample": []
+      }
+     ]
+    },
+    {
+     "code": "10.3",
+     "text": "Demonstrate an ability to plan/manage an engineering activity within time and budget constraints",
+     "pis": [
+      {
+       "code": "10.3.1",
+       "text": "Identify the tasks required to complete an engineering activity, and the resources required to complete the tasks.",
+       "sample": []
+      },
+      {
+       "code": "10.3.2",
+       "text": "Use project management tools to schedule an engineering project, so it is completed on time and on budget.",
+       "sample": []
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "PO11",
+   "title": "Life-Long Learning",
+   "statement": "Recognize the need for, and have the preparation and ability for i) independent and life-long learning ii) adaptability to new and emerging technologies and iii) critical thinking in the broadest context of technological change. (WK8)",
+   "competencies": [
+    {
+     "code": "11.1",
+     "text": "Demonstrate an ability to identify gaps in knowledge and a strategy to close these gaps",
+     "pis": [
+      {
+       "code": "11.1.1",
+       "text": "Describe the rationale for the requirement for continuing professional development",
+       "sample": []
+      },
+      {
+       "code": "11.1.2",
+       "text": "Identify deficiencies or gaps in knowledge and demonstrate an ability to source information to close this gap",
+       "sample": []
+      }
+     ]
+    },
+    {
+     "code": "11.2",
+     "text": "Demonstrate an ability to identify changing trends in engineering knowledge and practice",
+     "pis": [
+      {
+       "code": "11.2.1",
+       "text": "Identify historic points of technological advance in engineering that required practitioners to seek education in order to stay current",
+       "sample": []
+      },
+      {
+       "code": "11.2.2",
+       "text": "Recognize the need and be able to clearly explain why it is vitally important to keep current regarding new developments in your field",
+       "sample": []
+      }
+     ]
+    },
+    {
+     "code": "11.3",
+     "text": "Demonstrate an ability to identify and access sources for new information",
+     "pis": [
+      {
+       "code": "11.3.1",
+       "text": "Source and comprehend technical literature and other credible sources of information",
+       "sample": []
+      },
+      {
+       "code": "11.3.2",
+       "text": "Analyze sourced technical and popular information for feasibility, viability, sustainability, etc.",
+       "sample": []
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "pso": [
+  {
+   "code": "PSO1",
+   "title": "",
+   "statement": "To mould students to understand, analyze and develop computer technologies in the areas such as algorithms, system software, multimedia, web design, big data analytics and networking for efficient design of computer-based systems of varying complexity.",
+   "competencies": [
+    {
+     "code": "1.1",
+     "text": "Apply algorithmic and computational principles to solve computing.",
+     "pis": [
+      {
+       "code": "1.1.1",
+       "text": "Design algorithms and data structures for solving computing problems.",
+       "sample": [
+        0
+       ]
+      },
+      {
+       "code": "1.1.2",
+       "text": "Analyze the efficiency and correctness of algorithms.",
+       "sample": [
+        0
+       ]
+      },
+      {
+       "code": "1.1.3",
+       "text": "Implement algorithmic solutions using appropriate programming tools.",
+       "sample": [
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "code": "1.2",
+     "text": "Develop computer-based applications using modern computing technologies.",
+     "pis": [
+      {
+       "code": "1.2.1",
+       "text": "Design and develop multimedia and web-based applications",
+       "sample": [
+        1
+       ]
+      },
+      {
+       "code": "1.2.2",
+       "text": "Apply system software concepts in application development.",
+       "sample": [
+        1
+       ]
+      },
+      {
+       "code": "1.2.3",
+       "text": "Integrate databases, networking and software tools in application design.",
+       "sample": []
+      }
+     ]
+    },
+    {
+     "code": "1.3",
+     "text": "Apply advanced computing technologies to design complex computer-based systems.",
+     "pis": [
+      {
+       "code": "1.3.1",
+       "text": "Apply big data analytics techniques for solving data-driven problems.",
+       "sample": [
+        2,
+        3
+       ]
+      },
+      {
+       "code": "1.3.2",
+       "text": "Design and implement networking solutions for distributed systems.",
+       "sample": []
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "PSO2",
+   "title": "",
+   "statement": "To enhance knowledge in the evolutionary changes in computing and apply standard practices and strategies in software project development using open-ended programming environments in order to deliver a quality product for business success and meet the future challenges.",
+   "competencies": [
+    {
+     "code": "2.1",
+     "text": "Understand emerging trends and evolutionary changes in computing.",
+     "pis": [
+      {
+       "code": "2.1.1",
+       "text": "Able to identify and explain emerging computing technologies and trends.",
+       "sample": [
+        2
+       ]
+      },
+      {
+       "code": "2.1.2",
+       "text": "Able to analyze the impact of evolving technologies on software development and business applications.",
+       "sample": [
+        2
+       ]
+      },
+      {
+       "code": "2.1.3",
+       "text": "Able to adapt modern tools and technologies for developing computing solutions.",
+       "sample": []
+      }
+     ]
+    },
+    {
+     "code": "2.2",
+     "text": "Apply standard software engineering practices in software project development.",
+     "pis": [
+      {
+       "code": "2.2.1",
+       "text": "Apply Software Development Life Cycle (SDLC) models in project development.",
+       "sample": []
+      },
+      {
+       "code": "2.2.2",
+       "text": "Develop and document software requirements and system design.",
+       "sample": []
+      },
+      {
+       "code": "2.2.3",
+       "text": "Follow coding standards, version control and documentation practices.",
+       "sample": []
+      }
+     ]
+    },
+    {
+     "code": "2.3",
+     "text": "Develop quality software products using open-ended programming environments.",
+     "pis": [
+      {
+       "code": "2.3.1",
+       "text": "Use open-ended programming environments and development frameworks.",
+       "sample": [
+        3
+       ]
+      },
+      {
+       "code": "2.3.2",
+       "text": "Implement testing, debugging and quality assurance techniques.",
+       "sample": []
+      },
+      {
+       "code": "2.3.3",
+       "text": "Develop reliable and scalable software solutions to meet business needs.",
+       "sample": []
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "PSO3",
+   "title": "",
+   "statement": "To enable students to employ modern computer languages, environments, and platforms for creating innovative career paths to be an entrepreneur with social accountability.",
+   "competencies": [
+    {
+     "code": "3.1",
+     "text": "Utilize modern programming languages and development environments for application development",
+     "pis": [
+      {
+       "code": "3.1.1",
+       "text": "Deploy applications using modern computing platforms.",
+       "sample": []
+      }
+     ]
+    },
+    {
+     "code": "3.2",
+     "text": "Develop innovative computing solutions for real-world problems.",
+     "pis": [
+      {
+       "code": "3.2.1",
+       "text": "Identify real-world problems that require computing solutions.",
+       "sample": [
+        3
+       ]
+      },
+      {
+       "code": "3.2.2",
+       "text": "Design innovative software products or services.",
+       "sample": []
+      },
+      {
+       "code": "3.2.3",
+       "text": "Apply computing technologies to address societal needs.",
+       "sample": []
+      }
+     ]
+    },
+    {
+     "code": "3.3",
+     "text": "Apply entrepreneurial thinking and social responsibility in computing solutions.",
+     "pis": [
+      {
+       "code": "3.3.1",
+       "text": "Develop technology-based entrepreneurial ideas.",
+       "sample": []
+      },
+      {
+       "code": "3.3.2",
+       "text": "Evaluate the feasibility and impact of technology-based products.",
+       "sample": []
+      },
+      {
+       "code": "3.3.3",
+       "text": "Demonstrate social and ethical responsibility while developing computing solutions.",
+       "sample": []
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "wk": [
+  {
+   "code": "WK1",
+   "text": "A systematic, theory-based understanding of the natural sciences applicable to the discipline and awareness of relevant social sciences. (Natural sciences are branches of science that study the natural world and phenomena through observation and experimentation. They include physical sciences (like physics, chemistry, and astronomy), life sciences (biology), and earth sciences (geology). The main goal is to describe, understand, and predict natural phenomena based on empirical evidence and the use of the scientific method.)"
+  },
+  {
+   "code": "WK2",
+   "text": "Conceptually-based mathematics, numerical analysis, data analysis, statistics and formal aspects of computer and information science to support detailed analysis and modelling applicable to the discipline. (Engineers must use math, numerical methods, data analysis, statistics, and computer science concepts to study problems in detail and build models that represent how systems work.)"
+  },
+  {
+   "code": "WK3",
+   "text": "A systematic, theory-based formulation of engineering fundamentals required in the engineering discipline. (Engineers need the core basics of their field, explained in an organized way using scientific theory, so they can understand and solve engineering problems correctly.)"
+  },
+  {
+   "code": "WK4",
+   "text": "Engineering specialist knowledge that provides theoretical frameworks and bodies of knowledge for the accepted practice areas in the engineering discipline; much is at theforefront of the discipline. (Engineers must know the advanced concepts and theories of their specialization. These ideas guide how work is done in the field and are often the latest, most modern knowledge used by professionals.)"
+  },
+  {
+   "code": "WK5",
+   "text": "Knowledge, including efficient resource use, environmental impacts, whole-life cost, re-use of resources, net zero carbon, and similar concepts, that supports engineering design and operations in a practice area."
+  },
+  {
+   "code": "WK6",
+   "text": "Knowledge of engineering practice (technology) in the practice areas in the engineering discipline."
+  },
+  {
+   "code": "WK7",
+   "text": "Knowledge of the role of engineering in society and identified issues in engineering practice in the discipline, such as the professional responsibility of an engineer to public safety and sustainable development."
+  },
+  {
+   "code": "WK8",
+   "text": "Engagement with selected knowledge in the current research literature of the discipline, awareness of the power of critical thinking and creative approaches to evaluate emerging issues."
+  },
+  {
+   "code": "WK9",
+   "text": "Ethics, inclusive behavior and conduct. Knowledge of professional ethics, responsibilities, and norms of engineering practice. Awareness of the need for diversity by reason of ethnicity, gender, age, physical ability etc. with mutual understanding andrespect, and of inclusive attitudes."
+  }
+ ],
+ "sampleCOs": [
+  {
+   "text": "Describe the working principles of graphics devices and demonstrate line drawing, circle drawing, and polygon filling algorithms.",
+   "wk": [
+    0,
+    1,
+    2,
+    3,
+    5
+   ]
+  },
+  {
+   "text": "Demonstrate geometric representations, transformations on 2D and 3D objects, clipping algorithms, and projection techniques in computer graphics.",
+   "wk": [
+    0,
+    1,
+    2,
+    3,
+    5
+   ]
+  },
+  {
+   "text": "Summarize visible surface detection methods and explain the concepts of digital image representation and image processing.",
+   "wk": [
+    0,
+    1,
+    2,
+    3,
+    5,
+    7
+   ]
+  },
+  {
+   "text": "Apply concepts of pixel relationships and solve image enhancement and segmentation problems using spatial domain techniques.",
+   "wk": [
+    0,
+    1,
+    2,
+    3,
+    5,
+    7
+   ]
+  }
+ ],
+ "excelFinal": [
+  [
+   2,
+   3,
+   2,
+   " ",
+   3,
+   null,
+   null,
+   null,
+   1,
+   null,
+   null,
+   2,
+   " ",
+   " "
+  ],
+  [
+   1,
+   1,
+   1,
+   " ",
+   2,
+   1,
+   null,
+   null,
+   null,
+   null,
+   null,
+   1,
+   " ",
+   " "
+  ],
+  [
+   2,
+   1,
+   2,
+   1,
+   2,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   1,
+   2,
+   " "
+  ],
+  [
+   1,
+   " ",
+   " ",
+   " ",
+   2,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   1,
+   " ",
+   1
+  ]
+ ]
+}

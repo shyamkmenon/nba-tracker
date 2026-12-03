@@ -1,0 +1,376 @@
+{
+ "THEORY": {
+  "label": "CO attainment",
+  "weight": 1,
+  "children": [
+   {
+    "label": "Direct",
+    "weight": 0.8,
+    "children": [
+     {
+      "label": "Internal",
+      "weight": 0.4,
+      "children": [
+       {
+        "key": "cat1",
+        "label": "Internal exam 1",
+        "weight": 0.4,
+        "input": "items"
+       },
+       {
+        "key": "cat2",
+        "label": "Internal exam 2",
+        "weight": 0.4,
+        "input": "items"
+       },
+       {
+        "key": "assignment",
+        "label": "Assignments",
+        "weight": 0.2,
+        "input": "items",
+        "multiple": true,
+        "split": {
+         "2": [
+          0.5,
+          0.5
+         ],
+         "3": [
+          0.4,
+          0.4,
+          0.2
+         ],
+         "4": [
+          0.3,
+          0.3,
+          0.2,
+          0.2
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "key": "university",
+      "label": "University result",
+      "weight": 0.6,
+      "input": "university_grade"
+     }
+    ]
+   },
+   {
+    "key": "survey",
+    "label": "Course exit survey",
+    "weight": 0.2,
+    "input": "survey"
+   }
+  ]
+ },
+ "LAB": {
+  "label": "CO attainment",
+  "weight": 1,
+  "children": [
+   {
+    "label": "Direct",
+    "weight": 0.8,
+    "children": [
+     {
+      "key": "experiments",
+      "label": "Experiments (internal)",
+      "weight": 0.7,
+      "input": "items"
+     },
+     {
+      "key": "endsem",
+      "label": "End-semester lab exam",
+      "weight": 0.3,
+      "input": "university_mark"
+     }
+    ]
+   },
+   {
+    "key": "survey",
+    "label": "Course exit survey",
+    "weight": 0.2,
+    "input": "survey"
+   }
+  ]
+ },
+ "SEMINAR": {
+  "label": "CO attainment",
+  "weight": 1,
+  "children": [
+   {
+    "label": "Direct",
+    "weight": 0.8,
+    "children": [
+     {
+      "key": "presentation",
+      "label": "Presentation",
+      "weight": 0.4,
+      "input": "items"
+     },
+     {
+      "key": "viva",
+      "label": "Viva",
+      "weight": 0.3,
+      "input": "items"
+     },
+     {
+      "key": "report",
+      "label": "Report",
+      "weight": 0.3,
+      "input": "items"
+     }
+    ]
+   },
+   {
+    "key": "survey",
+    "label": "Course exit survey",
+    "weight": 0.2,
+    "input": "survey"
+   }
+  ]
+ },
+ "DESIGN_PROJECT": {
+  "label": "CO attainment",
+  "weight": 1,
+  "children": [
+   {
+    "label": "Direct",
+    "weight": 0.8,
+    "children": [
+     {
+      "key": "review1",
+      "label": "First review",
+      "weight": 0.2,
+      "input": "items"
+     },
+     {
+      "key": "review2",
+      "label": "Second review",
+      "weight": 0.2,
+      "input": "items"
+     },
+     {
+      "key": "final_review",
+      "label": "Final review",
+      "weight": 0.6,
+      "input": "items"
+     }
+    ]
+   },
+   {
+    "key": "survey",
+    "label": "Course exit survey",
+    "weight": 0.2,
+    "input": "survey"
+   }
+  ]
+ },
+ "PROJECT_PRELIM": {
+  "label": "CO attainment",
+  "weight": 1,
+  "children": [
+   {
+    "label": "Direct",
+    "weight": 0.8,
+    "children": [
+     {
+      "key": "supervisor",
+      "label": "Evaluation by supervisor",
+      "weight": 0.4,
+      "input": "items"
+     },
+     {
+      "key": "board",
+      "label": "Evaluation by board",
+      "weight": 0.6,
+      "input": "items"
+     }
+    ]
+   },
+   {
+    "key": "survey",
+    "label": "Course exit survey",
+    "weight": 0.2,
+    "input": "survey"
+   }
+  ]
+ },
+ "FINAL_PROJECT": {
+  "label": "CO attainment",
+  "weight": 1,
+  "children": [
+   {
+    "label": "Direct",
+    "weight": 0.8,
+    "children": [
+     {
+      "key": "progress1",
+      "label": "Progress assessment 1",
+      "weight": 0.1,
+      "input": "items"
+     },
+     {
+      "key": "progress2",
+      "label": "Progress assessment 2",
+      "weight": 0.1,
+      "input": "items"
+     },
+     {
+      "key": "report",
+      "label": "Report",
+      "weight": 0.3,
+      "input": "items"
+     },
+     {
+      "key": "final_review",
+      "label": "Final review",
+      "weight": 0.5,
+      "input": "items"
+     }
+    ]
+   },
+   {
+    "key": "survey",
+    "label": "Course exit survey",
+    "weight": 0.2,
+    "input": "survey"
+   }
+  ]
+ },
+ "COMP_VIVA": {
+  "label": "CO attainment",
+  "weight": 1,
+  "children": [
+   {
+    "label": "Direct",
+    "weight": 0.8,
+    "children": [
+     {
+      "key": "exam",
+      "label": "Written exam",
+      "weight": 0.5,
+      "input": "items"
+     },
+     {
+      "key": "viva",
+      "label": "Viva",
+      "weight": 0.5,
+      "input": "items"
+     }
+    ]
+   },
+   {
+    "key": "survey",
+    "label": "Course exit survey",
+    "weight": 0.2,
+    "input": "survey"
+   }
+  ]
+ },
+ "LAB_EMBEDDED": {
+  "label": "CO attainment",
+  "weight": 1,
+  "children": [
+   {
+    "label": "Direct",
+    "weight": 0.8,
+    "children": [
+     {
+      "label": "Internal",
+      "weight": 0.4,
+      "children": [
+       {
+        "key": "cat1",
+        "label": "Internal exam 1",
+        "weight": 0.3,
+        "input": "items"
+       },
+       {
+        "key": "cat2",
+        "label": "Internal exam 2",
+        "weight": 0.3,
+        "input": "items"
+       },
+       {
+        "key": "assignment",
+        "label": "Assignments",
+        "weight": 0.1,
+        "input": "items",
+        "multiple": true
+       },
+       {
+        "key": "experiments",
+        "label": "Lab experiments",
+        "weight": 0.3,
+        "input": "items"
+       }
+      ]
+     },
+     {
+      "key": "university",
+      "label": "University result",
+      "weight": 0.6,
+      "input": "university_grade"
+     }
+    ]
+   },
+   {
+    "key": "survey",
+    "label": "Course exit survey",
+    "weight": 0.2,
+    "input": "survey"
+   }
+  ]
+ },
+ "PBL": {
+  "label": "CO attainment",
+  "weight": 1,
+  "children": [
+   {
+    "label": "Direct",
+    "weight": 0.8,
+    "children": [
+     {
+      "label": "Internal",
+      "weight": 0.4,
+      "children": [
+       {
+        "key": "cat1",
+        "label": "Internal exam 1",
+        "weight": 0.3,
+        "input": "items"
+       },
+       {
+        "key": "cat2",
+        "label": "Internal exam 2",
+        "weight": 0.3,
+        "input": "items"
+       },
+       {
+        "key": "pbl",
+        "label": "PBL activity / project",
+        "weight": 0.4,
+        "input": "items",
+        "multiple": true
+       }
+      ]
+     },
+     {
+      "key": "university",
+      "label": "University result",
+      "weight": 0.6,
+      "input": "university_grade"
+     }
+    ]
+   },
+   {
+    "key": "survey",
+    "label": "Course exit survey",
+    "weight": 0.2,
+    "input": "survey"
+   }
+  ]
+ }
+}

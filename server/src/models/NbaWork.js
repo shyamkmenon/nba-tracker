@@ -1,0 +1,48 @@
+// NBA criterion workspaces (N1).
+//
+// One WORKSPACE per department, CAY and sub-criterion: who owns it, its status, the self-assessed marks of each
+// rubric part, the written answer (narrative) and the evidence picked for it.
+// Number data is kept per ACTUAL academic year (NbaYearData), not per "CAYm1": a number entered for 2025-26 is
+// CAYm1 when 2026-27 is the CAY and CAYm2 when 2027-28 is the CAY, without entering it again.
+import mongoose from 'mongoose';
+import { tracked } from './plugins/tracked.js';
+
+const { ObjectId } = mongoose.Schema.Types;
+
+export const WS_STATUSES = ['not_started', 'draft', 'submitted', 'verified', 'returned'];
+
+const partMarkSchema = new mongoose.Schema({
+  part: { type: String, required: true },          // rubric part "A", "B" … or "-"
+  marks: { type: Number, default: null },          // self-assessed (null = not given yet)
+  note: { type: String, default: '' }              // why these marks (for the reviewer)
+}, { _id: false });
+
+const workspaceSchema = new mongoose.Schema({
+  department: { type: ObjectId, ref: 'Department', required: true },
+  cay: { type: String, required: true },           // "2026-27"
+  code: { type: String, required: true },          // sub-criterion "4.1"
+  owner: { type: ObjectId, ref: 'User', default: null },
+  status: { type: String, enum: WS_STATUSES, default: 'not_started' },
+  partMarks: { type: [partMarkSchema], default: [] },
+  narrative: { type: String, default: '' },
+  evidence: { type: [ObjectId], ref: 'Evidence', default: [] },
+  remarks: { type: String, default: '' },          // the reviewer's last remark
+  submittedBy: { type: ObjectId, ref: 'User', default: null }, submittedAt: { type: Date, default: null },
+  verifiedBy: { type: ObjectId, ref: 'User', default: null }, verifiedAt: { type: Date, default: null },
+  history: [{ at: { type: Date, default: Date.now }, by: { type: ObjectId, ref: 'User' }, action: String, note: String }]
+}, { timestamps: true });
+workspaceSchema.index({ department: 1, cay: 1, code: 1 }, { unique: true });
+workspaceSchema.plugin(tracked, { name: 'NbaWorkspace' });
+
+const yearDataSchema = new mongoose.Schema({
+  department: { type: ObjectId, ref: 'Department', required: true },
+  code: { type: String, required: true },          // sub-criterion
+  year: { type: String, required: true },          // actual academic year "2025-26"
+  values: { type: mongoose.Schema.Types.Mixed, default: {} },
+  updatedBy: { type: ObjectId, ref: 'User', default: null }
+}, { timestamps: true, minimize: false });
+yearDataSchema.index({ department: 1, code: 1, year: 1 }, { unique: true });
+yearDataSchema.plugin(tracked, { name: 'NbaYearData' });
+
+export const NbaWorkspace = mongoose.model('NbaWorkspace', workspaceSchema, 'nbaworkspaces');
+export const NbaYearData = mongoose.model('NbaYearData', yearDataSchema, 'nbayeardata');

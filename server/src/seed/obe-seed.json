@@ -1,0 +1,1504 @@
+{
+    "source": "OBE module database/02_seed.sql (PHP), templates upgraded to the Direct/Indirect shape",
+    "outcomeSet": {
+        "name": "NBA 2025 (11 POs)",
+        "wks": [
+            {
+                "code": "WK1",
+                "statement": "A systematic, theory-based understanding of the natural sciences applicable to the discipline and awareness of relevant social sciences. (Natural sciences are branches of science that study the natural world and phenomena through observation and experimentation. They include physical sciences (like physics, chemistry, and astronomy), life sciences (biology), and earth sciences (geology). The main goal is to describe, understand, and predict natural phenomena based on empirical evidence and the use of the scientific method.)"
+            },
+            {
+                "code": "WK2",
+                "statement": "Conceptually-based mathematics, numerical analysis, data analysis, statistics and formal aspects of computer and information science to support detailed analysis and modelling applicable to the discipline. (Engineers must use math, numerical methods, data analysis, statistics, and computer science concepts to study problems in detail and build models that represent how systems work.)"
+            },
+            {
+                "code": "WK3",
+                "statement": "A systematic, theory-based formulation of engineering fundamentals required in the engineering discipline. (Engineers need the core basics of their field, explained in an organized way using scientific theory, so they can understand and solve engineering problems correctly.)"
+            },
+            {
+                "code": "WK4",
+                "statement": "Engineering specialist knowledge that provides theoretical frameworks and bodies of knowledge for the accepted practice areas in the engineering discipline; much is at theforefront of the discipline. (Engineers must know the advanced concepts and theories of their specialization. These ideas guide how work is done in the field and are often the latest, most modern knowledge used by professionals.)"
+            },
+            {
+                "code": "WK5",
+                "statement": "Knowledge, including efficient resource use, environmental impacts, whole-life cost, re-use of resources, net zero carbon, and similar concepts, that supports engineering design and operations in a practice area."
+            },
+            {
+                "code": "WK6",
+                "statement": "Knowledge of engineering practice (technology) in the practice areas in the engineering discipline."
+            },
+            {
+                "code": "WK7",
+                "statement": "Knowledge of the role of engineering in society and identified issues in engineering practice in the discipline, such as the professional responsibility of an engineer to public safety and sustainable development."
+            },
+            {
+                "code": "WK8",
+                "statement": "Engagement with selected knowledge in the current research literature of the discipline, awareness of the power of critical thinking and creative approaches to evaluate emerging issues."
+            },
+            {
+                "code": "WK9",
+                "statement": "Ethics, inclusive behavior and conduct. Knowledge of professional ethics, responsibilities, and norms of engineering practice. Awareness of the need for diversity by reason of ethnicity, gender, age, physical ability etc. with mutual understanding andrespect, and of inclusive attitudes."
+            }
+        ],
+        "outcomes": [
+            {
+                "type": "PO",
+                "code": "PO1",
+                "title": "Engineering Knowledge",
+                "statement": "Apply knowledge of mathematics, natural science, computing, engineering fundamentals and an engineering specialization as specified in WK1 to WK4 respectively to develop to the solution of complex engineering problems.",
+                "sortOrder": 1,
+                "wks": [
+                    "WK1",
+                    "WK2",
+                    "WK3",
+                    "WK4"
+                ],
+                "competencies": [
+                    {
+                        "code": "1.1",
+                        "statement": "Demonstrate competence in mathematical modeling.",
+                        "pis": [
+                            {
+                                "code": "1.1.1",
+                                "statement": "Apply the knowledge of discrete structures, linear algebra, statistics and numerical techniques to solve problems."
+                            },
+                            {
+                                "code": "1.1.2",
+                                "statement": "Apply the concepts of probability, statistics and queuing theory in modeling of computer-based systems, data and network protocols."
+                            }
+                        ]
+                    },
+                    {
+                        "code": "1.2",
+                        "statement": "Demonstrate competence in basic sciences",
+                        "pis": [
+                            {
+                                "code": "1.2.1",
+                                "statement": "Apply laws of natural science to an engineering problem."
+                            }
+                        ]
+                    },
+                    {
+                        "code": "1.3",
+                        "statement": "Demonstrate competence in engineering fundamentals",
+                        "pis": [
+                            {
+                                "code": "1.3.1",
+                                "statement": "Apply engineering fundamentals"
+                            }
+                        ]
+                    },
+                    {
+                        "code": "1.4",
+                        "statement": "Demonstrate competence in specialized engineering knowledge to the program",
+                        "pis": [
+                            {
+                                "code": "1.4.1",
+                                "statement": "Apply theory and principles of computer science and engineering to solve an engineering problem"
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "type": "PO",
+                "code": "PO2",
+                "title": "Problem Analysis",
+                "statement": "Identify, formulate, review research literature and analyze complex engineering problems reaching substantiated conclusions with consideration for sustainable development. (WK1 to WK4)",
+                "sortOrder": 2,
+                "wks": [
+                    "WK1",
+                    "WK2",
+                    "WK3",
+                    "WK4"
+                ],
+                "competencies": [
+                    {
+                        "code": "2.1",
+                        "statement": "Demonstrate an ability to identify and formulate complex engineering problem",
+                        "pis": [
+                            {
+                                "code": "2.1.1",
+                                "statement": "Evaluate problem statements and identifies objectives"
+                            },
+                            {
+                                "code": "2.1.2",
+                                "statement": "Identify processes/modules/algorithms of a computer-based system and parameters to solve a problem"
+                            },
+                            {
+                                "code": "2.1.3",
+                                "statement": "Identify mathematical algorithmic knowledge that applies to a given problem"
+                            }
+                        ]
+                    },
+                    {
+                        "code": "2.2",
+                        "statement": "Demonstrate an ability to formulate a solution plan and methodology for an engineering problem with due considerations for sustainable development",
+                        "pis": [
+                            {
+                                "code": "2.2.1",
+                                "statement": "Reframe the computer-based system into interconnected subsystems"
+                            },
+                            {
+                                "code": "2.2.2",
+                                "statement": "Identify functionalities and computing resources."
+                            },
+                            {
+                                "code": "2.2.3",
+                                "statement": "Identify existing solution/methods to solve the problem, including forming justified approximations and assumptions"
+                            },
+                            {
+                                "code": "2.2.4",
+                                "statement": "Compare and contrast alternative solution processes to select the best process that can also satisfy the technical, socio-economic and environmental dimensions of sustainability"
+                            }
+                        ]
+                    },
+                    {
+                        "code": "2.3",
+                        "statement": "Demonstrate an ability to formulate and interpret a model",
+                        "pis": [
+                            {
+                                "code": "2.3.1",
+                                "statement": "Able to apply computer engineering principles to formulate modules of a system with required applicability and performance."
+                            },
+                            {
+                                "code": "2.3.2",
+                                "statement": "Identify design constraints for required performance criteria."
+                            }
+                        ]
+                    },
+                    {
+                        "code": "2.4",
+                        "statement": "Demonstrate an ability to execute a solution process and analyze results",
+                        "pis": [
+                            {
+                                "code": "2.4.1",
+                                "statement": "Applies engineering mathematics to implement the solution."
+                            },
+                            {
+                                "code": "2.4.2",
+                                "statement": "Analyze and interpret the results using contemporary tools."
+                            },
+                            {
+                                "code": "2.4.3",
+                                "statement": "Identify the limitations of the solution and sources/causes"
+                            },
+                            {
+                                "code": "2.4.4",
+                                "statement": "Arrive at conclusions with respect to the objectives."
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "type": "PO",
+                "code": "PO3",
+                "title": "Design/Development of Solutions",
+                "statement": "Design creative solutions for complex engineering problems and design/develop systems/components/processes to meet identified needs with consideration for the public health and safety, whole-life cost, net zero carbon, culture, society and environment as required. (WK5)",
+                "sortOrder": 3,
+                "wks": [
+                    "WK5"
+                ],
+                "competencies": [
+                    {
+                        "code": "3.1",
+                        "statement": "Demonstrate an ability to define a complex/ open-ended problem in engineering terms",
+                        "pis": [
+                            {
+                                "code": "3.1.1",
+                                "statement": "Able to define a precise problem statement with objectives and scope."
+                            },
+                            {
+                                "code": "3.1.2",
+                                "statement": "Able to identify and document system requirements from stakeholders."
+                            },
+                            {
+                                "code": "3.1.3",
+                                "statement": "Able to review state-of-the-art literature to synthesize system requirements."
+                            },
+                            {
+                                "code": "3.1.4",
+                                "statement": "Able to choose appropriate quality attributes as defined by ISO/IEC/IEEE standards."
+                            },
+                            {
+                                "code": "3.1.5",
+                                "statement": "Able to explore and synthesize system requirements considering larger social and professional concerns."
+                            },
+                            {
+                                "code": "3.1.6",
+                                "statement": "Able to develop Software Requirement Specifications (SRS)."
+                            }
+                        ]
+                    },
+                    {
+                        "code": "3.2",
+                        "statement": "Demonstrate an ability to generate a diverse set of alternative design solutions",
+                        "pis": [
+                            {
+                                "code": "3.2.1",
+                                "statement": "Able to explore design alternatives."
+                            },
+                            {
+                                "code": "3.2.2",
+                                "statement": "Able to produce a variety of potential design solutions suited to meet functional requirements."
+                            },
+                            {
+                                "code": "3.2.3",
+                                "statement": "Able to identify suitable non-functional requirements for evaluation of alternate design solutions."
+                            }
+                        ]
+                    },
+                    {
+                        "code": "3.3",
+                        "statement": "Demonstrate an ability to select an optimal design scheme for further development",
+                        "pis": [
+                            {
+                                "code": "3.3.1",
+                                "statement": "Able to perform systematic evaluation of the degree to which several design concepts meet the criteria."
+                            },
+                            {
+                                "code": "3.3.2",
+                                "statement": "Consult with domain experts and stakeholders to select candidate engineering design solution for further development"
+                            }
+                        ]
+                    },
+                    {
+                        "code": "3.4",
+                        "statement": "Demonstrate an ability to advance an engineering design with consideration for the public health and saftey, whole-life cost, net-zero carbon, culture, society and environment as required to defined end state",
+                        "pis": [
+                            {
+                                "code": "3.4.1",
+                                "statement": "Able to refine architecture design into a detailed design within the existing constraints."
+                            },
+                            {
+                                "code": "3.4.2",
+                                "statement": "Able to implement and integrate the modules."
+                            },
+                            {
+                                "code": "3.4.3",
+                                "statement": "Able to verify the functionalities and validate the design"
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "type": "PO",
+                "code": "PO4",
+                "title": "Conduct Investigations of Complex Problems",
+                "statement": "Conduct investigations of complex engineering problems using research-based knowledge including design of experiments, modelling, analysis & interpretation of data to provide valid conclusions. (WK8).",
+                "sortOrder": 4,
+                "wks": [
+                    "WK8"
+                ],
+                "competencies": [
+                    {
+                        "code": "4.1",
+                        "statement": "Demonstrate an ability to conduct investigations of technical issues consistent with their level of knowledge and understanding",
+                        "pis": [
+                            {
+                                "code": "4.1.1",
+                                "statement": "Define a problem for purposes of investigation, its scope and importance"
+                            },
+                            {
+                                "code": "4.1.2",
+                                "statement": "Able to choose appropriate procedure/algorithm, dataset and test cases."
+                            },
+                            {
+                                "code": "4.1.3",
+                                "statement": "Able to choose appropriate hardware/software tools to conduct the experiment"
+                            }
+                        ]
+                    },
+                    {
+                        "code": "4.2",
+                        "statement": "Demonstrate an ability to design experiments to solve open-ended problems",
+                        "pis": [
+                            {
+                                "code": "4.2.1",
+                                "statement": "Design and develop appropriate procedures/methodologies based on the study objectives"
+                            }
+                        ]
+                    },
+                    {
+                        "code": "4.3",
+                        "statement": "Demonstrate an ability to analyze data and reach a valid conclusion",
+                        "pis": [
+                            {
+                                "code": "4.3.1",
+                                "statement": "Use appropriate procedures, tools and techniques to collect and analyze data"
+                            },
+                            {
+                                "code": "4.3.2",
+                                "statement": "Critically analyze data for trends and correlations, stating possible errors and limitations"
+                            },
+                            {
+                                "code": "4.3.3",
+                                "statement": "Represent data (in tabular and/or graphical forms) so as to facilitate analysis and explanation of the data, and drawing of conclusions"
+                            },
+                            {
+                                "code": "4.3.4",
+                                "statement": "Synthesize information and knowledge about the problem from the raw data to reach appropriate conclusions"
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "type": "PO",
+                "code": "PO5",
+                "title": "Engineering Tool Usage",
+                "statement": "Create, select and apply appropriate techniques, resources and modern engineering & IT tools, including prediction and modelling recognizing their limitations to solve complex engineering problems. (WK2 and WK6)",
+                "sortOrder": 5,
+                "wks": [
+                    "WK2",
+                    "WK6"
+                ],
+                "competencies": [
+                    {
+                        "code": "5.1",
+                        "statement": "Demonstrate an ability to identify/ create modern engineering tools, techniques and resources",
+                        "pis": [
+                            {
+                                "code": "5.1.1",
+                                "statement": "Identify modern engineering tools, techniques and resources for engineering activities"
+                            },
+                            {
+                                "code": "5.1.2",
+                                "statement": "Create/adapt/modify/extend tools and techniques to solve engineering problems"
+                            }
+                        ]
+                    },
+                    {
+                        "code": "5.2",
+                        "statement": "Demonstrate an ability to select and apply discipline specific tools, techniques and resources",
+                        "pis": [
+                            {
+                                "code": "5.2.1",
+                                "statement": "Identify the strengths and limitations of tools for (i) acquiring information, (ii) modeling and simulating, (iii) monitoring system performance, and (iv) creating engineering designs."
+                            },
+                            {
+                                "code": "5.2.2",
+                                "statement": "Demonstrate proficiency in using discipline-specific tools"
+                            }
+                        ]
+                    },
+                    {
+                        "code": "5.3",
+                        "statement": "Demonstrate an ability to evaluate the suitability and limitations of tools used to solve an engineering problem",
+                        "pis": [
+                            {
+                                "code": "5.3.1",
+                                "statement": "Discuss limitations and validate tools, techniques and resources"
+                            },
+                            {
+                                "code": "5.3.2",
+                                "statement": "Verify the credibility of results from tool use with reference to the accuracy and limitations, and the assumptions inherent in their use."
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "type": "PO",
+                "code": "PO6",
+                "title": "The Engineer and The World",
+                "statement": "Analyze and evaluate societal and environmental aspects while solving complex engineering problems for its impact on sustainability with reference to economy, health, safety, legal framework, culture and environment. (WK1, WK5, and WK7).",
+                "sortOrder": 6,
+                "wks": [
+                    "WK1",
+                    "WK5",
+                    "WK7"
+                ],
+                "competencies": [
+                    {
+                        "code": "6.1",
+                        "statement": "Demonstrate an ability to describe engineering roles in a broader context, e.g. pertaining to the environment, health, safety, legal and public welfare",
+                        "pis": [
+                            {
+                                "code": "6.1.1",
+                                "statement": "Identify and describe various engineering roles; particularly as pertains to protection of the public and public interest at the global, regional and local level"
+                            }
+                        ]
+                    },
+                    {
+                        "code": "6.2",
+                        "statement": "Demonstrate an understanding of professional engineering regulations, legislation and standards",
+                        "pis": [
+                            {
+                                "code": "6.2.1",
+                                "statement": "Interpret legislation, regulations, codes, and standards relevant to your discipline and explain its contribution to the protection of the public"
+                            }
+                        ]
+                    },
+                    {
+                        "code": "6.3",
+                        "statement": "Demonstrate an understanding of the impact of engineering and industrial practices on social, environmental and in economic contexts",
+                        "pis": [
+                            {
+                                "code": "6.3.1",
+                                "statement": "Identify risks/impacts in the life-cycle of an engineering product or activity"
+                            },
+                            {
+                                "code": "6.3.2",
+                                "statement": "Understand the relationship between the technical, socio-economic and environmental dimensions of sustainability"
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "type": "PO",
+                "code": "PO7",
+                "title": "Ethics",
+                "statement": "Apply ethical principles and commit to professional ethics, human values, diversity and inclusion; adhere to national & international laws. (WK9)",
+                "sortOrder": 7,
+                "wks": [
+                    "WK9"
+                ],
+                "competencies": [
+                    {
+                        "code": "7.1",
+                        "statement": "Demonstrate an ability to recognize ethical dilemmas",
+                        "pis": [
+                            {
+                                "code": "7.1.1",
+                                "statement": "Identify situations of unethical professional conduct and propose ethical alternatives"
+                            }
+                        ]
+                    },
+                    {
+                        "code": "7.2",
+                        "statement": "Demonstrate an ability to apply the Code of Ethics",
+                        "pis": [
+                            {
+                                "code": "7.2.1",
+                                "statement": "Identify tenets of the ASME professional code of ethics"
+                            },
+                            {
+                                "code": "7.2.2",
+                                "statement": "Examine and apply moral & ethical principles to known case studies"
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "type": "PO",
+                "code": "PO8",
+                "title": "Individual and Collaborative Team work",
+                "statement": "Function effectively as an individual, and as a member or leader in diverse/multi-disciplinary teams.",
+                "sortOrder": 8,
+                "wks": [],
+                "competencies": [
+                    {
+                        "code": "8.1",
+                        "statement": "Demonstrate an ability to form a team and define a role for each member",
+                        "pis": [
+                            {
+                                "code": "8.1.1",
+                                "statement": "Recognize a variety of working and learning preferences; appreciate the value of diversity on a team"
+                            },
+                            {
+                                "code": "8.1.2",
+                                "statement": "Implement the norms of practice (e.g. rules, roles, charters, agendas, etc.) of effective team work, to accomplish a goal."
+                            }
+                        ]
+                    },
+                    {
+                        "code": "8.2",
+                        "statement": "Demonstrate effective individual and team operations-- communication, problemsolving, conflict resolution and leadership skills",
+                        "pis": [
+                            {
+                                "code": "8.2.1",
+                                "statement": "Demonstrate effective communication, problem-solving, conflict resolution and leadership skills"
+                            },
+                            {
+                                "code": "8.2.2",
+                                "statement": "Treat other team members respectfully"
+                            },
+                            {
+                                "code": "8.2.3",
+                                "statement": "Listen to other members"
+                            },
+                            {
+                                "code": "8.2.4",
+                                "statement": "Maintain composure in difficult situations"
+                            }
+                        ]
+                    },
+                    {
+                        "code": "8.3",
+                        "statement": "Demonstrate success in a team-based project",
+                        "pis": [
+                            {
+                                "code": "8.3.1",
+                                "statement": "Present results as a team, with smooth integration of contributions from all individual efforts"
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "type": "PO",
+                "code": "PO9",
+                "title": "Communication",
+                "statement": "Communicate effectively and inclusively within the engineering community and society at large, such as being able to comprehend and write effective reports and design documentation, make effective presentations considering cultural, language, and learning differences",
+                "sortOrder": 9,
+                "wks": [],
+                "competencies": [
+                    {
+                        "code": "9.1",
+                        "statement": "Demonstrate an ability to comprehend technical literature and document project work",
+                        "pis": [
+                            {
+                                "code": "9.1.1",
+                                "statement": "Read, understand and interpret technical and non-technical information"
+                            },
+                            {
+                                "code": "9.1.2",
+                                "statement": "Produce clear, well-constructed, and well-supported written engineering documents"
+                            },
+                            {
+                                "code": "9.1.3",
+                                "statement": "Create flow in a document or presentation - a logical progression of ideas so that the main point is clear"
+                            }
+                        ]
+                    },
+                    {
+                        "code": "9.2",
+                        "statement": "Demonstrate competence in listening, speaking, and presentation",
+                        "pis": [
+                            {
+                                "code": "9.2.1",
+                                "statement": "Listen to and comprehend information, instructions, and viewpoints of others"
+                            },
+                            {
+                                "code": "9.2.2",
+                                "statement": "Deliver effective oral presentations to technical and non-technical audiences"
+                            }
+                        ]
+                    },
+                    {
+                        "code": "9.3",
+                        "statement": "Demonstrate the ability to integrate different modes of communication",
+                        "pis": [
+                            {
+                                "code": "9.3.1",
+                                "statement": "Create engineering-standard figures, reports and drawings to complement writing and presentations"
+                            },
+                            {
+                                "code": "9.3.2",
+                                "statement": "Use a variety of media effectively to convey a message in a document or a presentation"
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "type": "PO",
+                "code": "PO10",
+                "title": "Project Management and Finance",
+                "statement": "Apply knowledge and understanding of engineering management principles and economic decision-making and apply these to one’s own work, as a member and leader in a team, and to manage projects and in multidisciplinary environments.",
+                "sortOrder": 10,
+                "wks": [],
+                "competencies": [
+                    {
+                        "code": "10.1",
+                        "statement": "Demonstrate an ability to evaluate the economic and financial performance of an engineering activity",
+                        "pis": [
+                            {
+                                "code": "10.1.1",
+                                "statement": "Describe various economic and financial costs/benefits of an engineering activity"
+                            },
+                            {
+                                "code": "10.1.2",
+                                "statement": "Analyze different forms of financial statements to evaluate the financial status of an engineering project"
+                            }
+                        ]
+                    },
+                    {
+                        "code": "10.2",
+                        "statement": "Demonstrate an ability to compare and contrast the costs/benefits of alternate proposals for an engineering activity",
+                        "pis": [
+                            {
+                                "code": "10.2.1",
+                                "statement": "Analyze and select the most appropriate proposal based on economic and financial considerations."
+                            }
+                        ]
+                    },
+                    {
+                        "code": "10.3",
+                        "statement": "Demonstrate an ability to plan/manage an engineering activity within time and budget constraints",
+                        "pis": [
+                            {
+                                "code": "10.3.1",
+                                "statement": "Identify the tasks required to complete an engineering activity, and the resources required to complete the tasks."
+                            },
+                            {
+                                "code": "10.3.2",
+                                "statement": "Use project management tools to schedule an engineering project, so it is completed on time and on budget."
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "type": "PO",
+                "code": "PO11",
+                "title": "Life-Long Learning",
+                "statement": "Recognize the need for, and have the preparation and ability for i) independent and life-long learning ii) adaptability to new and emerging technologies and iii) critical thinking in the broadest context of technological change. (WK8)",
+                "sortOrder": 11,
+                "wks": [
+                    "WK8"
+                ],
+                "competencies": [
+                    {
+                        "code": "11.1",
+                        "statement": "Demonstrate an ability to identify gaps in knowledge and a strategy to close these gaps",
+                        "pis": [
+                            {
+                                "code": "11.1.1",
+                                "statement": "Describe the rationale for the requirement for continuing professional development"
+                            },
+                            {
+                                "code": "11.1.2",
+                                "statement": "Identify deficiencies or gaps in knowledge and demonstrate an ability to source information to close this gap"
+                            }
+                        ]
+                    },
+                    {
+                        "code": "11.2",
+                        "statement": "Demonstrate an ability to identify changing trends in engineering knowledge and practice",
+                        "pis": [
+                            {
+                                "code": "11.2.1",
+                                "statement": "Identify historic points of technological advance in engineering that required practitioners to seek education in order to stay current"
+                            },
+                            {
+                                "code": "11.2.2",
+                                "statement": "Recognize the need and be able to clearly explain why it is vitally important to keep current regarding new developments in your field"
+                            }
+                        ]
+                    },
+                    {
+                        "code": "11.3",
+                        "statement": "Demonstrate an ability to identify and access sources for new information",
+                        "pis": [
+                            {
+                                "code": "11.3.1",
+                                "statement": "Source and comprehend technical literature and other credible sources of information"
+                            },
+                            {
+                                "code": "11.3.2",
+                                "statement": "Analyze sourced technical and popular information for feasibility, viability, sustainability, etc."
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "type": "PSO",
+                "code": "PSO1",
+                "title": null,
+                "statement": "To mould students to understand, analyze and develop computer technologies in the areas such as algorithms, system software, multimedia, web design, big data analytics and networking for efficient design of computer-based systems of varying complexity.",
+                "sortOrder": 1,
+                "wks": [],
+                "competencies": [
+                    {
+                        "code": "1.1",
+                        "statement": "Apply algorithmic and computational principles to solve computing.",
+                        "pis": [
+                            {
+                                "code": "1.1.1",
+                                "statement": "Design algorithms and data structures for solving computing problems."
+                            },
+                            {
+                                "code": "1.1.2",
+                                "statement": "Analyze the efficiency and correctness of algorithms."
+                            },
+                            {
+                                "code": "1.1.3",
+                                "statement": "Implement algorithmic solutions using appropriate programming tools."
+                            }
+                        ]
+                    },
+                    {
+                        "code": "1.2",
+                        "statement": "Develop computer-based applications using modern computing technologies.",
+                        "pis": [
+                            {
+                                "code": "1.2.1",
+                                "statement": "Design and develop multimedia and web-based applications"
+                            },
+                            {
+                                "code": "1.2.2",
+                                "statement": "Apply system software concepts in application development."
+                            },
+                            {
+                                "code": "1.2.3",
+                                "statement": "Integrate databases, networking and software tools in application design."
+                            }
+                        ]
+                    },
+                    {
+                        "code": "1.3",
+                        "statement": "Apply advanced computing technologies to design complex computer-based systems.",
+                        "pis": [
+                            {
+                                "code": "1.3.1",
+                                "statement": "Apply big data analytics techniques for solving data-driven problems."
+                            },
+                            {
+                                "code": "1.3.2",
+                                "statement": "Design and implement networking solutions for distributed systems."
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "type": "PSO",
+                "code": "PSO2",
+                "title": null,
+                "statement": "To enhance knowledge in the evolutionary changes in computing and apply standard practices and strategies in software project development using open-ended programming environments in order to deliver a quality product for business success and meet the future challenges.",
+                "sortOrder": 2,
+                "wks": [],
+                "competencies": [
+                    {
+                        "code": "2.1",
+                        "statement": "Understand emerging trends and evolutionary changes in computing.",
+                        "pis": [
+                            {
+                                "code": "2.1.1",
+                                "statement": "Able to identify and explain emerging computing technologies and trends."
+                            },
+                            {
+                                "code": "2.1.2",
+                                "statement": "Able to analyze the impact of evolving technologies on software development and business applications."
+                            },
+                            {
+                                "code": "2.1.3",
+                                "statement": "Able to adapt modern tools and technologies for developing computing solutions."
+                            }
+                        ]
+                    },
+                    {
+                        "code": "2.2",
+                        "statement": "Apply standard software engineering practices in software project development.",
+                        "pis": [
+                            {
+                                "code": "2.2.1",
+                                "statement": "Apply Software Development Life Cycle (SDLC) models in project development."
+                            },
+                            {
+                                "code": "2.2.2",
+                                "statement": "Develop and document software requirements and system design."
+                            },
+                            {
+                                "code": "2.2.3",
+                                "statement": "Follow coding standards, version control and documentation practices."
+                            }
+                        ]
+                    },
+                    {
+                        "code": "2.3",
+                        "statement": "Develop quality software products using open-ended programming environments.",
+                        "pis": [
+                            {
+                                "code": "2.3.1",
+                                "statement": "Use open-ended programming environments and development frameworks."
+                            },
+                            {
+                                "code": "2.3.2",
+                                "statement": "Implement testing, debugging and quality assurance techniques."
+                            },
+                            {
+                                "code": "2.3.3",
+                                "statement": "Develop reliable and scalable software solutions to meet business needs."
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "type": "PSO",
+                "code": "PSO3",
+                "title": null,
+                "statement": "To enable students to employ modern computer languages, environments, and platforms for creating innovative career paths to be an entrepreneur with social accountability.",
+                "sortOrder": 3,
+                "wks": [],
+                "competencies": [
+                    {
+                        "code": "3.1",
+                        "statement": "Utilize modern programming languages and development environments for application development",
+                        "pis": [
+                            {
+                                "code": "3.1.1",
+                                "statement": "Deploy applications using modern computing platforms."
+                            }
+                        ]
+                    },
+                    {
+                        "code": "3.2",
+                        "statement": "Develop innovative computing solutions for real-world problems.",
+                        "pis": [
+                            {
+                                "code": "3.2.1",
+                                "statement": "Identify real-world problems that require computing solutions."
+                            },
+                            {
+                                "code": "3.2.2",
+                                "statement": "Design innovative software products or services."
+                            },
+                            {
+                                "code": "3.2.3",
+                                "statement": "Apply computing technologies to address societal needs."
+                            }
+                        ]
+                    },
+                    {
+                        "code": "3.3",
+                        "statement": "Apply entrepreneurial thinking and social responsibility in computing solutions.",
+                        "pis": [
+                            {
+                                "code": "3.3.1",
+                                "statement": "Develop technology-based entrepreneurial ideas."
+                            },
+                            {
+                                "code": "3.3.2",
+                                "statement": "Evaluate the feasibility and impact of technology-based products."
+                            },
+                            {
+                                "code": "3.3.3",
+                                "statement": "Demonstrate social and ethical responsibility while developing computing solutions."
+                            }
+                        ]
+                    }
+                ]
+            }
+        ]
+    },
+    "categories": [
+        {
+            "code": "THEORY",
+            "name": "Theory",
+            "description": null,
+            "template": {
+                "label": "CO attainment",
+                "children": [
+                    {
+                        "label": "Direct",
+                        "weight": 0.8,
+                        "children": [
+                            {
+                                "label": "Internal",
+                                "weight": 0.4,
+                                "children": [
+                                    {
+                                        "key": "cat1",
+                                        "label": "Internal exam 1",
+                                        "weight": 0.4,
+                                        "input": "items",
+                                        "min": 1
+                                    },
+                                    {
+                                        "key": "cat2",
+                                        "label": "Internal exam 2",
+                                        "weight": 0.4,
+                                        "input": "items",
+                                        "min": 1
+                                    },
+                                    {
+                                        "key": "assignment",
+                                        "label": "Assignments",
+                                        "weight": 0.2,
+                                        "input": "items",
+                                        "multiple": true,
+                                        "split": {
+                                            "2": [
+                                                0.5,
+                                                0.5
+                                            ],
+                                            "3": [
+                                                0.4,
+                                                0.4,
+                                                0.2
+                                            ],
+                                            "4": [
+                                                0.3,
+                                                0.3,
+                                                0.2,
+                                                0.2
+                                            ]
+                                        },
+                                        "min": 2
+                                    }
+                                ]
+                            },
+                            {
+                                "key": "university",
+                                "label": "University result",
+                                "weight": 0.6,
+                                "input": "university_grade"
+                            }
+                        ],
+                        "role": "direct"
+                    },
+                    {
+                        "label": "Indirect",
+                        "role": "indirect",
+                        "weight": 0.2,
+                        "children": [
+                            {
+                                "key": "survey",
+                                "label": "Course exit survey",
+                                "weight": 1,
+                                "input": "survey"
+                            }
+                        ]
+                    }
+                ]
+            }
+        },
+        {
+            "code": "LAB",
+            "name": "Laboratory",
+            "description": null,
+            "template": {
+                "label": "CO attainment",
+                "children": [
+                    {
+                        "label": "Direct",
+                        "weight": 0.8,
+                        "children": [
+                            {
+                                "key": "experiments",
+                                "label": "Experiments (internal)",
+                                "weight": 0.7,
+                                "input": "items",
+                                "min": 1
+                            },
+                            {
+                                "key": "endsem",
+                                "label": "End-semester lab exam",
+                                "weight": 0.3,
+                                "input": "university_mark"
+                            }
+                        ],
+                        "role": "direct"
+                    },
+                    {
+                        "label": "Indirect",
+                        "role": "indirect",
+                        "weight": 0.2,
+                        "children": [
+                            {
+                                "key": "survey",
+                                "label": "Course exit survey",
+                                "weight": 1,
+                                "input": "survey"
+                            }
+                        ]
+                    }
+                ]
+            }
+        },
+        {
+            "code": "SEMINAR",
+            "name": "Seminar",
+            "description": null,
+            "template": {
+                "label": "CO attainment",
+                "children": [
+                    {
+                        "label": "Direct",
+                        "weight": 0.8,
+                        "children": [
+                            {
+                                "key": "presentation",
+                                "label": "Presentation",
+                                "weight": 0.4,
+                                "input": "items",
+                                "min": 1
+                            },
+                            {
+                                "key": "viva",
+                                "label": "Viva",
+                                "weight": 0.3,
+                                "input": "items",
+                                "min": 1
+                            },
+                            {
+                                "key": "report",
+                                "label": "Report",
+                                "weight": 0.3,
+                                "input": "items",
+                                "min": 1
+                            }
+                        ],
+                        "role": "direct"
+                    },
+                    {
+                        "label": "Indirect",
+                        "role": "indirect",
+                        "weight": 0.2,
+                        "children": [
+                            {
+                                "key": "survey",
+                                "label": "Course exit survey",
+                                "weight": 1,
+                                "input": "survey"
+                            }
+                        ]
+                    }
+                ]
+            }
+        },
+        {
+            "code": "DESIGN_PROJECT",
+            "name": "Design Project",
+            "description": null,
+            "template": {
+                "label": "CO attainment",
+                "children": [
+                    {
+                        "label": "Direct",
+                        "weight": 0.8,
+                        "children": [
+                            {
+                                "key": "review1",
+                                "label": "First review",
+                                "weight": 0.2,
+                                "input": "items",
+                                "min": 1
+                            },
+                            {
+                                "key": "review2",
+                                "label": "Second review",
+                                "weight": 0.2,
+                                "input": "items",
+                                "min": 1
+                            },
+                            {
+                                "key": "final_review",
+                                "label": "Final review",
+                                "weight": 0.6,
+                                "input": "items",
+                                "min": 1
+                            }
+                        ],
+                        "role": "direct"
+                    },
+                    {
+                        "label": "Indirect",
+                        "role": "indirect",
+                        "weight": 0.2,
+                        "children": [
+                            {
+                                "key": "survey",
+                                "label": "Course exit survey",
+                                "weight": 1,
+                                "input": "survey"
+                            }
+                        ]
+                    }
+                ]
+            }
+        },
+        {
+            "code": "PROJECT_PRELIM",
+            "name": "Project Preliminary",
+            "description": null,
+            "template": {
+                "label": "CO attainment",
+                "children": [
+                    {
+                        "label": "Direct",
+                        "weight": 0.8,
+                        "children": [
+                            {
+                                "key": "supervisor",
+                                "label": "Evaluation by supervisor",
+                                "weight": 0.4,
+                                "input": "items",
+                                "min": 1
+                            },
+                            {
+                                "key": "board",
+                                "label": "Evaluation by board",
+                                "weight": 0.6,
+                                "input": "items",
+                                "min": 1
+                            }
+                        ],
+                        "role": "direct"
+                    },
+                    {
+                        "label": "Indirect",
+                        "role": "indirect",
+                        "weight": 0.2,
+                        "children": [
+                            {
+                                "key": "survey",
+                                "label": "Course exit survey",
+                                "weight": 1,
+                                "input": "survey"
+                            }
+                        ]
+                    }
+                ]
+            }
+        },
+        {
+            "code": "FINAL_PROJECT",
+            "name": "Final Project",
+            "description": null,
+            "template": {
+                "label": "CO attainment",
+                "children": [
+                    {
+                        "label": "Direct",
+                        "weight": 0.8,
+                        "children": [
+                            {
+                                "key": "progress1",
+                                "label": "Progress assessment 1",
+                                "weight": 0.1,
+                                "input": "items",
+                                "min": 1
+                            },
+                            {
+                                "key": "progress2",
+                                "label": "Progress assessment 2",
+                                "weight": 0.1,
+                                "input": "items",
+                                "min": 1
+                            },
+                            {
+                                "key": "report",
+                                "label": "Report",
+                                "weight": 0.3,
+                                "input": "items",
+                                "min": 1
+                            },
+                            {
+                                "key": "final_review",
+                                "label": "Final review",
+                                "weight": 0.5,
+                                "input": "items",
+                                "min": 1
+                            }
+                        ],
+                        "role": "direct"
+                    },
+                    {
+                        "label": "Indirect",
+                        "role": "indirect",
+                        "weight": 0.2,
+                        "children": [
+                            {
+                                "key": "survey",
+                                "label": "Course exit survey",
+                                "weight": 1,
+                                "input": "survey"
+                            }
+                        ]
+                    }
+                ]
+            }
+        },
+        {
+            "code": "COMP_VIVA",
+            "name": "Comprehensive Viva",
+            "description": null,
+            "template": {
+                "label": "CO attainment",
+                "children": [
+                    {
+                        "label": "Direct",
+                        "weight": 0.8,
+                        "children": [
+                            {
+                                "key": "exam",
+                                "label": "Written exam",
+                                "weight": 0.5,
+                                "input": "items",
+                                "min": 1
+                            },
+                            {
+                                "key": "viva",
+                                "label": "Viva",
+                                "weight": 0.5,
+                                "input": "items",
+                                "min": 1
+                            }
+                        ],
+                        "role": "direct"
+                    },
+                    {
+                        "label": "Indirect",
+                        "role": "indirect",
+                        "weight": 0.2,
+                        "children": [
+                            {
+                                "key": "survey",
+                                "label": "Course exit survey",
+                                "weight": 1,
+                                "input": "survey"
+                            }
+                        ]
+                    }
+                ]
+            }
+        },
+        {
+            "code": "LAB_EMBEDDED",
+            "name": "Lab-embedded Theory (DRAFT - confirm weights)",
+            "description": null,
+            "template": {
+                "label": "CO attainment",
+                "children": [
+                    {
+                        "label": "Direct",
+                        "weight": 0.8,
+                        "children": [
+                            {
+                                "label": "Internal",
+                                "weight": 0.4,
+                                "children": [
+                                    {
+                                        "key": "cat1",
+                                        "label": "Internal exam 1",
+                                        "weight": 0.3,
+                                        "input": "items",
+                                        "min": 1
+                                    },
+                                    {
+                                        "key": "cat2",
+                                        "label": "Internal exam 2",
+                                        "weight": 0.3,
+                                        "input": "items",
+                                        "min": 1
+                                    },
+                                    {
+                                        "key": "assignment",
+                                        "label": "Assignments",
+                                        "weight": 0.1,
+                                        "input": "items",
+                                        "multiple": true,
+                                        "min": 1
+                                    },
+                                    {
+                                        "key": "experiments",
+                                        "label": "Lab experiments",
+                                        "weight": 0.3,
+                                        "input": "items",
+                                        "min": 1
+                                    }
+                                ]
+                            },
+                            {
+                                "key": "university",
+                                "label": "University result",
+                                "weight": 0.6,
+                                "input": "university_grade"
+                            }
+                        ],
+                        "role": "direct"
+                    },
+                    {
+                        "label": "Indirect",
+                        "role": "indirect",
+                        "weight": 0.2,
+                        "children": [
+                            {
+                                "key": "survey",
+                                "label": "Course exit survey",
+                                "weight": 1,
+                                "input": "survey"
+                            }
+                        ]
+                    }
+                ]
+            }
+        },
+        {
+            "code": "PBL",
+            "name": "Project-Based Learning (DRAFT - confirm weights)",
+            "description": null,
+            "template": {
+                "label": "CO attainment",
+                "children": [
+                    {
+                        "label": "Direct",
+                        "weight": 0.8,
+                        "children": [
+                            {
+                                "label": "Internal",
+                                "weight": 0.4,
+                                "children": [
+                                    {
+                                        "key": "cat1",
+                                        "label": "Internal exam 1",
+                                        "weight": 0.3,
+                                        "input": "items",
+                                        "min": 1
+                                    },
+                                    {
+                                        "key": "cat2",
+                                        "label": "Internal exam 2",
+                                        "weight": 0.3,
+                                        "input": "items",
+                                        "min": 1
+                                    },
+                                    {
+                                        "key": "pbl",
+                                        "label": "PBL activity / project",
+                                        "weight": 0.4,
+                                        "input": "items",
+                                        "multiple": true,
+                                        "min": 1
+                                    }
+                                ]
+                            },
+                            {
+                                "key": "university",
+                                "label": "University result",
+                                "weight": 0.6,
+                                "input": "university_grade"
+                            }
+                        ],
+                        "role": "direct"
+                    },
+                    {
+                        "label": "Indirect",
+                        "role": "indirect",
+                        "weight": 0.2,
+                        "children": [
+                            {
+                                "key": "survey",
+                                "label": "Course exit survey",
+                                "weight": 1,
+                                "input": "survey"
+                            }
+                        ]
+                    }
+                ]
+            }
+        }
+    ],
+    "activities": [
+        {
+            "key": "course_info",
+            "label": "Course details",
+            "sortOrder": 1,
+            "categories": null
+        },
+        {
+            "key": "cos",
+            "label": "Course outcomes",
+            "sortOrder": 2,
+            "categories": null
+        },
+        {
+            "key": "co_wk",
+            "label": "CO-WK mapping",
+            "sortOrder": 3,
+            "categories": null
+        },
+        {
+            "key": "co_pi_po",
+            "label": "CO-PO mapping (PIs)",
+            "sortOrder": 4,
+            "categories": null
+        },
+        {
+            "key": "co_pi_pso",
+            "label": "CO-PSO mapping (PIs)",
+            "sortOrder": 5,
+            "categories": null
+        },
+        {
+            "key": "justification",
+            "label": "Mapping justification",
+            "sortOrder": 6,
+            "categories": null
+        },
+        {
+            "key": "syllabus",
+            "label": "Syllabus uploaded",
+            "sortOrder": 7,
+            "categories": null
+        },
+        {
+            "key": "proposed_plan",
+            "label": "Proposed course plan",
+            "sortOrder": 8,
+            "categories": null
+        },
+        {
+            "key": "actual_plan",
+            "label": "Actual course plan",
+            "sortOrder": 9,
+            "categories": null
+        },
+        {
+            "key": "assessments",
+            "label": "Assessments configured",
+            "sortOrder": 10,
+            "categories": null
+        },
+        {
+            "key": "marks",
+            "label": "Marks uploaded",
+            "sortOrder": 11,
+            "categories": null
+        },
+        {
+            "key": "university",
+            "label": "University result entered",
+            "sortOrder": 12,
+            "categories": null
+        },
+        {
+            "key": "exit_survey",
+            "label": "Course exit survey",
+            "sortOrder": 13,
+            "categories": null
+        },
+        {
+            "key": "division_attainment",
+            "label": "Division attainment",
+            "sortOrder": 14,
+            "categories": null
+        },
+        {
+            "key": "attainment",
+            "label": "Attainment calculated",
+            "sortOrder": 15,
+            "categories": null
+        },
+        {
+            "key": "improvement",
+            "label": "Gap analysis and actions",
+            "sortOrder": 16,
+            "categories": null
+        }
+    ],
+    "schemes": [
+        "2024 Scheme"
+    ],
+    "settings": {
+        "institution_name": "Sahrdaya College of Engineering & Technology (Autonomous)",
+        "institution_address": "Kodakara, P.B. No. 17, Thrissur (Dt), Kerala, PIN 680684",
+        "department_name": "Computer Science & Engineering",
+        "college_vision": "",
+        "college_mission": "",
+        "dept_vision": "",
+        "dept_mission": "",
+        "calc_rules": "{\"target_pct\": 65, \"levels\": [70, 60, 50], \"survey_min\": 3, \"map_levels\": [10, 33, 67], \"grade_marks\": {\"O\": 96.25, \"A+\": 86.25, \"A\": 81.25, \"B+\": 76.25, \"B\": 66.25, \"C\": 56.25, \"P\": 46.25}, \"grade_other\": 40}",
+        "max_upload_mb": "10"
+    }
+}

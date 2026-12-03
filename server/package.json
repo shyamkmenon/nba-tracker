@@ -1,0 +1,44 @@
+{
+  "name": "nba-tracker-server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "NBA Tier-I Tracker - API server (Phase 1)",
+  "main": "src/index.js",
+  "scripts": {
+    "dev": "node --watch src/index.js",
+    "start": "node src/index.js",
+    "seed": "node scripts/seed.js",
+    "create-admin": "node scripts/createAdmin.js",
+    "test": "node --test",
+    "seed:obe": "node scripts/seedObe.js",
+    "check:obe": "node scripts/obe-differential.mjs 200 1",
+    "check:report": "node scripts/obe-report-check.mjs 300",
+    "check:assess": "node scripts/obe-assess-check.mjs 2000",
+    "check:attain": "node scripts/obe-attain-check.mjs 500",
+    "check:all": "npm run check:obe && npm run check:report && npm run check:assess && npm run check:attain",
+    "setup:env": "node scripts/makeEnv.js",
+    "check:db": "node scripts/checkDb.js",
+    "db:uri": "node scripts/dbUri.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.1",
+    "express-rate-limit": "^7.4.1",
+    "helmet": "^8.0.0",
+    "jsonwebtoken": "^9.0.2",
+    "jszip": "^3.10.1",
+    "mongoose": "^8.8.1",
+    "morgan": "^1.10.0",
+    "multer": "^1.4.5-lts.1",
+    "node-cron": "^3.0.3",
+    "nodemailer": "^6.9.16",
+    "xlsx": "^0.18.5",
+    "zod": "^3.23.8"
+  }
+}
