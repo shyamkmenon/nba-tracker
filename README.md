@@ -624,3 +624,7 @@ task is due then and reminders count down to it) or *quietly* (no reminders, no 
 Each task keeps its real due date (`originalDue`) and shows a *catch-up* label. Data of any year is entered with the
 CAY selector set to that year (numbers are kept per actual year, so nothing shifts). Faculty profile counts for a
 past year use the joining date, the leaving date, the Ph.D. award date and the date of the present designation.
+
+### E-mail reminders
+See `EMAIL_SETUP.md`: Brevo e-mail API (`BREVO_API_KEY`, works on Render's free plan) or SMTP (Gmail / Google
+Workspace app password). Go-live check → **Send me a test e-mail** and **Run the reminders now**.

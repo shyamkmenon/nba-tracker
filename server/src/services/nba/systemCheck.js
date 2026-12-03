@@ -8,7 +8,7 @@ export function systemChecks(f) {
     c('Settings', f.production, false, 'Running in production mode (NODE_ENV=production)', 'Set NODE_ENV=production in server/.env on the server machine.'),
     c('Settings', f.jwtLength >= 32, true, 'A long random login secret (JWT_SECRET, 32+ characters)', 'Run "npm run setup:env" again or put a long random JWT_SECRET in server/.env.'),
     c('Settings', f.clientUrl && !/localhost|127\.0\.0\.1/.test(f.clientUrl), false, 'CLIENT_URL is the address people open (used in e-mail and QAR links)', 'Set CLIENT_URL in server/.env, e.g. http://192.168.1.20:5000 or the college domain.'),
-    c('Settings', f.smtp, false, 'E-mail is set up (reminders also go by e-mail)', 'Fill SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS and MAIL_FROM in server/.env (the college mail server or Gmail app password).'),
+    c('Settings', f.smtp, false, 'E-mail is set up (reminders also go by e-mail)', 'See EMAIL_SETUP.md: Brevo (BREVO_API_KEY) or SMTP (Gmail / Google Workspace app password) in server/.env; then "Send me a test e-mail" below.'),
     c('Settings', f.qarTemplate, true, 'The blank QAR template (data/QAR_Template.docx) is on the server', 'Copy data/QAR_Template.docx from the package.'),
     c('NBA structure', f.subCriteria >= 90, true, `NBA criteria loaded (${f.subCriteria} sub-criteria, ${f.rubric} rubric parts)`, 'NBA structure → Load from master sheet (super admin).'),
     c('NBA structure', f.templates.includes('T23') && f.templates.includes('T32'), true, 'Task templates include T23 (QAR) and T32 (faculty semester report)', 'NBA structure → Reload from master sheet.'),

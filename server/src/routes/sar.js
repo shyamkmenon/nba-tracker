@@ -10,6 +10,7 @@ import {
 } from '../models/index.js';
 import { systemChecks } from '../services/nba/systemCheck.js';
 import { env } from '../config/env.js';
+import { sendMailOrThrow, mailMode } from '../services/mailer.js';
 import { asyncHandler, httpError } from '../middleware/common.js';
 import { ROLES, hasAnyRole } from '../utils/roles.js';
 import { pickCay } from '../services/nba/years.js';
@@ -155,7 +156,7 @@ router.get('/system-check', asyncHandler(async (req, res) => {
   const has = (u, r) => (u.roles || []).includes(r);
   const subCount = Math.max(1, subs);
   const facts = {
-    production: env.nodeEnv === 'production', jwtLength: env.jwtSecret.length, clientUrl: env.clientUrl, smtp: Boolean(env.smtp.host && env.smtp.user),
+    production: env.nodeEnv === 'production', jwtLength: env.jwtSecret.length, clientUrl: env.clientUrl, smtp: mailMode() !== 'console',
     qarTemplate: fs.existsSync(QAR_TEMPLATE), subCriteria: subs, rubric, templates: tpls.map((t) => t.code),
     institutionName: Boolean(inst?.name && inst?.vision && inst?.mission), outcomeSet: sets > 0, departments: depts.length, deptsWithoutPeos,
     faculty: users.filter((u) => has(u, ROLES.FACULTY)).length, facultyNoDept: users.filter((u) => has(u, ROLES.FACULTY) && !u.departmentRef).length,
@@ -167,6 +168,29 @@ router.get('/system-check', asyncHandler(async (req, res) => {
   };
   const checks = systemChecks(facts);
   res.json({ checks, must: checks.filter((x) => x.must && !x.ok).length, should: checks.filter((x) => !x.must && !x.ok && !x.manual).length, ready: checks.every((x) => !x.must || x.ok) });
+}));
+
+// ------------------------------------------------------------------ test e-mail
+
+router.post('/test-mail', asyncHandler(async (req, res) => {
+  if (!hasAnyRole(req.user, [ROLES.SUPERADMIN, ROLES.PRINCIPAL, ROLES.HOD, ROLES.DEPT_ADMIN])) throw httpError(403, 'Only the super admin, principal, HoD or department admin can send a test e-mail.');
+  const mode = mailMode();
+  if (mode === 'console') return res.json({ ok: false, mode, message: 'E-mail is not set up yet: the server only prints e-mails in its window. Fill BREVO_API_KEY or the SMTP_ settings (see EMAIL_SETUP.md) and restart.' });
+  try {
+    await sendMailOrThrow({ to: req.user.email, subject: '[NBA Tracker] Test e-mail', text: `This is a test from the NBA Tracker (${env.clientUrl}).\nIf you can read this, reminders and alerts will reach the faculty by e-mail.` });
+    res.json({ ok: true, mode, message: `Test e-mail sent to ${req.user.email} (through ${mode === 'brevo' ? 'Brevo' : 'SMTP'}). Check the inbox and the spam folder.` });
+  } catch (e) {
+    res.json({ ok: false, mode, message: `The e-mail could not be sent: ${e.message}` });
+  }
+}));
+
+// ------------------------------------------------------------------ run the reminders now (to test)
+
+router.post('/run-reminders', asyncHandler(async (req, res) => {
+  if (!hasAnyRole(req.user, [ROLES.SUPERADMIN])) throw httpError(403, 'Only the super admin can run the reminders by hand.');
+  const { runReminders } = await import('../services/reminderJob.js');
+  const r = await runReminders();
+  res.json({ ok: true, message: `Reminders checked: ${r.checked} open task(s) looked at, ${r.sent} notice(s) sent.` });
 }));
 
 export default router;
