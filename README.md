@@ -772,3 +772,9 @@ Database: new collections `coursetypes`, `coursecoversions`, `yearstatements`; n
   When it is hidden, a workspace can be submitted without the answer.
 - API: `GET /api/tasks/board?cay=&department=`, `POST /api/tasks/manual`. No database step is needed (new task fields
   have defaults).
+
+## R8.1 — colour themes (Dec 2026)
+- Five colour themes: **Indigo & Gold** (default), Teal & Coral, Maroon & Gold, Forest & Sand, Classic Navy (the old look).
+- Each user picks one with the round colour buttons in the menu, above *Sign out*. The choice is kept in that browser.
+- Files: `client/src/themes.css` (colours as CSS variables, one block per theme), `client/src/theme.js` (list + picker).
+  To change the default, edit `'indigo'` in `theme.js`. No server or database change.
