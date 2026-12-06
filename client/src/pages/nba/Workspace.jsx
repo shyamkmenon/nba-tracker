@@ -346,14 +346,14 @@ export default function Workspace() {
         </div>
       </div>}
 
-      <div className="card">
+      {d.can.answer !== false && <div className="card">
         <div className="pills" style={{ justifyContent: 'space-between', alignItems: 'center' }}>
           <h2>Answer for the SAR / QAR</h2>
           <span className={`wordcount ${n < d.minWords ? 'bad' : 'good'}`}>{n} words{n < d.minWords ? ` (at least ${d.minWords} to submit)` : ''}</span>
         </div>
         <p className="muted" style={{ margin: 0, fontSize: 14 }}>Write what the department does for this sub-criterion, as it should appear in the report: the process, the numbers, and where the evidence is.</p>
         <textarea rows={10} readOnly={ro} aria-label="Answer for the SAR / QAR" value={form.narrative} onChange={(e) => setForm({ ...form, narrative: e.target.value })} style={{ width: '100%' }} />
-      </div>
+      </div>}
 
       <div className="card">
         <div className="pills" style={{ justifyContent: 'space-between', alignItems: 'center' }}>

@@ -272,7 +272,8 @@ router.get('/:code', asyncHandler(async (req, res) => {
     expected: em, minWords: MIN_NARRATIVE_WORDS,
     evidence: evidence.map((e) => ({ _id: e._id, title: e.title, type: e.type, filename: e.filename, fileNo: e.fileNo || '', status: e.status, at: e.createdAt, by: e.uploadedBy?.name || '' })),
     obe, history, suggest, faculty, imports, categories: faculty ? CATEGORIES.filter((c) => c.code === code) : [],
-    can: { edit: canEdit(ws, req.user._id, sc.isReviewer, isCoord), fill: isEditor(ws, req.user._id, sc.isReviewer, isCoord), review: sc.isReviewer, assign: sc.isReviewer || isCoord },
+    can: { edit: canEdit(ws, req.user._id, sc.isReviewer, isCoord), fill: isEditor(ws, req.user._id, sc.isReviewer, isCoord), review: sc.isReviewer, assign: sc.isReviewer || isCoord,
+      answer: can(req.user, 'ws_answer', 'edit', sc.dept._id) },   // R8: "Answer for the SAR / QAR" (access matrix)
     // whom the owner can be: anyone in the department (reviewers), the criterion's members (its coordinator)
     people: (sc.isReviewer || !team ? people : people.filter((p) => S(p._id) === S(team.coordinator) || (team.members || []).some((m) => S(m) === S(p._id)))).map(person),
     statusText: STATUS_TEXT,
@@ -321,13 +322,14 @@ router.put('/:code', validate(saveBody), asyncHandler(async (req, res) => {
     if (n !== null && (!Number.isFinite(n) || n < 0 || n > byPart[p.part].marks)) throw httpError(400, `Part ${p.part}: marks must be between 0 and ${byPart[p.part].marks}.`);
     return { part: p.part, marks: n, note: p.note };
   });
-  ws.narrative = req.body.narrative;
+  const mayAnswer = can(req.user, 'ws_answer', 'edit', sc.dept._id);   // R8: others keep the saved answer as it is
+  if (mayAnswer) ws.narrative = req.body.narrative;
   ws.evidence = req.body.evidence.filter(isId);
 
   if (req.body.mode === 'submit') {
     const run = spec ? runSpec(spec, sc.cay, await yearData(sc.dept._id, storesOf(spec)), await loadExtra(sc.dept._id, sc.cay)) : null;
     const view = await viewOf(sc.dept._id);
-    const problems = [...submitProblems({ parts, partMarks: ws.partMarks, computedParts: run?.parts || {}, bands: run?.bands || {}, narrative: ws.narrative, checkMarks: view.marks, checkData: view.data }),
+    const problems = [...submitProblems({ parts, partMarks: ws.partMarks, computedParts: run?.parts || {}, bands: run?.bands || {}, narrative: ws.narrative, needsNarrative: mayAnswer, checkMarks: view.marks, checkData: view.data }),
       ...(await recordIssues(sc.dept._id, sc.cay, code))];
     if (problems.length) {
       ws.status = nextStatus(ws.status, 'save').status;

@@ -755,3 +755,20 @@ Database: new collections `coursetypes`, `coursecoversions`, `yearstatements`; n
   reason, so it appears in the Observations). The evaluator's own ticks and reasons are kept; unticking is saved as a decision.
   On finalising, the undecided records are fixed with the department's status.
 - No database change (settings use the `appsettings` collection, key `ws-view:<department>`).
+
+## R8 — My tasks for everyone (Dec 2026)
+- **My tasks** (`/tasks`) is one list of all work given to a person, read live from the app:
+  - NBA sub-criteria the person owns (from *QAR roles & deadlines*), due on the sub-criterion's deadline (or the criterion's);
+  - criteria the person coordinates, with progress ("3 of 5 sub-criteria submitted");
+  - course-file steps of the person's courses — made **as soon as the course and its divisions / faculty are saved**
+    (when the semester's tasks were generated); a change of faculty hands the open tasks to the new person;
+  - semester-calendar tasks, Action Taken Report actions, and tasks given by hand.
+- Tabs: **My tasks** (everyone) · **My criteria** (criterion coordinators: all the work of their criteria) ·
+  **Department** (PC / HoD / dept admin: all workspace work of the department) · **Given by me** (task givers).
+- **Give a task**: HoD, PC and OBE coordinator (matrix section *Tasks made by hand*) give an NBA or OBE task with a
+  due date to one or more faculty; the faculty marks it done, the giver verifies or returns it. Reminders as for all tasks.
+- **Answer for the SAR / QAR** in each workspace is now hidden for faculty. Who sees and writes it is set in the access
+  control matrix (section *Answer for the SAR / QAR*; default: HoD, PC, dept admin, OBE coordinator, IQAC, principal).
+  When it is hidden, a workspace can be submitted without the answer.
+- API: `GET /api/tasks/board?cay=&department=`, `POST /api/tasks/manual`. No database step is needed (new task fields
+  have defaults).
