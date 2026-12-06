@@ -1,13 +1,11 @@
-// NBA criterion workspaces: every sub-criterion of C1–C9 for the selected CAY, with its owner, status and
-// expected marks. The totals are the first version of the score predictor.
+// NBA criterion workspaces: every sub-criterion of C1–C9 for the selected CAY, one tab per criterion, with its owner,
+// deadline, records and status, and the percentage of completion.
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { api } from '../../api.js';
 import { useCay, relYears } from '../../components/nba/Cay.jsx';
 
-const KIND = (s) => (s.obe ? ['obe', 'OBE tables'] : s.hasForm ? ['form', 'Data form'] : s.scoring.some((x) => x === 'FORMULA' || x === 'COUNT_SLAB') ? ['', 'Form to come'] : ['', 'Evidence']);
 const fmtDay = (d) => (d ? new Date(`${d}T00:00:00Z`).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' }) : '');
-const fmt = (n) => (Math.round(n * 100) / 100).toString();
 
 export default function Workspaces() {
   const { cay } = useCay();
@@ -18,11 +16,10 @@ export default function Workspaces() {
   const [f, setF] = useState({ status: '', who: params.get('mine') ? 'me' : '', q: '' });
   const [sel, setSel] = useState([]);
   const [to, setTo] = useState('');
-  // which criteria are open (accordion): one at a time, remembered for this browser tab
-  const [open, setOpen] = useState(() => { try { return JSON.parse(sessionStorage.getItem('nba-open') || '[]'); } catch { return []; } });
-  const [many, setMany] = useState(false);
-  const setOpenSaved = (list) => { setOpen(list); try { sessionStorage.setItem('nba-open', JSON.stringify(list)); } catch { /* ignore */ } };
-  const flip = (code) => setOpenSaved(open.includes(code) ? open.filter((x) => x !== code) : (many ? [...open, code] : [code]));
+  // the criterion tab, remembered for this browser tab
+  const [tab, setTabState] = useState(() => { try { return sessionStorage.getItem('nba-tab') || ''; } catch { return ''; } });
+  const setTab = (code) => { setTabState(code); try { sessionStorage.setItem('nba-tab', code); } catch { /* ignore */ } };
+  const [busy, setBusy] = useState(false);
   const dept = params.get('id') || '';
   const load = () => api(`/nba-work?cay=${encodeURIComponent(cay)}${dept ? `&department=${dept}` : ''}`).then((r) => { setD(r); setErr(''); }).catch((e) => setErr(e.message));
   useEffect(() => { load(); setSel([]); }, [cay, dept]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -49,7 +46,24 @@ export default function Workspaces() {
     try { const r = await api('/nba-work/assign', { method: 'POST', body: { department: d.department, cay: d.cay, codes: sel, owner: to || null } }); setMsg({ t: 'ok', m: r.message }); setSel([]); load(); }
     catch (e) { setMsg({ t: 'error', m: e.message }); }
   }
-  const pct = d.total.max ? (d.total.expected / d.total.max) * 100 : 0;
+  // completion: every record marked Available / Not available counts; a sub-criterion with no records counts when submitted
+  const done = (st) => st === 'submitted' || st === 'verified';
+  const completion = (subs) => {
+    let got = 0; let all = 0;
+    for (const s of subs) {
+      if (s.records?.total) { all += s.records.total; got += s.records.total - s.records.notSet; } else { all += 1; got += done(s.status) ? 1 : 0; }
+    }
+    return all ? Math.round((got / all) * 100) : 0;
+  };
+  const allSubs = d.criteria.flatMap((c) => c.subs);
+  const pct = completion(allSubs);
+  const cur = d.criteria.find((c) => c.code === tab) || d.criteria[0];
+  const c = show.find((x) => x.code === cur.code) || { ...cur, subs: [] };
+  const n = (st) => cur.subs.filter((s) => s.status === st).length;
+  const setView = async (k, v) => {
+    setBusy(true);
+    try { const r = await api('/nba-work/view', { method: 'PUT', body: { department: d.department, ...d.view, [k]: v } }); setMsg({ t: 'ok', m: r.message }); await load(); } catch (e) { setMsg({ t: 'error', m: e.message }); } finally { setBusy(false); }
+  };
   return (
     <>
       <Head cay={d.cay} />
@@ -66,16 +80,27 @@ export default function Workspaces() {
       <p className="pills" style={{ margin: 0, gap: 16 }}>
         {(d.canReview || d.can.teams || d.can.deadlines || d.can.coordinates.length > 0) && <Link to={`/nba/teams${dept ? `?id=${dept}` : ''}`}>Criterion teams and deadlines →</Link>}
         <Link to={`/nba/records${dept ? `?id=${dept}` : ''}`}>Document status →</Link>
+        {d.canReview && <Link to="/qar">QAR evaluation →</Link>}
       </p>
       <div className="tiles">
-        <div className="tile"><span>Expected score (so far)</span><b>{fmt(d.total.expected)}<span style={{ fontSize: 15, color: 'var(--muted)' }}> / {d.total.max}</span></b><div className="score-bar" aria-hidden="true"><span style={{ width: `${Math.min(100, pct)}%` }} /></div></div>
-        <div className="tile"><span>Marks in verified sub-criteria</span><b>{fmt(d.total.verified)}</b></div>
+        <div className="tile" style={{ flex: '1 1 260px' }}><span>Completion</span><b>{pct}%</b><div className="score-bar" aria-hidden="true"><span style={{ width: `${pct}%` }} /></div></div>
+        <div className="tile"><span>Sub-criteria verified</span><b>{allSubs.filter((s) => s.status === 'verified').length}<span style={{ fontSize: 15, color: 'var(--muted)' }}> / {allSubs.length}</span></b></div>
         <button type="button" className="tile" style={{ textAlign: 'left', cursor: 'pointer' }} onClick={() => setF({ ...f, status: 'submitted' })}><span>Waiting for verification</span><b>{d.counts.submitted}</b></button>
         <button type="button" className="tile" style={{ textAlign: 'left', cursor: 'pointer' }} onClick={() => setF({ ...f, status: 'returned' })}><span>Returned for correction</span><b>{d.counts.returned}</b></button>
         <button type="button" className="tile" style={{ textAlign: 'left', cursor: 'pointer' }} onClick={() => setF({ ...f, status: 'not_started' })}><span>Not started</span><b>{d.counts.not_started}</b></button>
         <button type="button" className="tile" style={{ textAlign: 'left', cursor: 'pointer' }} onClick={() => setF({ ...f, who: 'me', status: '' })}><span>Mine</span><b>{mine.length}</b></button>
       </div>
-      <p className="muted" style={{ fontSize: 13, margin: 0 }}>The expected score adds, for each rubric part, the marks worked out by a data form or OBE table where there is one, else the owner's self-assessed marks. It grows as each criterion's data form is added.</p>
+      <p className="muted" style={{ fontSize: 13, margin: 0 }}>Completion counts every record marked Available or Not available in "Documents and records"; a sub-criterion without records counts when it is submitted. The marks are given in the QAR evaluation.</p>
+
+      {d.canSetView && (
+        <div className="card" style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 16, padding: '10px 16px' }}>
+          <b style={{ fontSize: 14 }}>Sections shown in every workspace:</b>
+          {[['nba', 'What NBA looks at'], ['data', 'Data'], ['marks', 'Expected marks']].map(([k, l]) => (
+            <label key={k} style={{ display: 'flex', flexDirection: 'row', gap: 6, alignItems: 'center', fontWeight: 400, fontSize: 14 }}><input type="checkbox" disabled={busy} checked={Boolean(d.view?.[k])} onChange={(e) => setView(k, e.target.checked)} /> {l}</label>
+          ))}
+          <span className="muted" style={{ fontSize: 12 }}>(department admin / PC; hidden for everyone when unticked)</span>
+        </div>
+      )}
 
       <div className="pills" style={{ alignItems: 'end' }}>
         <label className="field">Status<select value={f.status} onChange={(e) => setF({ ...f, status: e.target.value })}><option value="">All</option>{Object.entries(d.statusText).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
@@ -93,62 +118,56 @@ export default function Workspaces() {
         </div>
       )}
 
-      <div className="pills" style={{ justifyContent: 'flex-end', marginTop: -4 }}>
-        <span className="muted" style={{ fontSize: 13, alignSelf: 'center' }}>{filtering ? 'Showing every criterion that has a match.' : 'Click a criterion to open it.'}</span>
-        <button type="button" className="btn small" onClick={() => { setMany(true); setOpenSaved(show.map((c) => c.code)); }}>Open all</button>
-        <button type="button" className="btn small" onClick={() => { setMany(false); setOpenSaved([]); }}>Close all</button>
+      <div className="qe">
+        <div className="q-tabs" role="tablist">
+          {d.criteria.map((x) => {
+            const m = filtering ? (show.find((y) => y.code === x.code)?.subs.length || 0) : null;
+            return (
+              <button key={x.code} type="button" role="tab" aria-selected={x.code === cur.code} className={`q-tab${x.code === cur.code ? ' on' : ''}`} onClick={() => setTab(x.code)} title={x.title}>
+                Criterion {x.code.slice(1)}<small>{filtering ? `${m} match${m === 1 ? '' : 'es'}` : `${completion(x.subs)}% complete`}</small>
+              </button>
+            );
+          })}
+        </div>
       </div>
-      {show.map((c) => {
-        const all = d.criteria.find((x) => x.code === c.code);
-        const isOpen = filtering || open.includes(c.code);
-        const n = (st) => all.subs.filter((s) => s.status === st).length;
-        const mineHere = all.subs.filter((s) => s.owner?._id === d.me).length;
-        return (
-          <section key={c.code} className={`card crit-card${isOpen ? ' is-open' : ''}`}>
-            <button type="button" className="crit-head" aria-expanded={isOpen} onClick={() => flip(c.code)} disabled={filtering}>
-              <span className="chev" aria-hidden="true">▸</span>
-              <h2>{c.code} · {c.title.replace(/\s*\(\d+\)\s*$/, '')}</h2>
-              <span className="crit-chips">
-                <span className="muted">{n('verified')} of {all.subs.length} verified</span>
-                {n('returned') > 0 && <span className="st st-returned">{n('returned')} returned</span>}
-                {n('submitted') > 0 && <span className="st st-submitted">{n('submitted')} to verify</span>}
-                {mineHere > 0 && <span className="kind form">{mineHere} mine</span>}
-                {all.subs.some((s) => s.deadline?.overdue) && <span className="st st-returned">{all.subs.filter((s) => s.deadline?.overdue).length} overdue</span>}
-                {all.team?.coordinator && <span className="muted" title="Criterion coordinator">★ {all.team.coordinator.name}</span>}
-                {all.team?.deadline && <span className="muted">due {fmtDay(all.team.deadline)}</span>}
-              </span>
-              <span style={{ minWidth: 150, display: 'flex', alignItems: 'center', gap: 8 }}><div className="score-bar" style={{ flex: 1 }}><span style={{ width: `${Math.min(100, (all.expected / all.maxMarks) * 100)}%` }} /></div><b>{fmt(all.expected)} / {all.maxMarks}</b></span>
-            </button>
-            {isOpen && <div className="table-wrap" style={{ border: 0 }}>
-              <table className="ws-table">
-                <thead><tr>
-                  {d.canReview && <th style={{ width: 34 }}><input type="checkbox" aria-label={`Select all of ${c.code}`} checked={c.subs.every((s) => sel.includes(s.code))} onChange={(e) => setSel(e.target.checked ? [...new Set([...sel, ...c.subs.map((s) => s.code)])] : sel.filter((x) => !c.subs.some((s) => s.code === x)))} /></th>}
-                  <th style={{ width: 70 }}>Code</th><th>Sub-criterion</th><th>Type</th><th>Owner</th><th>Deadline</th><th title="Records marked available / all records">Records</th><th>Status</th><th className="num">Expected / max</th>
-                </tr></thead>
-                <tbody>
-                  {c.subs.map((s) => {
-                    const [k, label] = KIND(s);
-                    return (
-                      <tr key={s.code}>
-                        {d.canReview && <td><input type="checkbox" aria-label={`Select ${s.code}`} checked={sel.includes(s.code)} onChange={() => toggle(s.code)} /></td>}
-                        <td><b><Link to={`/nba/${s.code}`}>{s.code}</Link></b></td>
-                        <td><Link to={`/nba/${s.code}`} style={{ color: 'inherit', textDecoration: 'none' }}>{s.title}</Link>{s.status === 'returned' && s.remarks && <div style={{ fontSize: 12, color: 'var(--bad)' }}>Remark: {s.remarks}</div>}</td>
-                        <td><span className={`kind ${k}`}>{label}</span></td>
-                        <td>{s.owner ? s.owner.name : <span className="muted">—</span>}</td>
-                        <td style={{ whiteSpace: 'nowrap', color: s.deadline?.overdue ? 'var(--bad)' : undefined, fontWeight: s.deadline?.overdue ? 600 : undefined }}>{s.deadline ? fmtDay(s.deadline.date) : <span className="muted">—</span>}{s.deadline?.overdue && <div style={{ fontSize: 12 }}>{-s.deadline.daysLeft} day(s) late</div>}</td>
-                        <td style={{ whiteSpace: 'nowrap', fontSize: 13 }}>{s.records?.total ? <Link to={`/nba/${s.code}#records`} style={{ color: s.records.notSet ? 'var(--muted)' : 'var(--good)' }} title={`${s.records.available} available, ${s.records.notAvailable} not available, ${s.records.notSet} not set`}>{s.records.available}/{s.records.total}{s.records.notAvailable ? <span style={{ color: 'var(--bad)' }}> · {s.records.notAvailable} n/a</span> : null}</Link> : <span className="muted">—</span>}</td>
-                        <td><span className={`st st-${s.status}`}>{d.statusText[s.status]}</span></td>
-                        <td className="num">{s.expected || s.complete ? fmt(s.expected) : <span className="muted">–</span>} / {s.maxMarks}</td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>}
-          </section>
-        );
-      })}
-      {!show.length && <div className="empty">No sub-criterion matches the filter.</div>}
+
+      <section className="card" style={{ borderTopLeftRadius: 0, borderTopRightRadius: 0, marginTop: -1 }}>
+        <div className="pills" style={{ justifyContent: 'space-between', alignItems: 'center' }}>
+          <h2 style={{ margin: 0 }}>{cur.code} · {cur.title.replace(/\s*\(\d+\)\s*$/, '')} <span className="muted" style={{ fontWeight: 400, fontSize: 14 }}>({cur.maxMarks} marks)</span></h2>
+          <span className="crit-chips">
+            <span className="muted">{n('verified')} of {cur.subs.length} verified</span>
+            {n('returned') > 0 && <span className="st st-returned">{n('returned')} returned</span>}
+            {n('submitted') > 0 && <span className="st st-submitted">{n('submitted')} to verify</span>}
+            {cur.subs.some((s) => s.deadline?.overdue) && <span className="st st-returned">{cur.subs.filter((s) => s.deadline?.overdue).length} overdue</span>}
+            {cur.team?.coordinator && <span className="muted" title="Criterion coordinator">★ {cur.team.coordinator.name}</span>}
+            {cur.team?.deadline && <span className="muted">due {fmtDay(cur.team.deadline)}</span>}
+          </span>
+        </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, maxWidth: 420 }}><div className="score-bar" style={{ flex: 1 }}><span style={{ width: `${completion(cur.subs)}%` }} /></div><b>{completion(cur.subs)}% complete</b></div>
+        <div className="table-wrap" style={{ border: 0 }}>
+          <table className="ws-table">
+            <thead><tr>
+              {d.canReview && <th style={{ width: 34 }}><input type="checkbox" aria-label={`Select all of ${c.code}`} checked={c.subs.length > 0 && c.subs.every((s) => sel.includes(s.code))} onChange={(e) => setSel(e.target.checked ? [...new Set([...sel, ...c.subs.map((s) => s.code)])] : sel.filter((x) => !c.subs.some((s) => s.code === x)))} /></th>}
+              <th style={{ width: 70 }}>Code</th><th>Sub-criterion</th><th className="num">Max</th><th>Owner</th><th>Deadline</th><th title="Records with a status / all records">Records</th><th>Status</th>
+            </tr></thead>
+            <tbody>
+              {c.subs.map((s) => (
+                <tr key={s.code}>
+                  {d.canReview && <td><input type="checkbox" aria-label={`Select ${s.code}`} checked={sel.includes(s.code)} onChange={() => toggle(s.code)} /></td>}
+                  <td><b><Link to={`/nba/${s.code}`}>{s.code}</Link></b></td>
+                  <td><Link to={`/nba/${s.code}`} style={{ color: 'inherit', textDecoration: 'none' }}>{s.title}</Link>{s.status === 'returned' && s.remarks && <div style={{ fontSize: 12, color: 'var(--bad)' }}>Remark: {s.remarks}</div>}</td>
+                  <td className="num">{s.maxMarks}</td>
+                  <td>{s.owner ? s.owner.name : <span className="muted">—</span>}</td>
+                  <td style={{ whiteSpace: 'nowrap', color: s.deadline?.overdue ? 'var(--bad)' : undefined, fontWeight: s.deadline?.overdue ? 600 : undefined }}>{s.deadline ? fmtDay(s.deadline.date) : <span className="muted">—</span>}{s.deadline?.overdue && <div style={{ fontSize: 12 }}>{-s.deadline.daysLeft} day(s) late</div>}</td>
+                  <td style={{ whiteSpace: 'nowrap', fontSize: 13 }}>{s.records?.total ? <Link to={`/nba/${s.code}#records`} style={{ color: s.records.notSet ? 'var(--muted)' : 'var(--good)' }} title={`${s.records.available} available, ${s.records.notAvailable} not available, ${s.records.notSet} not set`}>{s.records.total - s.records.notSet}/{s.records.total}{s.records.notAvailable ? <span style={{ color: 'var(--bad)' }}> · {s.records.notAvailable} n/a</span> : null}</Link> : <span className="muted">—</span>}</td>
+                  <td><span className={`st st-${s.status}`}>{d.statusText[s.status]}</span></td>
+                </tr>
+              ))}
+              {!c.subs.length && <tr><td colSpan={8} className="empty">{filtering ? 'No sub-criterion of this criterion matches the filter.' : 'Nothing here.'}</td></tr>}
+            </tbody>
+          </table>
+        </div>
+      </section>
     </>
   );
 }
@@ -158,7 +177,7 @@ function Head({ cay }) {
     <div className="page-head">
       <div>
         <h1>Criterion workspaces</h1>
-        <p className="sub">One workspace for each sub-criterion: data, expected marks, the written answer for the SAR / QAR, and its evidence.</p>
+        <p className="sub">One workspace for each sub-criterion: its documents and records, the written answer for the SAR / QAR, and its evidence.</p>
         <p className="muted" style={{ fontSize: 13, marginTop: 4 }}>{relYears(cay, 4).map((y) => `${y.rel} ${y.label}`).join(' · ')} — change the CAY at the top right.</p>
       </div>
     </div>

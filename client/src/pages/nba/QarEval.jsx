@@ -115,7 +115,7 @@ export default function QarEval() {
       {d.window && !d.window.open && <div className="notice info" style={{ marginTop: 8 }}>{d.window.reason} You can look at the sheet now; ticking and marks open on the audit date.</div>}
       {d.schedule && !d.asAuditor && <p className="q-note">Audit {d.schedule.status === 'completed' ? 'completed' : 'scheduled'}{d.schedule.date ? ` on ${fmtDate(d.schedule.date)}` : ' (date not set)'} · {d.schedule.auditors} auditor(s){d.schedule.atrDue ? ` · ATR due ${fmtDate(d.schedule.atrDue)}` : ''} · <Link to={`/qar/schedule`}>Audit schedule</Link></p>}
       {msg && <div className={`notice ${msg.t}`} role="status" style={{ marginTop: 8 }}>{msg.m}{msg.list?.length > 0 && <ul style={{ margin: '4px 0 0' }}>{msg.list.map((x) => <li key={x}>{x}</li>)}</ul>}</div>}
-      <p className="q-note">Tick each record that is available. An unticked record counts as <b>not available</b> and needs a reason; the reasons are gathered automatically into the Observations column. For document-based parts, marks are calculated in proportion to the records ticked (full marks when all are available, rounded to 0.5). Parts marked <b>Formula / band</b> need the marks typed. You can type over any calculated mark; your remarks are added to the observations.</p>
+      <p className="q-note">The sheet reflects the criterion workspaces: each record shows the department's status ("Dept: …") with the faculty's remark, and every record you have not decided yet takes that status (available → ticked; not available → the remark becomes the reason). Tick each record that is available. An unticked record counts as <b>not available</b> and needs a reason; the reasons are gathered automatically into the Observations column. For document-based parts, marks are calculated in proportion to the records ticked (full marks when all are available, rounded to 0.5). Parts marked <b>Formula / band</b> need the marks typed. You can type over any calculated mark; your remarks are added to the observations.</p>
 
       <div className="q-tabs" role="tablist">
         <button type="button" role="tab" className={`q-tab${tab === 'front' ? ' on' : ''}`} onClick={() => setTab('front')}>Front Page<small>{fmt(R.got)} / {R.max}</small></button>
@@ -124,7 +124,7 @@ export default function QarEval() {
 
       {tab === 'front'
         ? <Front d={d} R={R} st={st} update={update} ro={ro} go={(c) => { setTab(c); window.scrollTo(0, 0); }} other={other} />
-        : <Crit c={R.criteria.find((x) => String(x.crit) === String(tab))} prep={prepared.find((x) => String(x.crit) === String(tab))} st={st} update={update} ro={ro} />}
+        : <Crit c={R.criteria.find((x) => String(x.crit) === String(tab))} prep={prepared.find((x) => String(x.crit) === String(tab))} st={st} update={update} ro={ro} deptInfo={d.dept} />}
     </div>
   );
 }
@@ -158,7 +158,9 @@ function Front({ d, R, st, update, ro, go, other }) {
   );
 }
 
-function Records({ b, prepBlock, st, update, ro }) {
+const DEPT = { available: ['Dept: available', 'dep-ok'], not_available: ['Dept: not available', 'dep-no'], '': ['Dept: not marked', 'dep-none'] };
+
+function Records({ b, prepBlock, st, update, ro, dept }) {
   return (
     <>
       {b.p.map((x) => <span key={x} className="pfile">{x}</span>)}
@@ -166,7 +168,8 @@ function Records({ b, prepBlock, st, update, ro }) {
         const k = `${b.id}|${j}`; const on = Boolean(st[`c:${k}`]); const why = st[`r:${k}`] || '';
         return (
           <div key={k} className={`rec ${on ? 'yes' : 'no'}`}>
-            <label><input type="checkbox" disabled={ro} checked={on} onChange={(e) => update({ [`c:${k}`]: e.target.checked || undefined })} /><span>{j + 1}. {r}</span></label>
+            <label><input type="checkbox" disabled={ro} checked={on} onChange={(e) => update({ [`c:${k}`]: e.target.checked })} /><span>{j + 1}. {r}</span></label>
+            {dept?.[k] && <div className={`dep ${DEPT[dept[k].status][1]}`}>{DEPT[dept[k].status][0]}{dept[k].status === 'not_available' && dept[k].reason ? ` — ${dept[k].reason}` : ''}</div>}
             {!on && <div className="reason"><small>Not available — reason (required):</small><textarea readOnly={ro} className={why.trim() ? '' : 'empty'} placeholder="Why is this record not available?" value={why} onChange={(e) => update({ [`r:${k}`]: e.target.value })} /></div>}
           </div>
         );
@@ -204,7 +207,7 @@ function Mark({ p, it, update, ro }) {
   );
 }
 
-function Crit({ c, prep, st, update, ro }) {
+function Crit({ c, prep, st, update, ro, deptInfo }) {
   const pb = (it, id) => prep.items.find((x) => x.no === it.no).blocks.find((b) => b.id === id);
   return (
     <div>
@@ -224,9 +227,9 @@ function Crit({ c, prep, st, update, ro }) {
                 const b = it.blocks.find((x) => x.id === (shared ? it.blocks[0].id : `${it.no}|${p.letter}`));
                 return (
                   <tr key={p.key}>
-                    {i === 0 && <><td className="c sn" rowSpan={n}>{it.no}</td><td rowSpan={n}>{it.title}{it.kind === 'e' && <><br /><span className="kind">Formula / band: enter marks</span></>}</td><td className="c" rowSpan={n}><b>{pad(it.max)}</b></td></>}
+                    {i === 0 && <><td className="c sn" rowSpan={n}>{it.no}</td><td rowSpan={n}>{it.title}{it.kind === 'e' && <><br /><span className="kind">Formula / band: enter marks</span></>}{deptInfo?.items?.[it.no] && <div className="dep dep-ws">Workspace {deptInfo.items[it.no].ws}: {deptInfo.items[it.no].statusText}{deptInfo.items[it.no].owner ? ` · ${deptInfo.items[it.no].owner}` : ''}</div>}</td><td className="c" rowSpan={n}><b>{pad(it.max)}</b></td></>}
                     <td><div className="pt">{p.text}{n > 1 ? ` (${pad(p.marks)})` : ''}</div></td>
-                    {(!shared || i === 0) && <td rowSpan={shared ? n : 1}><Records b={b} prepBlock={pb(it, b.id)} st={st} update={update} ro={ro} /></td>}
+                    {(!shared || i === 0) && <td rowSpan={shared ? n : 1}><Records b={b} prepBlock={pb(it, b.id)} st={st} update={update} ro={ro} dept={deptInfo?.recs} /></td>}
                     <Mark p={p} it={it} update={update} ro={ro} />
                     {i === 0 && <td className="c" rowSpan={n} style={{ verticalAlign: 'middle' }}><div className="total">{fmt(it.tot)}</div><div style={{ fontSize: 12, color: '#5b6475' }}>out of {it.max}</div>{it.pending > 0 && <div style={{ fontSize: 11, color: '#b3261e', fontWeight: 600 }}>{it.pending} to enter</div>}</td>}
                     {(!shared || i === 0) && <td className="obs" rowSpan={shared ? n : 1}><Obs b={b} it={it} st={st} update={update} ro={ro} /></td>}

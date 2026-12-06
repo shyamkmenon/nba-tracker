@@ -144,6 +144,7 @@ export default function Workspace() {
   if (!d || !form) return <div className="empty">Loading…</div>;
 
   const W = d.workspace; const ro = !d.can.edit;
+  const V = d.view || { nba: false, data: false, marks: false };   // sections the department shows (R7)
   const body = (mode) => ({
     department: d.department, cay: d.cay, mode, narrative: form.narrative, evidence: form.evidence, values: form.values,
     partMarks: d.parts.map((p) => ({ part: p.part, marks: form.partMarks[p.part].marks === '' ? null : Number(form.partMarks[p.part].marks), note: form.partMarks[p.part].note }))
@@ -209,7 +210,7 @@ export default function Workspace() {
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 6 }}>
           <span className={`st st-${W.status}`} style={{ fontSize: 14 }}>{W.statusText}</span>
-          <span className="muted" style={{ fontSize: 13 }}>Expected: <b style={{ color: 'var(--navy)', fontSize: 18 }}>{Math.round(live * 100) / 100}</b> / {d.criterion.maxMarks}</span>
+          {V.marks && <span className="muted" style={{ fontSize: 13 }}>Expected: <b style={{ color: 'var(--navy)', fontSize: 18 }}>{Math.round(live * 100) / 100}</b> / {d.criterion.maxMarks}</span>}
         </div>
       </div>
 
@@ -233,7 +234,7 @@ export default function Workspace() {
         </div>
       </div>
 
-      <div className="card">
+      {V.nba && <div className="card">
         <h2>What NBA looks at</h2>
         {d.criterion.guideline && <p className="howto">{d.criterion.guideline}</p>}
         <div className="table-wrap" style={{ border: 0 }}>
@@ -244,11 +245,11 @@ export default function Workspace() {
             ))}</tbody>
           </table>
         </div>
-      </div>
+      </div>}
 
       <Records code={d.criterion.code} cay={d.cay} department={d.department} />
 
-      {d.form ? (
+      {V.data && (d.form ? (
         <div className="card">
           <h2>Data</h2>
           <p className="muted" style={{ margin: 0, fontSize: 14 }}>Numbers are kept for each actual academic year (or batch), so a number entered once moves from CAY to CAYm1 to CAYm2 as the years pass. Sections marked "shared" are the same numbers in every sub-criterion that uses them.</p>
@@ -292,10 +293,10 @@ export default function Workspace() {
           <p className="muted" style={{ fontSize: 12, margin: 0 }}>Results update after Save.</p>
         </div>
       ) : formulaType && !d.obe ? (
-        <div className="notice info">The data form for {d.criterion.code} is not set up yet. It will be added when the department shares this sub-criterion's requirements. Until then, give your expected marks below.</div>
-      ) : null}
+        <div className="notice info">The data form for {d.criterion.code} is not set up yet. It will be added when the department shares this sub-criterion's requirements. Until then, give your expected marks below (if the "Expected marks" section is shown).</div>
+      ) : null)}
 
-      {d.faculty && (
+      {V.data && d.faculty && (
         <div className="card">
           <h2>From the faculty semester reports</h2>
           <p className="muted" style={{ margin: 0, fontSize: 14 }}>What the faculty reported for {d.criterion.code} ({d.categories.map((c) => c.label).join('; ')}) in {d.cay} and the two years before. Their documents are in the evidence list below once uploaded. <Link to="/faculty-reports">Faculty semester reports</Link></p>
@@ -311,7 +312,7 @@ export default function Workspace() {
         </div>
       )}
 
-      {d.obe && (
+      {V.data && d.obe && (
         <div className="card">
           <h2>From the OBE course files ({d.cay})</h2>
           {d.obe.missingYear ? <p className="notice info">The academic year {d.cay} is not set up in the app yet (Institution set-up → Years and schemes), so there are no course files for it.</p>
@@ -322,7 +323,7 @@ export default function Workspace() {
         </div>
       )}
 
-      <div className="card">
+      {V.marks && <div className="card">
         <h2>Expected marks</h2>
         <p className="muted" style={{ margin: 0, fontSize: 14 }}>For each part, the marks you expect NBA to give, with a short reason. Parts worked out by a formula are filled in for you.</p>
         <div className="table-wrap" style={{ border: 0 }}>
@@ -343,7 +344,7 @@ export default function Workspace() {
             </tbody>
           </table>
         </div>
-      </div>
+      </div>}
 
       <div className="card">
         <div className="pills" style={{ justifyContent: 'space-between', alignItems: 'center' }}>
