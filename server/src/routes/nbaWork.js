@@ -11,7 +11,7 @@ import { Router } from 'express';
 import mongoose from 'mongoose';
 import { z } from 'zod';
 import {
-  Criterion, RubricItem, Department, AcademicYear, User, Evidence, NbaWorkspace, NbaYearData, FacultyActivity
+  Criterion, RubricItem, Department, AcademicYear, User, Evidence, NbaWorkspace, NbaYearData, FacultyActivity, YearStatements
 } from '../models/index.js';
 import { asyncHandler, validate, httpError } from '../middleware/common.js';
 import { ROLES, hasAnyRole, canReviewDepartment } from '../utils/roles.js';
@@ -33,7 +33,7 @@ const isId = (x) => mongoose.isValidObjectId(x);
 const S = (x) => String(x?._id ?? x ?? '');
 
 /** May this user open the department's workspaces? Its members, the principal, viewers and the super admin. */
-const canSee = (user, deptId) => hasAnyRole(user, [ROLES.SUPERADMIN, ROLES.PRINCIPAL]) || S(user.departmentRef) === S(deptId);
+const canSee = (user, deptId) => hasAnyRole(user, [ROLES.SUPERADMIN, ROLES.PRINCIPAL, ROLES.IQAC]) || S(user.departmentRef) === S(deptId);
 
 /** Department and CAY from the query (or the body), with the access check. */
 export async function scope(req, src = req.query) {
@@ -46,7 +46,7 @@ export async function scope(req, src = req.query) {
   const cay = pickCay(src.cay, yearDocs);
   return {
     dept, cay, yearDocs, isReviewer: canReviewDepartment(req.user, dept._id),
-    depts: hasAnyRole(req.user, [ROLES.SUPERADMIN, ROLES.PRINCIPAL]) ? depts : depts.filter((d) => S(d._id) === S(dept._id))
+    depts: hasAnyRole(req.user, [ROLES.SUPERADMIN, ROLES.PRINCIPAL, ROLES.IQAC]) ? depts : depts.filter((d) => S(d._id) === S(dept._id))
   };
 }
 
@@ -81,7 +81,7 @@ router.get('/', asyncHandler(async (req, res) => {
   items.forEach((it) => { if (!partsOf.has(it.criterionCode)) partsOf.set(it.criterionCode, []); partsOf.get(it.criterionCode).push(it); });
   const wsOf = new Map(wss.map((w) => [w.code, w]));
   const data = await yearData(sc.dept._id, [...new Set(Object.values(SPECS).flatMap(storesOf))]);
-  const extra = await loadExtra(sc.dept._id);
+  const extra = await loadExtra(sc.dept._id, sc.cay);
   const counts = Object.fromEntries(Object.keys(STATUS_TEXT).map((k) => [k, 0]));
   let max = 0; let expected = 0; let verified = 0;
   const criteria = all.filter((c) => c.level === 'criterion').map((c) => {
@@ -107,7 +107,8 @@ router.get('/', asyncHandler(async (req, res) => {
     departments: sc.depts, department: S(sc.dept._id), cay: sc.cay, rel: yearsBack(sc.cay, 4), years: yearChoices(sc),
     canReview: sc.isReviewer, me: S(req.user._id), statusText: STATUS_TEXT, counts,
     total: { max, expected: Math.round(expected * 100) / 100, verified: Math.round(verified * 100) / 100 },
-    criteria, people: people.map(person)
+    criteria, people: people.map(person),
+    statementsVerified: (await YearStatements.findOne({ department: sc.dept._id, cay: sc.cay }).select('status').lean())?.status === 'verified'
   });
 }));
 
@@ -158,7 +159,7 @@ router.get('/:code', asyncHandler(async (req, res) => {
   const { sc, code, c, parent, parts, ws } = await loadWorkspace(req, req.query);
   const spec = specFor(code);
   const data = spec ? await yearData(sc.dept._id, storesOf(spec)) : {};
-  const run = spec ? runSpec(spec, sc.cay, data, await loadExtra(sc.dept._id)) : null;
+  const run = spec ? runSpec(spec, sc.cay, data, await loadExtra(sc.dept._id, sc.cay)) : null;
   const em = expectedMarks(parts, ws?.partMarks || [], run?.parts || {}, run?.bands || {});
   const files = [...new Set(parts.flatMap((p) => p.evidenceFiles || []))];
   const evidence = await Evidence.find({ $or: [{ criterionCodes: code }, ...(files.length ? [{ fileNo: { $in: files } }] : []), { _id: { $in: ws?.evidence || [] } }] })
@@ -203,7 +204,7 @@ router.get('/:code', asyncHandler(async (req, res) => {
     parts: parts.map((p) => ({ part: p.part, description: p.description, marks: p.marks, scoringType: p.scoringType, evidenceFiles: p.evidenceFiles, ownerRole: p.ownerRole, timing: p.timing })),
     form: spec ? {
       sections: run.sections.map((s) => ({ key: s.key, title: s.title, store: s.store, institute: isInstituteStore(s.store), fy: Boolean(s.fy), years: s.years, fields: s.fields || null, list: s.list || null, values: s.values })),
-      result: { rows: run.rows, parts: run.parts, bands: run.bands, steps: run.steps, error: run.error }
+      result: { rows: run.rows, parts: run.parts, bands: run.bands, steps: run.steps, fill: run.fill, error: run.error }
     } : null,
     workspace: {
       status: ws?.status || 'not_started', statusText: STATUS_TEXT[ws?.status || 'not_started'], owner: person(owner), remarks: ws?.remarks || '',
@@ -263,7 +264,7 @@ router.put('/:code', validate(saveBody), asyncHandler(async (req, res) => {
   ws.evidence = req.body.evidence.filter(isId);
 
   if (req.body.mode === 'submit') {
-    const run = spec ? runSpec(spec, sc.cay, await yearData(sc.dept._id, storesOf(spec)), await loadExtra(sc.dept._id)) : null;
+    const run = spec ? runSpec(spec, sc.cay, await yearData(sc.dept._id, storesOf(spec)), await loadExtra(sc.dept._id, sc.cay)) : null;
     const problems = submitProblems({ parts, partMarks: ws.partMarks, computedParts: run?.parts || {}, bands: run?.bands || {}, narrative: ws.narrative });
     if (problems.length) {
       ws.status = nextStatus(ws.status, 'save').status;

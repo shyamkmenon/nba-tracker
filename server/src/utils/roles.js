@@ -5,6 +5,7 @@ export const ROLES = Object.freeze({
   SUPERADMIN: 'superadmin',          // IT / IQAC admin: everything, incl. NBA master structure
   DEPT_ADMIN: 'dept_admin',          // OBE: admin of one department (HoD or NBA coordinator)
   PRINCIPAL: 'principal',            // Principal / IQAC head: view all, institute-level data
+  IQAC: 'iqac',                      // IQAC coordinator: audits, year statements, all departments (view)
   HOD: 'hod',                        // Head of Department
   COORDINATOR: 'coordinator',        // NBA / Programme coordinator
   CRITERION_OWNER: 'criterion_owner',// Owner of one or more criteria (C1..C9)
@@ -33,7 +34,7 @@ export const OWNER_ROLE_FALLBACK = {
   'nba coordinator': ROLES.COORDINATOR,
   'obe coordinator': ROLES.OBE_COORDINATOR,
   'lab in-charge': ROLES.LAB_INCHARGE,
-  'iqac': ROLES.PRINCIPAL
+  'iqac': ROLES.IQAC
 };
 
 export function hasAnyRole(user, roles) {

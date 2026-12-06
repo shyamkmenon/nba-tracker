@@ -23,7 +23,11 @@ test('course and stream checks', () => {
   assert.equal(checkCourse({ code: '24CSR504', name: 'ML', category: 'x', semesterNo: '9' }).error, 'Code, name, category and a semester from 1 to 8 are needed.');
   assert.equal(checkCourse({ code: '', name: 'ML', category: 'x', semesterNo: 5 }).error !== undefined, true);
   assert.deepEqual(checkCourse({ code: '24csr504', name: ' Machine Learning ', category: 'c1', semesterNo: '5', ltpc: '3-1-0-4' }).value,
-    { code: '24CSR504', name: 'Machine Learning', category: 'c1', semesterNo: 5, ltpc: '3-1-0-4', stream: null, scheme: null });
+    { code: '24CSR504', name: 'Machine Learning', category: 'c1', semesterNo: 5, courseType: null, L: 3, T: 1, P: 0, R: 0, credits: 4, hoursPerWeek: 4, ciaMarks: null, eseMarks: null, ltpc: '3-1-0-0', stream: null, scheme: null });
+  // the new fields: L-T-P-R, credits, hours a week (default L+T+P+R), CIA and ESE
+  assert.deepEqual(checkCourse({ code: 'X', name: 'Y', category: 'c', semesterNo: 3, courseType: 't1', L: '2', T: '', P: '2', R: '1', credits: '4', ciaMarks: '40', eseMarks: '60' }).value,
+    { code: 'X', name: 'Y', category: 'c', semesterNo: 3, courseType: 't1', L: 2, T: 0, P: 2, R: 1, credits: 4, hoursPerWeek: 5, ciaMarks: 40, eseMarks: 60, ltpc: '2-0-2-1', stream: null, scheme: null });
+  assert.match(checkCourse({ code: 'X', name: 'Y', category: 'c', semesterNo: 3, credits: 'four' }).error, /Credits: use a number/);
   assert.equal(checkStream({ code: '!!', name: 'x' }).error, 'A short code and a name are needed.');
   assert.deepEqual(checkStream({ code: 'core', name: 'B.Tech core' }).value, { code: 'CORE', name: 'B.Tech core', description: '' });
 });
@@ -33,6 +37,14 @@ test('course CSV import skips like courses.php', () => {
   const { rows: ok, skipped } = parseCourseCsv(rows, { catByCode: { THEORY: 't', LAB: 'l' }, streamByCode: { CORE: 's' } });
   assert.deepEqual(ok.map((r) => [r.code, r.category, r.semesterNo, r.schemeName, r.stream]), [['24CSR504', 't', 5, '2024 Scheme', 's'], ['X4', 'l', 4, '', null]]);
   assert.deepEqual(skipped, ['line 3', 'line 4 (no stream MINOR)', 'line 5', 'line 6']);
+  assert.deepEqual([ok[0].L, ok[0].credits, ok[0].ltpc], [3, 4, '3-1-0-0']);
+});
+
+test('course CSV import, the new layout with course type, L-T-P-R, credits, hours, CIA and ESE', () => {
+  const rows = csvRows(Buffer.from('code,name,category_code,semester,type_code,L,T,P,R,credits,hours_per_week,cia,ese,scheme,stream_code\n24CSR504,Machine Learning,THEORY,5,PCC-PBL,3,0,0,2,4,5,40,60,2024,CORE\nX1,Bad type,THEORY,5,ZZZ,3,0,0,0,3,,,,,\nX2,Bad number,THEORY,5,PCC-PBL,x,0,0,0,3,,,,,'));
+  const { rows: ok, skipped } = parseCourseCsv(rows, { catByCode: { THEORY: 't' }, streamByCode: { CORE: 's' }, typeByCode: { 'PCC-PBL': 'pbl' } });
+  assert.deepEqual(ok.map((r) => [r.code, r.courseType, r.L, r.R, r.credits, r.hoursPerWeek, r.ciaMarks, r.eseMarks, r.ltpc, r.schemeName, r.stream]), [['24CSR504', 'pbl', 3, 2, 4, 5, 40, 60, '3-0-0-2', '2024', 's']]);
+  assert.deepEqual(skipped, ['line 3 (no course type ZZZ)', 'line 4 (L (lecture): use a number (0 or more).)']);
 });
 
 test('faculty CSV import', () => {

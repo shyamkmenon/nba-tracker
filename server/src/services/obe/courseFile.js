@@ -266,7 +266,7 @@ export function mappingReportBody(R, cos, wks, meta, sections, withAvg) {
     + `<p style="text-align:center;font-family:Calibri,Arial;font-size:14pt;font-weight:bold;color:#1F4E8C;margin:4pt 0 10pt">CO – PO – PSO Mapping : ${esc(`${meta.code} ${meta.name}`)}</p>`;
   if (on.includes('course')) {
     const fac = meta.faculty.map((f) => f.name + (f.coordinator ? ' (Coordinator)' : '')).join(', ');
-    const pairs = [['Course code', meta.code], ['Course name', meta.name], ['Category', meta.category], ['L-T-P-C', meta.ltpc || ''],
+    const pairs = [['Course code', meta.code], ['Course name', meta.name], ['Category', meta.category], ['L-T-P-R / credits', meta.ltpc ? `${meta.ltpc}${meta.credits != null ? ` / ${meta.credits}` : ''}` : ''],
       ['Semester', String(meta.semester)], ['Scheme', meta.scheme || ''], ['Academic year', meta.year], ['Batch / division', meta.batchDivision], ['Faculty', fac], ['', '']];
     const det = { head: ['Item', 'Detail', 'Item', 'Detail'], rows: [] };
     for (let i = 0; i < pairs.length; i += 2) det.rows.push([cell(pairs[i][0], 'txt'), cell(pairs[i][1], 'txt'), cell(pairs[i + 1][0], 'txt'), cell(pairs[i + 1][1], 'txt')]);

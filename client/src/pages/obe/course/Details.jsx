@@ -8,7 +8,10 @@ const BLOOM = ['Remember', 'Understand', 'Apply', 'Analyze', 'Evaluate', 'Create
 export default function Details() {
   const { data, oid } = useCourse();
   const o = data.offering;
-  const ro = !data.canEdit;
+  const lock = data.coLock || { locked: false };
+  const ro = !data.canEdit || lock.locked;
+  const [why, setWhy] = useState('');
+  const [openNew, setOpenNew] = useState(false);
   const [count, setCount] = useState(data.cos.length || 4);
   const [rows, setRows] = useState(() => Array.from({ length: 6 }, (_, i) => {
     const c = data.cos.find((x) => x.co_no === i + 1);
@@ -22,7 +25,16 @@ export default function Details() {
     setCount(n);
   }
   const submit = (mode) => save(() => api(`/obe/offerings/${oid}/cos`, { method: 'PUT', body: { count, mode, cos: rows.slice(0, count) } }));
-  const det = [['Course code', o.code, 'Category', o.category], ['Course name', o.name, 'L-T-P-C', o.ltpc || '—'], ['Semester', o.semesterNo, 'Scheme', o.scheme || '—'], ['Academic year', o.year, 'Batch / divisions', `${o.batch || '—'} / ${o.divisions.map((d) => d.letter).join(', ')}`]];
+  const newVersion = () => save(() => api(`/obe/offerings/${oid}/co-version`, { method: 'POST', body: { reason: why } }).then((r) => { setOpenNew(false); setWhy(''); return { messages: [{ t: 'ok', m: r.message }] }; }));
+  const dash = (v) => (v === null || v === undefined || v === '' ? '—' : v);
+  const det = [
+    ['Course code', o.code, 'Category', o.category],
+    ['Course name', o.name, 'Course type', o.courseType ? `${o.courseType.code} – ${o.courseType.name}` : '—'],
+    ['L-T-P-R', o.ltpc || '—', 'Credits', dash(o.credits)],
+    ['Contact hours a week', dash(o.hoursPerWeek), 'CIA / ESE marks', o.ciaMarks != null || o.eseMarks != null ? `${dash(o.ciaMarks)} / ${dash(o.eseMarks)}` : '—'],
+    ['Semester', o.semesterNo, 'Scheme', o.scheme || '—'],
+    ['Academic year', o.year, 'Batch / divisions', `${o.batch || '—'} / ${o.divisions.map((d) => d.letter).join(', ')}`]
+  ];
   return (
     <>
       <p className="howto">Course details are set by the admin; tell the admin if anything is wrong. Write each CO in full, starting with an action verb (Apply, Analyze, Design …). A course can have up to 6 COs, usually 4.</p>
@@ -32,6 +44,20 @@ export default function Details() {
       </div>
       <form className="card" onSubmit={(e) => e.preventDefault()}>
         <Messages list={msgs} />
+        {lock.locked && (
+          <div className="notice info">
+            <b>COs frozen.</b> {lock.message}
+            {data.canOpenCoVersion && !openNew && <div style={{ marginTop: 6 }}><button type="button" className="btn small" onClick={() => setOpenNew(true)}>Open a new CO version…</button></div>}
+            {openNew && (
+              <div style={{ marginTop: 8 }}>
+                <label className="field">Why are the COs changing? (e.g. "syllabus revised by BoS on 12-06-2026")<input value={why} onChange={(e) => setWhy(e.target.value)} /></label>
+                <div className="pills"><button type="button" className="btn primary small" disabled={busy} onClick={newVersion}>Open new version from {o.year}</button><button type="button" className="btn small" onClick={() => setOpenNew(false)}>Cancel</button></div>
+                <p className="muted" style={{ fontSize: 13, margin: 0 }}>The course coordinator can then change the COs of {o.year}. Approving them freezes the new version for {o.year} and later years. Earlier years keep the old COs.</p>
+              </div>
+            )}
+          </div>
+        )}
+        {!lock.locked && lock.status === 'open' && <div className="notice info"><b>New CO version open from {lock.fromYear}.</b> {lock.reason && `Reason: ${lock.reason}. `}Approving the COs freezes them again.</div>}
         <div className="page-head" style={{ alignItems: 'center' }}>
           <h2>Course Outcomes</h2>
           <label className="field" style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>Number of COs
@@ -56,10 +82,24 @@ export default function Details() {
           <div className="savebar">
             <button type="button" className="btn" disabled={busy} onClick={() => submit('draft')}>Save draft</button>
             <button type="button" className="btn primary" disabled={busy} onClick={() => submit('complete')}>Save and continue</button>
-            <span className="muted" style={{ fontSize: 13 }}>Changing COs later is allowed; the step goes back to "In progress".</span>
+            <span className="muted" style={{ fontSize: 13 }}>Once the COs are approved they are frozen for this course for this and later years.</span>
           </div>
         )}
       </form>
+      {(data.coVersions || []).length > 0 && (
+        <div className="card">
+          <h2>CO versions of {o.code}</h2>
+          <table style={{ maxWidth: 900 }}>
+            <thead><tr><th>From year</th><th>Status</th><th>COs</th><th>Approved</th><th>New version opened (reason)</th></tr></thead>
+            <tbody>{data.coVersions.map((v) => (
+              <tr key={v.fromYear}>
+                <td>{v.fromYear}</td><td>{v.status === 'frozen' ? 'Frozen' : 'Open for change'}</td><td>{v.count}</td>
+                <td>{v.approvedAt ? `${v.approvedBy || ''} ${new Date(v.approvedAt).toLocaleDateString('en-GB')}` : '—'}</td>
+                <td>{v.openedAt ? `${v.openedBy || ''} ${new Date(v.openedAt).toLocaleDateString('en-GB')}${v.reason ? ` – ${v.reason}` : ''}` : '—'}</td>
+              </tr>))}</tbody>
+          </table>
+        </div>
+      )}
     </>
   );
 }

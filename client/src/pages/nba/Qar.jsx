@@ -50,6 +50,7 @@ export default function Qar() {
         <span className="muted" style={{ fontSize: 14, paddingBottom: 10 }}>AY {d.cay} (the CAY at the top right)</span>
       </div>
       {msg && <div className={`notice ${msg.t}`} role="status">{msg.m}</div>}
+      {d.statements && !d.statements.verified && <div className="notice info"><b>Year statements of {d.cay} not verified.</b> The QAR prints the vision, mission, PEOs and PSOs of its own year. Check and verify them on <Link to={`/nba/statements${dept ? `?id=${dept}` : ''}`}>Year statements</Link> before the QAR is signed off.</div>}
       {d.yearMissing && <div className="notice info">The academic year {d.cay} is not set up in the app yet (Institution set-up → Years and schemes), so the OBE tables of this year are empty.</div>}
 
       <div className="tiles">

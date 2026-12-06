@@ -110,7 +110,7 @@ export function runSpec(spec, cay, data = {}, extra = {}) {
   let r = {}; let qar = {}; let error = null;
   try { r = spec.compute ? spec.compute(v, ctx) || {} : {}; } catch (e) { error = `The formula could not be worked out: ${e.message}`; r = {}; }
   try { qar = spec.qar ? spec.qar(v, r, ctx) || {} : {}; } catch { qar = {}; }
-  return { sections, rows: r.rows || [], parts: r.parts || {}, bands: r.bands || {}, steps: r.steps || [], qar, error };
+  return { sections, rows: r.rows || [], parts: r.parts || {}, bands: r.bands || {}, steps: r.steps || [], fill: r.fill || null, qar, error };
 }
 
 /**

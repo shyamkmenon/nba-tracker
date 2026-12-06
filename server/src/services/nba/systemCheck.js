@@ -17,7 +17,7 @@ export function systemChecks(f) {
     c('Institution', f.departments > 0, true, `Departments set up (${f.departments})`, 'Institution set-up → Departments.'),
     c('Departments', f.deptsWithoutPeos.length === 0, true, f.deptsWithoutPeos.length ? `Vision, mission, PEOs or PSOs missing: ${f.deptsWithoutPeos.join(', ')}` : 'Every department has its vision, mission, PEOs and PSOs', 'Department set-up → My department (department admin / HoD).'),
     c('Departments', f.faculty > 0 && f.facultyNoDept === 0, true, f.facultyNoDept ? `${f.facultyNoDept} faculty account(s) not linked to a department` : `Faculty accounts linked to their departments (${f.faculty})`, 'Department set-up → Faculty, or Users and roles.'),
-    c('Departments', f.coursesNoLtpc === 0, false, f.coursesNoLtpc ? `${f.coursesNoLtpc} course(s) without L-T-P-C (needed for SAR 1.2.2)` : 'Every course has its L-T-P-C', 'Department set-up → Courses (e.g. 3-1-0-4).'),
+    c('Departments', f.coursesNoLtpc === 0, false, f.coursesNoLtpc ? `${f.coursesNoLtpc} course(s) without L-T-P-R and credits (needed for SAR 1.2.2 / 1.2.3)` : 'Every course has its L-T-P-R and credits', 'Department set-up → Courses: fill L, T, P, R and credits.'),
     c('Academic year', f.currentYear, true, f.currentYear ? `Current academic year: ${f.currentYear}` : 'No academic year is marked as current', 'Institution set-up → Years and schemes: add the year and mark it current.'),
     c('Academic year', f.semesterDates, true, 'The running semester has its start and last working day (reminders, QAR and semester-report due dates use them)', 'Tracker settings → Semesters.'),
     c('Academic year', f.tasksGenerated, true, 'Tasks generated for the running semester', 'Tracker settings → the semester → Generate tasks.'),

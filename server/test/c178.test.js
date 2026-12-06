@@ -28,7 +28,7 @@ test('1.2.2 takes the courses of the main scheme from the OBE module', () => {
   const t = r.qar[8].table;
   assert.deepEqual(t.rows[0], ['24CST101', 'Programming', '42', '14', '0', '64', '120', '120/30=4']);
   assert.deepEqual(t.rows.at(-1).slice(-2), ['180', '6']);
-  assert.match(r.steps[0], /1 course\(s\) have no L-T-P-C/);
+  assert.match(r.steps[0], /1 course\(s\) have no L-T-P-R and credits/);
 });
 
 test('1.1.2 / 1.3.1 check the PEOs and PSOs; 1.1.5 builds the PEO–mission matrix', () => {

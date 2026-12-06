@@ -9,7 +9,7 @@ export function useDepartment() {
   const { user, can } = useAuth();
   const [params, setParams] = useSearchParams();
   const [depts, setDepts] = useState([]);
-  const all = can('superadmin', 'principal');
+  const all = can('superadmin', 'principal', 'iqac');
   useEffect(() => { if (all) api('/obe/departments').then(setDepts).catch(() => {}); }, [all]);
   const id = params.get('id') || user?.departmentRef || (all ? depts[0]?._id : null) || null;
   const dept = depts.find((d) => d._id === id);

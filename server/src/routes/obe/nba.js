@@ -1,6 +1,7 @@
 // OBE → NBA (mounted at /api/obe/nba): the course-level tables of the QAR / SAR for one department and year
 // (1.3.2, 1.4.1, 1.4.2, 3.7.1, 3.7.2, 3.8.1, 8.1.1, 8.1.2), as a page, a Word file, or saved to the evidence vault
 // (P.5, P.15, P.12) so the NBA dashboard counts them. Also the CO set level and the course-file task counts.
+import { outcomesFor } from '../../services/obe/deptOutcomes.js';
 import { Router } from 'express';
 import mongoose from 'mongoose';
 import { z } from 'zod';
@@ -19,7 +20,7 @@ const router = Router();
 const isId = (x) => mongoose.isValidObjectId(x);
 const S = (x) => String(x?._id ?? x ?? '');
 
-const canSee = (user, deptId) => hasAnyRole(user, [ROLES.SUPERADMIN, ROLES.PRINCIPAL]) || canManageDepartment(user, deptId)
+const canSee = (user, deptId) => hasAnyRole(user, [ROLES.SUPERADMIN, ROLES.PRINCIPAL, ROLES.IQAC]) || canManageDepartment(user, deptId)
   || (hasAnyRole(user, [ROLES.HOD, ROLES.VIEWER, ROLES.COORDINATOR, ROLES.OBE_COORDINATOR, ROLES.CRITERION_OWNER]) && S(user.departmentRef) === S(deptId));
 
 /** Department, year and term from the query, with access check. */
@@ -34,7 +35,7 @@ async function scope(req, src = req.query) {
   const term = ['odd', 'even'].includes(src.term) ? src.term : '';
   return {
     dept, years, yearId: yearId || null, term, yearLabel: years.find((y) => S(y._id) === yearId)?.label || '',
-    depts: hasAnyRole(req.user, [ROLES.SUPERADMIN, ROLES.PRINCIPAL]) ? depts : depts.filter((d) => S(d._id) === S(dept._id))
+    depts: hasAnyRole(req.user, [ROLES.SUPERADMIN, ROLES.PRINCIPAL, ROLES.IQAC]) ? depts : depts.filter((d) => S(d._id) === S(dept._id))
   };
 }
 
@@ -50,7 +51,7 @@ export async function gather(sc) {
     ImprovementAction.find({ offering: { $in: ids } }).select('offering code observation actionPlan').lean()
   ]);
   const set = await OutcomeSet.findById(offs[0]?.outcomeSet).lean() || await OutcomeSet.findOne({ isActive: true }).lean();
-  const dout = set ? await DepartmentOutcomes.findOne({ department: sc.dept._id, outcomeSet: set._id }).lean() : null;
+  const dout = set ? await outcomesFor(sc.dept._id, set._id, (await AcademicYear.findById(sc.yearId).select('label').lean())?.label) : null;
   const tree = set ? plainTree(outcomeTree(set, dout)) : [];
   const codeOf = Object.fromEntries(tree.map((o) => [o.id, o.code]));
   const courses = offs.map((o) => {

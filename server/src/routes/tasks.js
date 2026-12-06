@@ -28,7 +28,7 @@ router.get('/mine', asyncHandler(async (req, res) => {
 
 /** Everyone's tasks (HoD, coordinator, principal). ?semester=&status=&assignee=&filter= */
 router.get('/', asyncHandler(async (req, res) => {
-  if (!hasAnyRole(req.user, [...MANAGERS, ROLES.PRINCIPAL, ROLES.CRITERION_OWNER])) throw httpError(403, 'You can only see your own tasks.');
+  if (!hasAnyRole(req.user, [...MANAGERS, ROLES.PRINCIPAL, ROLES.IQAC, ROLES.CRITERION_OWNER])) throw httpError(403, 'You can only see your own tasks.');
   const q = filterFor(req.query.filter);
   if (req.query.semester) q.semester = req.query.semester;
   if (req.query.assignee) q.assignee = req.query.assignee;
@@ -41,7 +41,7 @@ router.get('/:id', asyncHandler(async (req, res) => {
   const t = await Task.findById(req.params.id).populate('assignee', 'name email').populate('comments.user', 'name');
   if (!t) throw httpError(404, 'Task not found.');
   const mine = String(t.assignee?._id) === String(req.user._id);
-  if (!mine && !hasAnyRole(req.user, [...MANAGERS, ROLES.PRINCIPAL, ROLES.CRITERION_OWNER])) throw httpError(403, 'Not your task.');
+  if (!mine && !hasAnyRole(req.user, [...MANAGERS, ROLES.PRINCIPAL, ROLES.IQAC, ROLES.CRITERION_OWNER])) throw httpError(403, 'Not your task.');
   res.json(t);
 }));
 

@@ -7,5 +7,7 @@ cd "$(dirname "$0")/../server"
 command -v mongorestore >/dev/null || { echo "Install MongoDB Database Tools (mongorestore)"; exit 1; }
 read -r -p "This REPLACES the data in this computer's database. Type YES: " ok
 [ "$ok" = "YES" ] || { echo "Cancelled"; exit 0; }
-mongorestore --uri="$(node scripts/dbUri.js)" --archive="$f" --gzip --drop
-echo "Restored."
+db="$(node scripts/dbUri.js --name)"
+mongorestore --uri="$(node scripts/dbUri.js --nodb)" --archive="$f" --gzip --drop --nsFrom='$db$.$col$' --nsTo="$db.\$col\$"
+echo "Restored into $db."
+npm run -s db:update

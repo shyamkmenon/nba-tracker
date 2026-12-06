@@ -4,3 +4,7 @@ dist/
 *.log
 .DS_Store
 backups/
+# also keep out of GitHub
+server/uploads/
+*.gz
+*.zip

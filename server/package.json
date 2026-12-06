@@ -19,7 +19,9 @@
     "check:all": "npm run check:obe && npm run check:report && npm run check:assess && npm run check:attain",
     "setup:env": "node scripts/makeEnv.js",
     "check:db": "node scripts/checkDb.js",
-    "db:uri": "node scripts/dbUri.js"
+    "db:uri": "node scripts/dbUri.js",
+    "db:update": "node scripts/dbUpdate.js",
+    "db:status": "node scripts/dbUpdate.js --status"
   },
   "engines": {
     "node": ">=20"

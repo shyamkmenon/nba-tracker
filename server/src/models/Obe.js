@@ -51,13 +51,38 @@ const outcomeSetSchema = new mongoose.Schema({
 outcomeSetSchema.plugin(tracked, { name: 'OutcomeSet' });
 
 /** A department's own outcomes (PSOs and PEOs) for one master set. */
+// fromYear: '' = the first version; '2027-28' = PSOs / PEOs changed from that academic year on (set when the year's
+// statements are verified). The version for a year = the latest one whose fromYear <= that year.
 const departmentOutcomesSchema = new mongoose.Schema({
   department: { type: ObjectId, ref: 'Department', required: true },
   outcomeSet: { type: ObjectId, ref: 'OutcomeSet', required: true },
+  fromYear: { type: String, default: '' },
   outcomes: { type: [outcomeSchema], default: [] }         // type PSO or PEO
 }, { timestamps: true });
-departmentOutcomesSchema.index({ department: 1, outcomeSet: 1 }, { unique: true });
+departmentOutcomesSchema.index({ department: 1, outcomeSet: 1, fromYear: 1 }, { unique: true });
 departmentOutcomesSchema.plugin(tracked, { name: 'DepartmentOutcomes' });
+
+// ---------- Statements of one academic year (vision, mission, PEOs, PSOs and the PO set) ----------
+// QAR / SAR work of a year uses these. A new year starts as a copy of the previous one; the department admin, HoD or
+// IQAC coordinator checks them and marks them verified. Verifying writes changed PSOs / PEOs as a new version of the
+// department's outcomes (from that year), so the OBE course files of that year and later use them.
+const yearStatementsSchema = new mongoose.Schema({
+  department: { type: ObjectId, ref: 'Department', required: true },
+  cay: { type: String, required: true },                   // '2026-27'
+  instVision: { type: String, default: '' },
+  instMission: { type: String, default: '' },              // one point per line
+  deptVision: { type: String, default: '' },
+  deptMission: { type: String, default: '' },
+  outcomeSet: { type: ObjectId, ref: 'OutcomeSet', default: null },   // the POs (NBA set) of the year
+  peos: { type: [new mongoose.Schema({ code: String, statement: String }, { _id: false })], default: [] },
+  psos: { type: [new mongoose.Schema({ code: String, title: String, statement: String }, { _id: false })], default: [] },
+  status: { type: String, enum: ['draft', 'verified'], default: 'draft' },
+  copiedFrom: { type: String, default: '' },               // the year it was copied from
+  verifiedBy: { type: ObjectId, ref: 'User', default: null },
+  verifiedAt: { type: Date, default: null },
+  history: { type: [new mongoose.Schema({ at: { type: Date, default: Date.now }, by: { type: ObjectId, ref: 'User' }, action: String, note: String }, { _id: false })], default: [] }
+}, { timestamps: true, minimize: false });
+yearStatementsSchema.index({ department: 1, cay: 1 }, { unique: true });
 
 // ---------- Course categories (template = tools and weights) ----------
 const courseCategorySchema = new mongoose.Schema({
@@ -77,5 +102,6 @@ export const Institution = mongoose.model('Institution', institutionSchema, 'ins
 export const Department = mongoose.model('Department', departmentSchema, 'departments');
 export const OutcomeSet = mongoose.model('OutcomeSet', outcomeSetSchema, 'outcomesets');
 export const DepartmentOutcomes = mongoose.model('DepartmentOutcomes', departmentOutcomesSchema, 'departmentoutcomes');
+export const YearStatements = mongoose.model('YearStatements', yearStatementsSchema, 'yearstatements');
 export const CourseCategory = mongoose.model('CourseCategory', courseCategorySchema, 'coursecategories');
 export const Scheme = mongoose.model('Scheme', schemeSchema, 'schemes');

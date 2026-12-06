@@ -4,7 +4,8 @@
 import { Router } from 'express';
 import bcrypt from 'bcryptjs';
 import { z } from 'zod';
-import { Institution, Department, OutcomeSet, DepartmentOutcomes, CourseCategory, Scheme, User } from '../../models/index.js';
+import { Institution, Department, OutcomeSet, DepartmentOutcomes, CourseCategory, Scheme, User, AcademicYear } from '../../models/index.js';
+import { pickVersion } from '../../services/obe/deptOutcomes.js';
 import { authorize } from '../../middleware/auth.js';
 import { asyncHandler, validate, httpError } from '../../middleware/common.js';
 import { ROLES, hasAnyRole, canManageDepartment } from '../../utils/roles.js';
@@ -16,7 +17,7 @@ import { outcomeUsed, usedPiIds, categoryCourseCount, departmentCourseCount } fr
 
 const router = Router();
 const superOnly = authorize(ROLES.SUPERADMIN);
-const canSeeAll = (u) => hasAnyRole(u, [ROLES.SUPERADMIN, ROLES.PRINCIPAL]);
+const canSeeAll = (u) => hasAnyRole(u, [ROLES.SUPERADMIN, ROLES.PRINCIPAL, ROLES.IQAC]);
 
 /** A 400 answer that lists several problems (shown as a list on the page). */
 const many = (res, error, errors, extra = {}) => res.status(400).json({ error, errors, ...extra });
@@ -229,10 +230,13 @@ outcomeRoutes('/outcome-sets/:id/outcomes', {
 
 // ====================================================================== a department's PSOs and PEOs
 
+/** The department's PSOs / PEOs in force for the current academic year (versions: see services/obe/deptOutcomes.js). */
 async function deptOutcomes(deptId) {
   const set = await activeSet();
-  let doc = await DepartmentOutcomes.findOne({ department: deptId, outcomeSet: set._id });
-  if (!doc) doc = await DepartmentOutcomes.create({ department: deptId, outcomeSet: set._id, outcomes: [] });
+  const year = (await AcademicYear.findOne({ isCurrent: true }).select('label').lean())?.label || '9999-99';
+  const docs = await DepartmentOutcomes.find({ department: deptId, outcomeSet: set._id });
+  let doc = pickVersion(docs, year);
+  if (!doc) doc = await DepartmentOutcomes.create({ department: deptId, outcomeSet: set._id, fromYear: '', outcomes: [] });
   return { set, doc };
 }
 

@@ -11,7 +11,7 @@ import { Router } from 'express';
 import mongoose from 'mongoose';
 import { z } from 'zod';
 import {
-  Criterion, Department, AcademicYear, Semester, Program, User, Evidence, NbaWorkspace, NbaYearData, QarReport, Task, TaskTemplate
+  Criterion, Department, AcademicYear, Semester, Program, User, Evidence, NbaWorkspace, NbaYearData, QarReport, Task, TaskTemplate, YearStatements
 } from '../models/index.js';
 import { asyncHandler, validate, httpError } from '../middleware/common.js';
 import { ROLES, hasAnyRole, canReviewDepartment } from '../utils/roles.js';
@@ -37,7 +37,7 @@ export const QAR_TEMPLATE = path.join(here, '..', '..', '..', 'data', 'QAR_Templ
 const DOCX = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
 const day = (d) => (d ? new Date(d).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' }) : '');
 
-const canSee = (user, deptId) => hasAnyRole(user, [ROLES.SUPERADMIN, ROLES.PRINCIPAL]) || S(user.departmentRef) === S(deptId);
+const canSee = (user, deptId) => hasAnyRole(user, [ROLES.SUPERADMIN, ROLES.PRINCIPAL, ROLES.IQAC]) || S(user.departmentRef) === S(deptId);
 /** Who signs the QAR off (freeze / unfreeze): the HoD, the department admin, the super admin. */
 const canFreeze = (user, deptId) => hasAnyRole(user, [ROLES.SUPERADMIN]) || (S(user.departmentRef) === S(deptId) && hasAnyRole(user, [ROLES.HOD, ROLES.DEPT_ADMIN]));
 
@@ -54,7 +54,7 @@ async function scope(req, src) {
   return {
     dept, cay, term, yearDoc, yearDocs,
     canEdit: canReviewDepartment(req.user, dept._id), canFreeze: canFreeze(req.user, dept._id),
-    depts: hasAnyRole(req.user, [ROLES.SUPERADMIN, ROLES.PRINCIPAL]) ? depts : depts.filter((d) => S(d._id) === S(dept._id))
+    depts: hasAnyRole(req.user, [ROLES.SUPERADMIN, ROLES.PRINCIPAL, ROLES.IQAC]) ? depts : depts.filter((d) => S(d._id) === S(dept._id))
   };
 }
 
@@ -87,7 +87,7 @@ async function workspaceItems(sc) {
   ]);
   const stores = [...new Set(Object.values(SPECS).flatMap(storesOf))];
   const data = await yearData(sc.dept._id, stores);
-  const extra = await loadExtra(sc.dept._id);
+  const extra = await loadExtra(sc.dept._id, sc.cay);
   const evIds = wss.flatMap((w) => w.evidence || []);
   const evs = evIds.length ? await Evidence.find({ _id: { $in: evIds } }).select('title fileNo status').lean() : [];
   const evOf = new Map(evs.map((e) => [S(e._id), e]));
@@ -142,9 +142,16 @@ router.get('/', asyncHandler(async (req, res) => {
     history: (rep?.history || []).slice(-15).reverse().map((h) => ({ at: h.at, by: h.by?.name || '', action: h.action, note: h.note })),
     rows, statusText: STATUS_TEXT,
     obe: obe ? { courses: obe.courses, withRun: obe.withRun } : { courses: 0, withRun: 0 },
-    can: { edit: sc.canEdit, freeze: sc.canFreeze }
+    can: { edit: sc.canEdit, freeze: sc.canFreeze },
+    statements: await statementsState(sc)
   });
 }));
+
+/** Are the vision, mission, PEOs and PSOs of this year verified? (Year statements page) */
+async function statementsState(sc) {
+  const ys = await YearStatements.findOne({ department: sc.dept._id, cay: sc.cay }).select('status verifiedAt').lean();
+  return { verified: ys?.status === 'verified', saved: Boolean(ys), verifiedAt: ys?.verifiedAt || null };
+}
 
 const headerBody = z.object({
   department: z.string().optional(), cay: z.string().optional(), term: z.enum(['odd', 'even']),
@@ -196,6 +203,7 @@ router.post('/freeze', validate(z.object({ department: z.string().optional(), ca
   if (!sc.canFreeze) throw httpError(403, 'Only the HoD (or the department admin) signs off the QAR.');
   const rep = await QarReport.findOne({ department: sc.dept._id, cay: sc.cay, term: sc.term }) || new QarReport({ department: sc.dept._id, cay: sc.cay, term: sc.term });
   if (rep.status === 'frozen') throw httpError(400, 'This QAR is already signed off.');
+  if (!(await statementsState(sc)).verified) throw httpError(400, `Verify the vision, mission, PEOs and PSOs of ${sc.cay} first (NBA → Year statements). The QAR prints the statements of its own year.`);
   if (!rep.header?.program) rep.header = { ...(await headerOf(sc, null, await semesterOf(sc))) };
   const { buffer } = await build(sc, rep);
   const no = (rep.versions.at(-1)?.no || 0) + 1;
