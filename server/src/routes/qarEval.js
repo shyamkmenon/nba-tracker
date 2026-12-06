@@ -130,7 +130,11 @@ router.post('/finalise', validate(body.partial({ state: true })), asyncHandler(a
   doc.status = 'final'; doc.finalisedBy = req.user._id; doc.finalisedAt = new Date();
   doc.history.push({ by: req.user._id, action: 'finalised', note: `${fmt(doc.summary.got)} / ${doc.summary.max}` });
   await doc.save();
-  res.json({ ok: true, message: `Evaluation finalised: ${fmt(doc.summary.got)} of ${doc.summary.max} (${doc.summary.pct}%).` });
+  // R5: open (or bring up to date) the action taken report, and tell the criterion coordinators
+  const { ensureAtr } = await import('./atr.js');
+  const r = await ensureAtr(sc, req.user).catch((e) => { console.error('[atr]', e); return {}; });
+  const n = r.atr ? r.atr.rows.filter((x) => !x.dropped).length : 0;
+  res.json({ ok: true, message: `Evaluation finalised: ${fmt(doc.summary.got)} of ${doc.summary.max} (${doc.summary.pct}%).${n ? ` The action taken report has ${n} auditor remark(s); the criterion coordinators were told.` : ''}` });
 }));
 
 router.post('/reopen', validate(body.partial({ state: true }).extend({ note: z.string().default('') })), asyncHandler(async (req, res) => {

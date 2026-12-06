@@ -335,3 +335,11 @@ td { padding: 12px 16px; border-top: 1px solid var(--line-2); vertical-align: to
 .qe .grade.Y { background:#1e7a46; } .qe .grade.C { background:#b7791f; } .qe .grade.W { background:#c05621; } .qe .grade.D { background:#b3261e; }
 .qe .gtot { font-size:16px; font-weight:800; color:var(--q-head); }
 .qe .q-ro input, .qe .q-ro textarea, .qe .q-ro select { pointer-events:none; background:#f7f7f7; }
+
+/* R5: action taken report */
+.atr-pipe { display: inline-flex; gap: 2px; }
+.atr-step { font-size: 11px; padding: 2px 7px; background: var(--line-2); color: var(--muted); border-radius: 3px; }
+.atr-step.done { background: var(--good-bg); color: var(--good); }
+.atr-step.now { background: var(--accent); color: #fff; font-weight: 600; }
+.atr-table td { vertical-align: top; }
+.atr-table { min-width: 1000px; }

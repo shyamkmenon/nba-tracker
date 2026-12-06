@@ -102,6 +102,7 @@ export default function QarEval() {
         <button type="button" className="btn" disabled={busy} onClick={word}>⇩ Word</button>
         {d.can.finalise && d.status !== 'final' && <button type="button" className="btn" disabled={busy} onClick={finalise}>Finalise</button>}
         {d.status === 'final' && d.can.reopen && <button type="button" className="btn" disabled={busy} onClick={reopen}>Reopen</button>}
+        {d.status === 'final' && <Link className="btn" to={`/qar/atr?term=${term}&kind=${kind}${dept ? `&id=${dept}` : ''}`}>Action taken report →</Link>}
         <Link className="btn link small" to={`/qar/report?term=${term}${dept ? `&id=${dept}` : ''}`}>QAR document (Word) →</Link>
       </div>
       {msg && <div className={`notice ${msg.t}`} role="status" style={{ marginTop: 8 }}>{msg.m}{msg.list?.length > 0 && <ul style={{ margin: '4px 0 0' }}>{msg.list.map((x) => <li key={x}>{x}</li>)}</ul>}</div>}
