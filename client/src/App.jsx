@@ -29,6 +29,7 @@ import NbaWorkspaces from './pages/nba/Workspaces.jsx';
 import NbaWorkspace from './pages/nba/Workspace.jsx';
 import Qar from './pages/nba/Qar.jsx';
 import YearStatements from './pages/nba/YearStatements.jsx';
+import Teams from './pages/nba/Teams.jsx';
 import MyReport from './pages/MyReport.jsx';
 import Readiness from './pages/nba/Readiness.jsx';
 import SystemCheck from './pages/SystemCheck.jsx';
@@ -69,6 +70,7 @@ export default function App() {
         <Route path="nba" element={<NbaWorkspaces />} />
         <Route path="nba/readiness" element={<Readiness />} />
         <Route path="nba/statements" element={<YearStatements />} />
+        <Route path="nba/teams" element={<Teams />} />
         <Route path="nba/:code" element={<NbaWorkspace />} />
         <Route path="system-check" element={<SystemCheck />} />
         <Route path="qar" element={<Qar />} />

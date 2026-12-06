@@ -11,7 +11,7 @@ import { Router } from 'express';
 import mongoose from 'mongoose';
 import { z } from 'zod';
 import {
-  Criterion, RubricItem, Department, AcademicYear, User, Evidence, NbaWorkspace, NbaYearData, FacultyActivity, YearStatements
+  Criterion, RubricItem, Department, AcademicYear, User, Evidence, NbaWorkspace, NbaYearData, FacultyActivity, YearStatements, CriterionTeam
 } from '../models/index.js';
 import { asyncHandler, validate, httpError } from '../middleware/common.js';
 import { ROLES, hasAnyRole, canReviewDepartment } from '../utils/roles.js';
@@ -21,6 +21,9 @@ import { yearData, ownerOf } from '../services/nba/yearData.js';
 import { loadExtra } from '../services/nba/extra.js';
 import { STATUS_TEXT, MIN_NARRATIVE_WORDS, isEditor, canEdit, submitProblems, nextStatus, words } from '../services/nba/workspace.js';
 import { notifyUser } from '../services/notify.js';
+import { VIEW_ALL, criterionOf, teamRole, canOpenWorkspace, effectiveDeadline, canSetTeams, canSetCriterionDeadlines } from '../services/nba/teams.js';
+import { diffDays, todayInZone, isoDay } from '../utils/dates.js';
+import { env } from '../config/env.js';
 import { profileCounts } from '../services/nba/c5.js';
 import { CATEGORIES } from '../services/faculty/categories.js';
 import { shift, startOf, yearOfDate } from '../services/nba/years.js';
@@ -45,7 +48,7 @@ export async function scope(req, src = req.query) {
   const yearDocs = await AcademicYear.find().select('label isCurrent').sort({ label: -1 }).lean();
   const cay = pickCay(src.cay, yearDocs);
   return {
-    dept, cay, yearDocs, isReviewer: canReviewDepartment(req.user, dept._id),
+    dept, cay, yearDocs, isReviewer: canReviewDepartment(req.user, dept._id), viewAll: hasAnyRole(req.user, VIEW_ALL),
     depts: hasAnyRole(req.user, [ROLES.SUPERADMIN, ROLES.PRINCIPAL, ROLES.IQAC]) ? depts : depts.filter((d) => S(d._id) === S(dept._id))
   };
 }
@@ -55,6 +58,19 @@ function yearChoices(sc) {
   const set = new Set(sc.yearDocs.map((y) => pickCay(y.label)));
   set.add(sc.cay); set.add(pickCay(null));
   return [...set].sort().reverse();
+}
+
+/** The criterion teams of the department and CAY: Map 'C4' → team (lean, coordinator and members as ids). */
+export async function teamsOf(sc) {
+  const list = await CriterionTeam.find({ department: sc.dept._id, cay: sc.cay }).lean();
+  return new Map(list.map((t) => [t.code, t]));
+}
+
+/** Deadline facts for the screen: { date, daysLeft, overdue } (date as yyyy-mm-dd), or null. */
+function deadlineInfo(date, status) {
+  if (!date) return null;
+  const left = diffDays(date, todayInZone(env.timezone));
+  return { date: isoDay(date), daysLeft: left, overdue: left < 0 && status !== 'submitted' && status !== 'verified' };
 }
 
 const person = (u) => (u ? { _id: u._id, name: u.name, designation: u.designation || '' } : null);
@@ -80,6 +96,10 @@ router.get('/', asyncHandler(async (req, res) => {
   const partsOf = new Map();
   items.forEach((it) => { if (!partsOf.has(it.criterionCode)) partsOf.set(it.criterionCode, []); partsOf.get(it.criterionCode).push(it); });
   const wsOf = new Map(wss.map((w) => [w.code, w]));
+  const teams = await teamsOf(sc);
+  const me = S(req.user._id);
+  const seeAll = sc.viewAll || sc.isReviewer;
+  const pname = new Map(people.map((p) => [S(p._id), p]));
   const data = await yearData(sc.dept._id, [...new Set(Object.values(SPECS).flatMap(storesOf))]);
   const extra = await loadExtra(sc.dept._id, sc.cay);
   const counts = Object.fromEntries(Object.keys(STATUS_TEXT).map((k) => [k, 0]));
@@ -94,20 +114,31 @@ router.get('/', asyncHandler(async (req, res) => {
       const status = ws?.status || 'not_started';
       counts[status] += 1;
       if (status === 'verified') verified += em.total;
+      const team = teams.get(c.code);
       return {
         code: s.code, title: s.title, maxMarks: s.maxMarks, owner: person(ws?.owner), status, expected: em.total, complete: em.complete,
+        deadline: deadlineInfo(effectiveDeadline(ws?.deadline, team?.deadline), status),
+        visible: seeAll || teamRole(team, me) === 'coordinator' || S(ws?.owner) === me,
         hasForm: Boolean(spec), obe: Boolean(OBE_LINKS[s.code]), scoring: [...new Set(parts.map((p) => p.scoringType))], remarks: ws?.remarks || ''
       };
     });
     const exp = subs.reduce((a, s) => a + s.expected, 0);
     max += c.maxMarks; expected += exp;
-    return { code: c.code, title: c.title, maxMarks: c.maxMarks, expected: Math.round(exp * 100) / 100, subs };
+    const t = teams.get(c.code);
+    return {
+      code: c.code, title: c.title, maxMarks: c.maxMarks, expected: Math.round(exp * 100) / 100, subs,
+      team: t ? { coordinator: person(pname.get(S(t.coordinator))), members: (t.members || []).map((m) => person(pname.get(S(m)))).filter(Boolean), deadline: t.deadline ? isoDay(t.deadline) : '' } : null,
+      myRole: teamRole(t, me)
+    };
   });
+  // a member sees only their own sub-criteria; a coordinator all of their criterion (R2)
+  const shown = seeAll ? criteria : criteria.map((c) => ({ ...c, subs: c.subs.filter((s) => s.visible) })).filter((c) => c.subs.length);
   res.json({
     departments: sc.depts, department: S(sc.dept._id), cay: sc.cay, rel: yearsBack(sc.cay, 4), years: yearChoices(sc),
     canReview: sc.isReviewer, me: S(req.user._id), statusText: STATUS_TEXT, counts,
     total: { max, expected: Math.round(expected * 100) / 100, verified: Math.round(verified * 100) / 100 },
-    criteria, people: people.map(person),
+    criteria: shown, limited: !seeAll, people: people.map(person),
+    can: { teams: canSetTeams(req.user, sc.dept._id), deadlines: canSetCriterionDeadlines(req.user, sc.dept._id), coordinates: criteria.filter((c) => c.myRole === 'coordinator').map((c) => c.code) },
     statementsVerified: (await YearStatements.findOne({ department: sc.dept._id, cay: sc.cay }).select('status').lean())?.status === 'verified'
   });
 }));
@@ -152,11 +183,16 @@ async function loadWorkspace(req, src) {
   const code = String(req.params.code);
   const { c, parent, parts } = await subCriterion(code);
   const ws = await NbaWorkspace.findOne({ department: sc.dept._id, cay: sc.cay, code });
-  return { sc, code, c, parent, parts, ws };
+  const team = await CriterionTeam.findOne({ department: sc.dept._id, cay: sc.cay, code: parent?.code || criterionOf(code) }).lean();
+  const isCoord = teamRole(team, req.user._id) === 'coordinator';
+  if (!canOpenWorkspace({ viewAll: sc.viewAll, isReviewer: sc.isReviewer, isCoordinator: isCoord, ownerId: ws?.owner, userId: req.user._id })) {
+    throw httpError(403, `${code} is given to another member. You can open the sub-criteria given to you (and, as a criterion coordinator, all of your criterion).`);
+  }
+  return { sc, code, c, parent, parts, ws, team, isCoord };
 }
 
 router.get('/:code', asyncHandler(async (req, res) => {
-  const { sc, code, c, parent, parts, ws } = await loadWorkspace(req, req.query);
+  const { sc, code, c, parent, parts, ws, team, isCoord } = await loadWorkspace(req, req.query);
   const spec = specFor(code);
   const data = spec ? await yearData(sc.dept._id, storesOf(spec)) : {};
   const run = spec ? runSpec(spec, sc.cay, data, await loadExtra(sc.dept._id, sc.cay)) : null;
@@ -209,13 +245,18 @@ router.get('/:code', asyncHandler(async (req, res) => {
     workspace: {
       status: ws?.status || 'not_started', statusText: STATUS_TEXT[ws?.status || 'not_started'], owner: person(owner), remarks: ws?.remarks || '',
       partMarks: ws?.partMarks || [], narrative: ws?.narrative || '', evidence: (ws?.evidence || []).map(S),
-      submittedAt: ws?.submittedAt || null, verifiedAt: ws?.verifiedAt || null
+      submittedAt: ws?.submittedAt || null, verifiedAt: ws?.verifiedAt || null,
+      deadline: deadlineInfo(effectiveDeadline(ws?.deadline, team?.deadline), ws?.status || 'not_started'),
+      criterionDeadline: team?.deadline ? isoDay(team.deadline) : '', ownDeadline: ws?.deadline ? isoDay(ws.deadline) : ''
     },
+    team: team ? { coordinator: person(people.find((p) => S(p._id) === S(team.coordinator))), members: (team.members || []).map(S) } : null,
     expected: em, minWords: MIN_NARRATIVE_WORDS,
     evidence: evidence.map((e) => ({ _id: e._id, title: e.title, type: e.type, filename: e.filename, fileNo: e.fileNo || '', status: e.status, at: e.createdAt, by: e.uploadedBy?.name || '' })),
     obe, history, suggest, faculty, imports, categories: faculty ? CATEGORIES.filter((c) => c.code === code) : [],
-    can: { edit: canEdit(ws, req.user._id, sc.isReviewer), fill: isEditor(ws, req.user._id, sc.isReviewer), review: sc.isReviewer },
-    people: people.map(person), statusText: STATUS_TEXT
+    can: { edit: canEdit(ws, req.user._id, sc.isReviewer, isCoord), fill: isEditor(ws, req.user._id, sc.isReviewer, isCoord), review: sc.isReviewer, assign: sc.isReviewer || isCoord },
+    // whom the owner can be: anyone in the department (reviewers), the criterion's members (its coordinator)
+    people: (sc.isReviewer || !team ? people : people.filter((p) => S(p._id) === S(team.coordinator) || (team.members || []).some((m) => S(m) === S(p._id)))).map(person),
+    statusText: STATUS_TEXT
   });
 }));
 
@@ -229,9 +270,9 @@ const saveBody = z.object({
 });
 
 router.put('/:code', validate(saveBody), asyncHandler(async (req, res) => {
-  const { sc, code, parts, ws: found } = await loadWorkspace(req, req.body);
+  const { sc, code, parts, ws: found, isCoord } = await loadWorkspace(req, req.body);
   const ws = found || new NbaWorkspace({ department: sc.dept._id, cay: sc.cay, code });
-  if (!isEditor(ws, req.user._id, sc.isReviewer)) throw httpError(403, ws.owner ? 'Only the owner of this sub-criterion fills it. The HoD / programme coordinator can change the owner.' : 'Only the HoD / programme coordinator can fill a sub-criterion that has no owner yet.');
+  if (!isEditor(ws, req.user._id, sc.isReviewer, isCoord)) throw httpError(403, ws.owner ? 'Only the owner of this sub-criterion fills it. The HoD / programme coordinator can change the owner.' : 'Only the HoD / programme coordinator can fill a sub-criterion that has no owner yet.');
   const step = nextStatus(ws.status, req.body.mode === 'submit' ? 'submit' : 'save');
   if (step.error) throw httpError(403, step.error);
 
@@ -312,10 +353,10 @@ router.post('/:code/review', validate(z.object({ department: z.string().optional
 
 
 router.post('/:code/import', validate(z.object({ department: z.string().optional(), cay: z.string().optional() })), asyncHandler(async (req, res) => {
-  const { sc, code, ws } = await loadWorkspace(req, req.body);
+  const { sc, code, ws, isCoord } = await loadWorkspace(req, req.body);
   const spec = specFor(code);
   if (!IMPORTS[code] || !spec) throw httpError(400, `${code} does not take activities from the faculty semester reports.`);
-  if (!canEdit(ws, req.user._id, sc.isReviewer)) throw httpError(403, ws && ['submitted', 'verified'].includes(ws.status) ? 'This workspace is submitted, so it is locked.' : 'Only the owner of this sub-criterion (or the HoD / programme coordinator when it has no owner) can do this.');
+  if (!canEdit(ws, req.user._id, sc.isReviewer, isCoord)) throw httpError(403, ws && ['submitted', 'verified'].includes(ws.status) ? 'This workspace is submitted, so it is locked.' : 'Only the owner of this sub-criterion (or the HoD / programme coordinator when it has no owner) can do this.');
   const data = await yearData(sc.dept._id, storesOf(spec));
   const imp = await importable(sc, code, spec, data);
   const key = imp.section.list.key;
@@ -344,13 +385,23 @@ async function checkOwner(sc, ownerId) {
   return u;
 }
 
+/** R2: a person given a sub-criterion becomes a member of its criterion's team (when the criterion has a team). */
+export async function joinTeam(sc, code, userId) {
+  if (!userId) return;
+  await CriterionTeam.updateOne({ department: sc.dept._id, cay: sc.cay, code: criterionOf(code), coordinator: { $ne: userId } }, { $addToSet: { members: userId } });
+}
+
 router.put('/:code/owner', validate(z.object({ department: z.string().optional(), cay: z.string().optional(), owner: z.string().nullable().default(null) })), asyncHandler(async (req, res) => {
   const sc = await scope(req, req.body);
-  if (!sc.isReviewer) throw httpError(403, 'Only the HoD, programme coordinator or department admin gives sub-criteria to people.');
   const code = String(req.params.code);
   await subCriterion(code);
+  const team = await CriterionTeam.findOne({ department: sc.dept._id, cay: sc.cay, code: criterionOf(code) }).lean();
+  const isCoord = teamRole(team, req.user._id) === 'coordinator';
+  if (!sc.isReviewer && !isCoord) throw httpError(403, 'Only the criterion coordinator, HoD, programme coordinator or department admin gives sub-criteria to people.');
   const u = await checkOwner(sc, req.body.owner);
+  if (u && !sc.isReviewer && !['coordinator', 'member'].includes(teamRole(team, u._id))) throw httpError(400, `${u.name} is not a member of the ${criterionOf(code)} team. Ask the HoD / PC to add them to the team first.`);
   await setOwner(sc, code, u?._id, req.user._id);
+  await joinTeam(sc, code, u?._id);
   if (u && S(u._id) !== S(req.user._id)) await notifyUser(u, { type: 'nba_owner', title: `You own NBA ${code}`, message: `${req.user.name} gave you sub-criterion ${code} for CAY ${sc.cay}.`, link: `/nba/${code}?cay=${sc.cay}` }).catch(() => {});
   res.json({ ok: true, message: u ? `${code} is now with ${u.name}.` : `${code} has no owner now.` });
 }));
@@ -366,7 +417,7 @@ router.post('/assign', validate(z.object({ department: z.string().optional(), ca
       const ws = await NbaWorkspace.findOne({ department: sc.dept._id, cay: sc.cay, code: s.code }).select('owner').lean();
       if (ws?.owner) continue;
     }
-    await setOwner(sc, s.code, u?._id, req.user._id); n += 1;
+    await setOwner(sc, s.code, u?._id, req.user._id); await joinTeam(sc, s.code, u?._id); n += 1;
   }
   if (u && n && S(u._id) !== S(req.user._id)) await notifyUser(u, { type: 'nba_owner', title: `You own ${n} NBA sub-criteria`, message: `${req.user.name} gave you ${subs.map((s) => s.code).join(', ')} for CAY ${sc.cay}.`, link: `/nba?cay=${sc.cay}&mine=1` }).catch(() => {});
   res.json({ ok: true, message: n ? `${n} sub-criteria given to ${u ? u.name : 'nobody (owner removed)'}.` : 'Nothing changed.' });

@@ -39,6 +39,8 @@ export function todayInZone(timeZone = 'Asia/Kolkata', now = new Date()) {
   return toDateOnly(`${parts}T00:00:00Z`);
 }
 
+/** "2026-11-18" (empty text when there is no date). */
 export function isoDay(date) {
-  return toDateOnly(date).toISOString().slice(0, 10);
+  const d = toDateOnly(date);
+  return d ? d.toISOString().slice(0, 10) : '';
 }

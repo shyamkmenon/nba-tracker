@@ -655,9 +655,24 @@ What changed, in short:
 Database: new collections `coursetypes`, `coursecoversions`, `yearstatements`; new fields on `courses`;
 `departmentoutcomes.fromYear`. All are added automatically when the server starts (services/migrate.js) — nothing to run by hand.
 
-### R1.1 — home PC, GitHub and database updates
-- `HOME_PC_AND_GITHUB.md`: set up a home PC with a copy of the data, work in a `dev` branch, update the server PC.
+### R1.1 — work computers, GitHub and database updates
+- `WORK_COMPUTERS_AND_GITHUB.md`: clone on any computer, test on a working copy of the live data (`npm run db:copy-live`,
+  `windows/COPY-LIVE-DATA.bat`), work in a `dev` branch, merge to `main` → Render deploys and updates the live database.
+- `windows/BACKUP-LIVE-DATA.bat`: backup of the live database (`LIVE_MONGO_URI`).
 - `windows/5-UPDATE-APP.bat` (`linux-mac/update.sh`): backup → git pull → npm install → `npm run db:update` → build.
 - `npm run db:status` / `npm run db:update` (in `server`): numbered database update steps (`services/migrate.js`,
   version kept in the `appmeta` collection); they also run when the server starts. `/api/health` shows the code and database versions.
 - Restore puts a backup into this computer's database even when the backup came from a database with another name (e.g. Atlas).
+
+## R2 — QAR roles and deadlines (Dec 2026)
+- **NBA accreditation → Criterion teams and deadlines** (`/nba/teams`), per department and CAY:
+  - super admin / IQAC / department admin / HoD / PC choose a **criterion coordinator** and **members** for C1 … C9
+    ("Copy teams from last year" copies them without deadlines);
+  - the PC / OBE coordinator (also HoD, department admin, IQAC) sets each **criterion deadline**;
+  - the criterion coordinator gives each sub-criterion to a member and sets its **deadline** (on or before the criterion's;
+    a sub-criterion without its own deadline uses the criterion's).
+- The criterion coordinator can open and fill every sub-criterion of the criterion; a member sees only the sub-criteria
+  given to them (Criterion workspaces shows a note). HoD / PC / department admin / OBE coordinator and the view-all roles see all.
+- Deadline reminders (nightly job): 7 and 2 days before, on the day, the day after and every 7 days when late — to the owner
+  (or the coordinator when nobody owns it); a list of overdue sub-criteria to the coordinator, and after 7 days to the HoD and PC.
+- Database step 2: collection `criterionteams`; `nbaworkspaces.deadline`, `deadlineBy`, `sentKeys`.

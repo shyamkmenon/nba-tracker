@@ -26,6 +26,7 @@ import qarRoutes from './routes/qar.js';
 import sarRoutes from './routes/sar.js';
 import { DB_VERSION } from './services/migrate.js';
 import { APP_VERSION } from './config/version.js';
+import nbaTeamRoutes from './routes/nbaTeams.js';
 import yearStatementRoutes from './routes/yearStatements.js';
 import facultyReportRoutes from './routes/facultyReports.js';
 import obeNbaRoutes from './routes/obe/nba.js';
@@ -55,6 +56,7 @@ export function createApp() {
   app.use('/api/obe/offerings/:oid', offeringReviewRouter);       // … the admin's review
   app.use('/api/obe/departments/:deptId', deptReviewRouter);      // progress board, reports, overview
   app.use('/api/obe/my-courses', myCoursesRouter);
+  app.use('/api/nba-teams', nbaTeamRoutes);                         // R2: criterion teams and deadlines
   app.use('/api/nba-work', nbaWorkRoutes);
   app.use('/api/qar', qarRoutes);
   app.use('/api/sar', sarRoutes);
