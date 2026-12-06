@@ -676,3 +676,20 @@ Database: new collections `coursetypes`, `coursecoversions`, `yearstatements`; n
 - Deadline reminders (nightly job): 7 and 2 days before, on the day, the day after and every 7 days when late — to the owner
   (or the coordinator when nobody owns it); a list of overdue sub-criteria to the coordinator, and after 7 days to the HoD and PC.
 - Database step 2: collection `criterionteams`; `nbaworkspaces.deadline`, `deadlineBy`, `sentKeys`.
+
+## R3 — QAR documents and records (Dec 2026)
+- Each sub-criterion workspace has **Documents and records** (the NBA Document Tracker design): for every evaluation
+  criterion, its item and related P / I file(s), the records to keep (234 records in 78 QAR sections, `data/nba_records.json`).
+  Per record: **Upload** (goes to the evidence vault with the P file), **Template** (23 ready Word templates for 1.1.x in
+  `data/record-templates`, a generated Word template for the others), **Link / location**, and **Status** —
+  Available, or Not available with the reason. Every record needs a status before the sub-criterion can be submitted.
+- QAR sections numbered differently from the NBA master sheet are shown in the nearest workspace
+  (QAR 3.8 → 3.8.1, 4.0 → 4.1, 4.7.5 → 4.6, 5.0 → 5.1, 7.6 → 7.1, 9.1 → 9.2, 9.2 → 9.3.1, 9.3 → 9.8).
+- **NBA accreditation → Document status** (`/nba/records`): totals, per criterion / sub-criterion, the list with filters, CSV export.
+  HoD / PC / OBE coordinator / IQAC / principal see all; criterion coordinators their criteria; members their sub-criteria.
+- **Record settings** (`/nba/records/settings`, PC / OBE coordinator, HoD, dept admin, IQAC): turn Upload / Template /
+  Link on or off for every record or one record; upload the department's own Word template for a record, or go back to the built-in one.
+- The QAR and SAR "Document / Link / Location" lists now include the records (available ones with file names and
+  location; not available ones with the reason). Readiness: the evidence check needs every record's status set.
+- The data-entry tables of the design are the existing data forms of each workspace (kept as they were).
+- Database step 3: collections `nbarecords`, `nbarecordsettings`.

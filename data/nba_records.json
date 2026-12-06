@@ -1,0 +1,7489 @@
+{
+ "note": "NBA records (documents to be kept), from the NBA Document Tracker design (QAR UG Tier 1). key = \"<QAR section>:<row>.<record>\". ws = the sub-criterion workspace that holds the section.",
+ "pfiles": {
+  "P.1": "Records of the processes used to define the vision, mission, PEO and PSO statements, along with justifications for the PEO matrix in relation to the department's mission",
+  "P.2": "Evidence of publishing and disseminating the vision, mission, PEO, PO and PSO statements, as well as awareness programs among stakeholders",
+  "P.3": "Records of the program's curriculum, including its components, and the structure and process used to assess compliance with the curriculum in achieving POs and PSOs",
+  "P.4": "Records of the quality of the program curriculum and initiatives related to education policy at the program level",
+  "P.5": "Records of course outcomes (COs) for all courses, and the mapping of courses to POs and PSOs",
+  "P.6": "Records of instructional methods and pedagogical initiatives, methodologies to support weak students and encourage bright students, and their impact analysis",
+  "P.7": "Records of steps taken for enhancing industry-institute partnerships, industry internships and summer training, with impact analysis for the last three years",
+  "P.8": "Evidence of the quality of students' capstone projects, mini/micro projects, and the rubrics used to assess students and their outcomes over the past three years",
+  "P.9": "Records of case studies and real-life examples",
+  "P.10": "Records of the number of students who obtained MOOCs certification through platforms such as SWAYAM/NPTEL",
+  "P.11": "Evidence of strategies to solve complex engineering problems while integrating sustainability goals, and department initiatives towards the SDGs over the past three years",
+  "P.12": "Records of assessment tools used for POs and PSOs, attainment values, observations and actions taken over the past three years",
+  "P.13": "Records of quality assessment in Continuous Internal Evaluation (internal question paper, assignment, quiz, etc.) and Semester End Examination",
+  "P.14": "Course file including plan of course delivery, question papers, answer scripts, assignments, reports, project reports, design projects and list of laboratory experiments",
+  "P.15": "Records of assessment tools used for COs, attainment values for all courses, observations and actions taken over the past three years",
+  "P.16": "Evidence of seats filled under various quotas and the quality of students admitted (ranks and percentage of marks) for the last 3 years",
+  "P.17": "Evidence of program success rates within the stipulated period, academic performance of 1st, 2nd and 3rd year students, and improvements over the past 3 years",
+  "P.18": "Evidence of placement, higher studies and entrepreneurship outcomes in the last 3 years",
+  "P.19": "Records of professional societies and the number of events organized by the department in the last 3 years",
+  "P.20": "Evidence of technical magazines, newsletters, journals, student participation in inter-institute events, and publications and awards by students in the last 3 years",
+  "P.21": "Records of student-faculty ratio, faculty qualifications, designations, visiting faculty / professors of practice, appointment letters, promotion history, salary details, retention ratio and improvement in qualifications over 3 years",
+  "P.22": "Evidence of faculty membership and participation in FDPs, STTPs, NPTEL and training, FDPs/STTPs organized, and faculty contribution to MOOC development and certification in the last 3 years",
+  "P.23": "Evidence of faculty support in student innovative projects and faculty internship / training / collaboration with industry in the last 3 years",
+  "P.24": "Records of faculty publications, books, chapters, patents, working models, Ph.D. enrollments and graduates, R&D and consultancy projects, seed money / internal grants in the last 3 years",
+  "P.25": "Records of program-specific labs, project labs, research labs, Centre of Excellence, industry-supported labs, computing facilities and additional facilities in the department",
+  "P.26": "Records of lab maintenance and safety measures in the department's laboratories",
+  "P.27": "Records of non-teaching staff, including appointment letters, degrees and skill upgrades",
+  "P.28": "Evidence of academic audits, corrective measures taken, and improvement in faculty qualification / contribution in the last 3 years",
+  "I.2": "Institute file: records of the mentoring system and its efficacy, with sample mentor / proctor diaries from each branch",
+  "I.3": "Institute file: records of feedback on teaching & learning and facilities, feedback analysis and corrective measures in the last 3 years",
+  "I.7": "Institute file: budget allocation and utilization at college and program level, CA-audited statements of accounts for the last 3 years, and delegation of financial powers",
+  "I.10": "Institute file: records of e-governance, strategic plan, SDG initiatives, innovative educational initiatives and outreach activities"
+ },
+ "critTitles": {
+  "1": "Outcome-based Curriculum",
+  "2": "Outcome-Based Teaching Learning",
+  "3": "Outcome-Based Assessment",
+  "4": "Students' Performance",
+  "5": "Faculty Information",
+  "6": "Faculty Contributions",
+  "7": "Facilities and Technical Support",
+  "8": "Continuous Improvement",
+  "9": "Student Support System and Governance"
+ },
+ "sections": [
+  {
+   "no": "1.1.1",
+   "ws": "1.1.1",
+   "crit": 1,
+   "title": "State the Vision and Mission of the Institute and the Department",
+   "entries": [
+    {
+     "title": "Vision and Mission statements",
+     "cols": [
+      "Statement",
+      "Institute",
+      "Department"
+     ],
+     "rows": [
+      [
+       "Vision",
+       "",
+       ""
+      ],
+      [
+       "Mission 1 (M1)",
+       "",
+       ""
+      ],
+      [
+       "Mission 2 (M2)",
+       "",
+       ""
+      ],
+      [
+       "Mission 3 (M3)",
+       "",
+       ""
+      ]
+     ],
+     "hint": "Type the approved statements. Add a row for each extra Mission statement.",
+     "legend": ""
+    }
+   ],
+   "rows": [
+    {
+     "criterion": "A. Availability of the Vision and Mission statements of the Department and the Institute (01)",
+     "item": "Vision and Mission statements of both the Department and the Institute",
+     "p": [
+      "P.2"
+     ],
+     "records": [
+      {
+       "key": "1.1.1:1.1",
+       "name": "Institute Vision & Mission statement (approved copy)",
+       "must": [],
+       "cols": [],
+       "docx": "A1-Institute-Vision-Mission-Statement.docx"
+      },
+      {
+       "key": "1.1.1:1.2",
+       "name": "Department Vision & Mission statement (approved copy)",
+       "must": [],
+       "cols": [],
+       "docx": "A2-Department-Vision-Mission-Statement.docx"
+      },
+      {
+       "key": "1.1.1:1.3",
+       "name": "Website link showing Institute and Department V&M",
+       "must": [],
+       "cols": [],
+       "docx": "A3-Website-Link-Record.docx"
+      },
+      {
+       "key": "1.1.1:1.4",
+       "name": "Photos of V&M displayed at notice boards, department, labs and classrooms",
+       "must": [],
+       "cols": [],
+       "docx": "A4-Display-Photos-Record.docx"
+      },
+      {
+       "key": "1.1.1:1.5",
+       "name": "Print media copies (prospectus, syllabus book, lab manuals, course files)",
+       "must": [],
+       "cols": [],
+       "docx": "A5-Print-Media-Record.docx"
+      },
+      {
+       "key": "1.1.1:1.6",
+       "name": "Records of stakeholder awareness programs (circulars, attendance, photos)",
+       "must": [],
+       "cols": [],
+       "docx": "A6-Stakeholder-Awareness-Programs.docx"
+      }
+     ]
+    },
+    {
+     "criterion": "B. Appropriateness and relevance of the statements (02)",
+     "item": "Correctness from definition perspective",
+     "p": [
+      "P.1"
+     ],
+     "records": [
+      {
+       "key": "1.1.1:2.1",
+       "name": "Documented process / flowchart for defining Vision & Mission",
+       "must": [],
+       "cols": [],
+       "docx": "B1-Process-for-Defining-Vision-Mission.docx"
+      },
+      {
+       "key": "1.1.1:2.2",
+       "name": "Stakeholder inputs (feedback forms, surveys)",
+       "must": [],
+       "cols": [],
+       "docx": "B2-Stakeholder-Inputs-Record.docx"
+      },
+      {
+       "key": "1.1.1:2.3",
+       "name": "Minutes of DAB / BoS meetings that framed and approved the statements",
+       "must": [],
+       "cols": [],
+       "docx": "B3-Minutes-DAB-BoS-Vision-Mission.docx"
+      },
+      {
+       "key": "1.1.1:2.4",
+       "name": "Justification note showing the statements meet the definitions",
+       "must": [],
+       "cols": [],
+       "docx": "B4-Justification-Definition-Check.docx"
+      }
+     ]
+    },
+    {
+     "criterion": "C. Consistency of the Department Vision and Mission statements with the Institute Vision and Mission (02)",
+     "item": "Consistency between Institute and Department statements",
+     "p": [
+      "P.1"
+     ],
+     "records": [
+      {
+       "key": "1.1.1:3.1",
+       "name": "Mapping matrix of Department V&M against Institute V&M",
+       "must": [],
+       "cols": [],
+       "docx": "C1-Mapping-Matrix-Dept-vs-Institute.docx"
+      },
+      {
+       "key": "1.1.1:3.2",
+       "name": "Justification for each mapping",
+       "must": [],
+       "cols": [],
+       "docx": "C2-Justification-for-Mapping.docx"
+      },
+      {
+       "key": "1.1.1:3.3",
+       "name": "Minutes of the meeting that reviewed consistency",
+       "must": [],
+       "cols": [],
+       "docx": "C3-Minutes-Consistency-Review.docx"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "no": "1.1.2",
+   "ws": "1.1.2",
+   "crit": 1,
+   "title": "State PEOs of the Program",
+   "entries": [
+    {
+     "title": "PEO statements",
+     "cols": [
+      "PEO",
+      "PEO statement"
+     ],
+     "rows": [
+      [
+       "PEO1",
+       ""
+      ],
+      [
+       "PEO2",
+       ""
+      ],
+      [
+       "PEO3",
+       ""
+      ]
+     ],
+     "hint": "List 3 to 5 PEOs. Add or remove rows as needed.",
+     "legend": ""
+    }
+   ],
+   "rows": [
+    {
+     "criterion": "Listing of the Program Educational Objectives (3 to 5) of the program under consideration and their appropriateness",
+     "item": "Availability & correctness of the PEO statements",
+     "p": [
+      "P.1"
+     ],
+     "records": [
+      {
+       "key": "1.1.2:1.1",
+       "name": "Approved PEO statements of the program",
+       "must": [],
+       "cols": [],
+       "docx": "PEO1-Approved-PEO-Statements.docx"
+      },
+      {
+       "key": "1.1.2:1.2",
+       "name": "Minutes of DAB / BoS meeting approving the PEOs",
+       "must": [],
+       "cols": [],
+       "docx": "PEO2-Minutes-Approval-of-PEOs.docx"
+      },
+      {
+       "key": "1.1.2:1.3",
+       "name": "Justification of appropriateness and correctness of each PEO",
+       "must": [],
+       "cols": [],
+       "docx": "PEO3-Justification-of-PEOs.docx"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "no": "1.1.3",
+   "ws": "1.1.3",
+   "crit": 1,
+   "title": "Process of Defining Vision, Mission and PEOs",
+   "entries": [],
+   "rows": [
+    {
+     "criterion": "A. Description of the process involved in defining the Vision, Mission of the Department (06)",
+     "item": "Demonstrating the process ensures effective participation of internal and external stakeholders, along with effective process implementation",
+     "p": [
+      "P.1"
+     ],
+     "records": [
+      {
+       "key": "1.1.3:1.1",
+       "name": "Documented process / flowchart for defining Vision & Mission",
+       "must": [],
+       "cols": [],
+       "docx": "B1-Process-for-Defining-Vision-Mission.docx"
+      },
+      {
+       "key": "1.1.3:1.2",
+       "name": "Stakeholder inputs collected (internal and external)",
+       "must": [],
+       "cols": [],
+       "docx": "B2-Stakeholder-Inputs-Record.docx"
+      },
+      {
+       "key": "1.1.3:1.3",
+       "name": "Minutes of DAB / BoS meetings on Vision & Mission",
+       "must": [],
+       "cols": [],
+       "docx": "B3-Minutes-DAB-BoS-Vision-Mission.docx"
+      }
+     ]
+    },
+    {
+     "criterion": "B. Description of the process involved in defining the PEOs of the program (04)",
+     "item": "Demonstrating the process ensures effective participation of internal and external stakeholders, along with effective process implementation",
+     "p": [
+      "P.1"
+     ],
+     "records": [
+      {
+       "key": "1.1.3:2.1",
+       "name": "Documented process / flowchart for defining PEOs",
+       "must": [],
+       "cols": [],
+       "docx": "PROC-Process-for-Defining-PEOs.docx"
+      },
+      {
+       "key": "1.1.3:2.2",
+       "name": "Stakeholder survey on PEOs and analysis",
+       "must": [],
+       "cols": [],
+       "docx": "PROC-Stakeholder-Survey-on-PEOs.docx"
+      },
+      {
+       "key": "1.1.3:2.3",
+       "name": "Minutes of DAB / BoS meeting approving the PEOs",
+       "must": [],
+       "cols": [],
+       "docx": "PEO2-Minutes-Approval-of-PEOs.docx"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "no": "1.1.4",
+   "ws": "1.1.4",
+   "crit": 1,
+   "title": "Dissemination of Vision, Mission and PEOs",
+   "entries": [],
+   "rows": [
+    {
+     "criterion": "A. Adequacy in respect of publication & dissemination of PEOs (03)",
+     "item": "Department vision, mission and PEOs on the Institute website under the program link, department notice boards, HoD's chamber, department-level documents and the course of study",
+     "p": [
+      "P.2"
+     ],
+     "records": [
+      {
+       "key": "1.1.4:1.1",
+       "name": "Website link (program page) showing V, M and PEOs",
+       "must": [],
+       "cols": [],
+       "docx": "A3-Website-Link-Record.docx"
+      },
+      {
+       "key": "1.1.4:1.2",
+       "name": "Photos of display at notice boards and HoD's chamber",
+       "must": [],
+       "cols": [],
+       "docx": "A4-Display-Photos-Record.docx"
+      },
+      {
+       "key": "1.1.4:1.3",
+       "name": "Copies of department documents and course of study showing V, M and PEOs",
+       "must": [],
+       "cols": [],
+       "docx": "A5-Print-Media-Record.docx"
+      }
+     ]
+    },
+    {
+     "criterion": "B. Process of dissemination among stakeholders (02)",
+     "item": "Outline the process ensuring awareness among internal and external stakeholders, including effective implementation",
+     "p": [
+      "P.2"
+     ],
+     "records": [
+      {
+       "key": "1.1.4:2.1",
+       "name": "Documented dissemination process",
+       "must": [],
+       "cols": [],
+       "docx": "DISS-Dissemination-Process.docx"
+      },
+      {
+       "key": "1.1.4:2.2",
+       "name": "Records of awareness programs (circulars, attendance, photos)",
+       "must": [],
+       "cols": [],
+       "docx": "A6-Stakeholder-Awareness-Programs.docx"
+      },
+      {
+       "key": "1.1.4:2.3",
+       "name": "Verification of stakeholder awareness",
+       "must": [],
+       "cols": [],
+       "docx": "DISS-Awareness-Verification.docx"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "no": "1.1.5",
+   "ws": "1.1.5",
+   "crit": 1,
+   "title": "Mapping of PEOs with Mission",
+   "entries": [
+    {
+     "title": "PEO and Mission mapping matrix",
+     "cols": [
+      "PEO Statements",
+      "M1",
+      "M2",
+      "Mn"
+     ],
+     "rows": [
+      [
+       "PEO1:",
+       "",
+       "",
+       ""
+      ],
+      [
+       "PEO2:",
+       "",
+       "",
+       ""
+      ],
+      [
+       "PEON:",
+       "",
+       "",
+       ""
+      ]
+     ],
+     "hint": "Type each PEO statement and enter 3, 2, 1 or - in each Mission column. Add rows for more PEOs and columns for more Mission statements. Click any heading to rename it.",
+     "legend": "3 = High correlation, 2 = Medium, 1 = Low, - = No correlation"
+    }
+   ],
+   "rows": [
+    {
+     "criterion": "A. Preparation of a matrix of PEOs and mission statement (05)",
+     "item": "Matrix of PEOs against Department Mission statements",
+     "p": [
+      "P.1"
+     ],
+     "records": [
+      {
+       "key": "1.1.5:1.1",
+       "name": "PEO and Mission mapping matrix (approved)",
+       "must": [],
+       "cols": [],
+       "docx": "MAP-PEO-Mission-Matrix.docx"
+      },
+      {
+       "key": "1.1.5:1.2",
+       "name": "Minutes of meeting approving the matrix",
+       "must": [],
+       "cols": [],
+       "docx": "MAP-Minutes-Approval-of-Matrix.docx"
+      }
+     ]
+    },
+    {
+     "criterion": "B. Consistency / justification of correlation parameters of the above matrix (05)",
+     "item": "Justification for each statement mapped in the matrix",
+     "p": [
+      "P.1"
+     ],
+     "records": [
+      {
+       "key": "1.1.5:2.1",
+       "name": "Justification for each PEO and Mission correlation",
+       "must": [],
+       "cols": [],
+       "docx": "MAP-Justification-PEO-Mission.docx"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "no": "1.2.1",
+   "ws": "1.2.1",
+   "crit": 1,
+   "title": "State the Process for Developing / Revising the Program Curriculum",
+   "entries": [],
+   "rows": [
+    {
+     "criterion": "Periodic review through search conferences / curriculum development workshops, identifying job roles etc., taking into account the POs and PSOs. Involvement of the industry in revising the program curriculum.",
+     "item": "Process by which the program curriculum evolves and undergoes periodic review, taking into consideration POs and PSOs",
+     "p": [
+      "P.3"
+     ],
+     "records": [
+      {
+       "key": "1.2.1:1.1",
+       "name": "Documented curriculum development / revision process (flowchart)",
+       "must": [
+        "Each step of the process and who is responsible",
+        "Stakeholders involved at each step, including industry",
+        "Review frequency"
+       ],
+       "cols": [
+        "Step",
+        "Activity",
+        "Responsible",
+        "Stakeholders involved",
+        "Output",
+        "Date"
+       ],
+       "docx": ""
+      },
+      {
+       "key": "1.2.1:1.2",
+       "name": "Records of search conferences / curriculum development workshops",
+       "must": [
+        "Date, participants (faculty, industry, academia, alumni)",
+        "Topics discussed and outcomes",
+        "Attendance and photos"
+       ],
+       "cols": [
+        "Sl.",
+        "Date",
+        "Event",
+        "Participants (internal / industry / academia)",
+        "Key outcomes"
+       ],
+       "docx": ""
+      },
+      {
+       "key": "1.2.1:1.3",
+       "name": "Identified job roles and skills mapped to POs / PSOs",
+       "must": [
+        "Job roles identified for graduates",
+        "Skills needed for each role",
+        "POs / PSOs and courses addressing them"
+       ],
+       "cols": [
+        "Job role",
+        "Skills required",
+        "Related POs / PSOs",
+        "Courses addressing the skill"
+       ],
+       "docx": ""
+      },
+      {
+       "key": "1.2.1:1.4",
+       "name": "Minutes of BoS meetings approving curriculum revision",
+       "must": [
+        "Members present, including industry experts",
+        "Changes proposed and approved",
+        "Resolution and effective batch"
+       ],
+       "cols": [
+        "Agenda item",
+        "Discussion",
+        "Resolution",
+        "Action by",
+        "Target date"
+       ],
+       "docx": ""
+      },
+      {
+       "key": "1.2.1:1.5",
+       "name": "Industry feedback on curriculum and actions taken",
+       "must": [
+        "Expert name and organisation",
+        "Suggestion on curriculum",
+        "Action taken and course affected"
+       ],
+       "cols": [
+        "Expert",
+        "Organisation",
+        "Suggestion",
+        "Action taken",
+        "Course affected"
+       ],
+       "docx": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "no": "1.2.2",
+   "ws": "1.2.2",
+   "crit": 1,
+   "title": "Curriculum Structure",
+   "entries": [
+    {
+     "title": "Curriculum structure (teaching & learning scheme)",
+     "cols": [
+      "Course Code",
+      "Course Title",
+      "L (CI)",
+      "T (CI)",
+      "P (LI)",
+      "SL (TW+SL)",
+      "Total hours per semester",
+      "Total Credits (Total hours / 30)"
+     ],
+     "rows": [
+      [
+       "101",
+       "C++",
+       "42",
+       "14",
+       "28",
+       "36",
+       "120",
+       "120/30 = 4"
+      ],
+      [
+       "102",
+       "Chemistry Laboratory",
+       "",
+       "",
+       "42",
+       "18",
+       "60",
+       "60/30 = 2"
+      ],
+      [
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       ""
+      ]
+     ],
+     "hint": "Enter every course with hours per semester. The first two rows are the QAR's examples; replace them with your courses.",
+     "legend": ""
+    }
+   ],
+   "rows": [
+    {
+     "criterion": "Curriculum structure of the program",
+     "item": "Course-wise teaching and learning scheme (classroom instruction, lab instruction, term work and self learning), hours and credits",
+     "p": [
+      "P.3"
+     ],
+     "records": [
+      {
+       "key": "1.2.2:1.1",
+       "name": "Approved scheme of study and syllabus",
+       "must": [
+        "Semester-wise course list with L-T-P-SL hours and credits",
+        "Approving body (University / Academic Council) and year",
+        "Applicable batches"
+       ],
+       "cols": [
+        "Semester",
+        "Course code",
+        "Course title",
+        "L",
+        "T",
+        "P",
+        "SL",
+        "Credits"
+       ],
+       "docx": ""
+      },
+      {
+       "key": "1.2.2:1.2",
+       "name": "Credit and hours calculation sheet",
+       "must": [
+        "Total hours per course and credits (hours / 30)",
+        "Semester-wise and program total credits"
+       ],
+       "cols": [
+        "Course code",
+        "CI hours",
+        "LI hours",
+        "TW+SL hours",
+        "Total hours",
+        "Credits"
+       ],
+       "docx": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "no": "1.2.3",
+   "ws": "1.2.3",
+   "crit": 1,
+   "title": "Components of Curriculum",
+   "entries": [
+    {
+     "title": "Components of curriculum",
+     "cols": [
+      "Curriculum Component",
+      "Curriculum Content (% of total credits)",
+      "Total number of contact hours",
+      "Total number of credits"
+     ],
+     "rows": [
+      [
+       "Basic Sciences",
+       "",
+       "",
+       ""
+      ],
+      [
+       "Basic Engineering",
+       "",
+       "",
+       ""
+      ],
+      [
+       "Humanities and Social Sciences",
+       "",
+       "",
+       ""
+      ],
+      [
+       "Program Core",
+       "",
+       "",
+       ""
+      ],
+      [
+       "Program Electives",
+       "",
+       "",
+       ""
+      ],
+      [
+       "Open Electives",
+       "",
+       "",
+       ""
+      ],
+      [
+       "Project(s)",
+       "",
+       "",
+       ""
+      ],
+      [
+       "Internships / Seminars",
+       "",
+       "",
+       ""
+      ],
+      [
+       "Any other (please specify)",
+       "",
+       "",
+       ""
+      ],
+      [
+       "Total number of credits",
+       "",
+       "",
+       ""
+      ]
+     ],
+     "hint": "Type directly in the table. Add rows or columns as needed, and click any heading to rename it.",
+     "legend": ""
+    }
+   ],
+   "rows": [
+    {
+     "criterion": "Components of the curriculum",
+     "item": "Distribution of credits and contact hours across curriculum components",
+     "p": [
+      "P.3"
+     ],
+     "records": [
+      {
+       "key": "1.2.3:1.1",
+       "name": "Component-wise credit distribution sheet",
+       "must": [
+        "Courses under each component",
+        "Credits and contact hours per component",
+        "Percentage of total credits"
+       ],
+       "cols": [
+        "Component",
+        "Courses included",
+        "Contact hours",
+        "Credits",
+        "% of total"
+       ],
+       "docx": ""
+      },
+      {
+       "key": "1.2.3:1.2",
+       "name": "Comparison with AICTE model curriculum / university norms",
+       "must": [
+        "AICTE or university recommended credits per component",
+        "Program credits per component",
+        "Justification for any deviation"
+       ],
+       "cols": [
+        "Component",
+        "AICTE / norm credits",
+        "Program credits",
+        "Deviation",
+        "Justification"
+       ],
+       "docx": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "no": "1.2.4",
+   "ws": "1.2.4",
+   "crit": 1,
+   "title": "Strategies for Education Reforms",
+   "entries": [],
+   "rows": [
+    {
+     "criterion": "Curriculum design in terms of educational reforms such as multidisciplinary and interdisciplinary approaches, multi-point entry/exit options, academic bank of credits, skill-based courses and recognition of prior learning",
+     "item": "Action plan for NEP 2020, state education policy, etc., and their implementation. Map curriculum design activities with multidisciplinary / interdisciplinary programs, Academic Bank of Credits and APAAR",
+     "p": [
+      "P.4"
+     ],
+     "records": [
+      {
+       "key": "1.2.4:1.1",
+       "name": "Action plan for NEP 2020 / state education policy and implementation status",
+       "must": [
+        "Each reform planned",
+        "Timeline and responsibility",
+        "Implementation status with evidence"
+       ],
+       "cols": [
+        "Reform",
+        "Planned action",
+        "Responsible",
+        "Timeline",
+        "Status",
+        "Evidence"
+       ],
+       "docx": ""
+      },
+      {
+       "key": "1.2.4:1.2",
+       "name": "List of multidisciplinary / interdisciplinary courses offered",
+       "must": [
+        "Course, offering department and semester",
+        "Number of students enrolled"
+       ],
+       "cols": [
+        "Course",
+        "Offering dept.",
+        "Semester",
+        "Type (multi / inter)",
+        "Students enrolled"
+       ],
+       "docx": ""
+      },
+      {
+       "key": "1.2.4:1.3",
+       "name": "Multiple entry / exit, Academic Bank of Credits and APAAR records",
+       "must": [
+        "Policy adopted for entry / exit",
+        "ABC registration status of students",
+        "APAAR IDs generated"
+       ],
+       "cols": [
+        "Batch",
+        "Students",
+        "ABC registered",
+        "APAAR IDs generated",
+        "Entry / exit cases"
+       ],
+       "docx": ""
+      },
+      {
+       "key": "1.2.4:1.4",
+       "name": "Skill-based courses and recognition of prior learning records",
+       "must": [
+        "Skill courses offered with credits",
+        "Students who received credit for prior learning"
+       ],
+       "cols": [
+        "Course / activity",
+        "Credits",
+        "Semester",
+        "Students",
+        "Certifying body"
+       ],
+       "docx": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "no": "1.3.1",
+   "ws": "1.3.1",
+   "crit": 1,
+   "title": "POs and PSOs",
+   "entries": [
+    {
+     "title": "PSO statements",
+     "cols": [
+      "PSO",
+      "PSO statement"
+     ],
+     "rows": [
+      [
+       "PSO1",
+       ""
+      ],
+      [
+       "PSO2",
+       ""
+      ],
+      [
+       "PSO3",
+       ""
+      ]
+     ],
+     "hint": "List up to 3 Program Specific Outcomes.",
+     "legend": ""
+    }
+   ],
+   "rows": [
+    {
+     "criterion": "Listing of the Program Specific Outcomes (up to 3) and their appropriateness",
+     "item": "Availability and appropriateness of the PSO statements",
+     "p": [
+      "P.1",
+      "P.2"
+     ],
+     "records": [
+      {
+       "key": "1.3.1:1.1",
+       "name": "Approved PO and PSO statements",
+       "must": [
+        "12 POs as defined by NBA",
+        "Up to 3 PSOs of the program",
+        "Approving body and date"
+       ],
+       "cols": [
+        "Code",
+        "Statement"
+       ],
+       "docx": ""
+      },
+      {
+       "key": "1.3.1:1.2",
+       "name": "Process for defining PSOs and stakeholder inputs",
+       "must": [
+        "Steps followed to frame PSOs",
+        "Stakeholders consulted and inputs received"
+       ],
+       "cols": [
+        "Step",
+        "Activity",
+        "Stakeholders involved",
+        "Output",
+        "Date"
+       ],
+       "docx": ""
+      },
+      {
+       "key": "1.3.1:1.3",
+       "name": "Minutes of DAB / BoS meeting approving PSOs",
+       "must": [
+        "Members present",
+        "Discussion and final PSO text approved"
+       ],
+       "cols": [
+        "Agenda item",
+        "Discussion",
+        "Resolution",
+        "Action by",
+        "Target date"
+       ],
+       "docx": ""
+      },
+      {
+       "key": "1.3.1:1.4",
+       "name": "Evidence of publishing POs and PSOs (website, notice boards, course files)",
+       "must": [
+        "Website URL",
+        "Locations where displayed, with photos",
+        "Documents where printed"
+       ],
+       "cols": [
+        "Medium / location",
+        "Details / URL",
+        "Date verified",
+        "Evidence ref."
+       ],
+       "docx": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "no": "1.3.2",
+   "ws": "1.3.2",
+   "crit": 1,
+   "title": "Mapping between the Courses and POs / PSOs",
+   "entries": [
+    {
+     "title": "Courses addressing each PO / PSO",
+     "cols": [
+      "PO Number",
+      "List of Courses"
+     ],
+     "rows": [
+      [
+       "PO1:",
+       ""
+      ],
+      [
+       "PO2:",
+       ""
+      ],
+      [
+       "PON:",
+       ""
+      ]
+     ],
+     "hint": "List the courses that address each PO and PSO. Add rows for all POs and PSOs.",
+     "legend": ""
+    }
+   ],
+   "rows": [
+    {
+     "criterion": "Mapping between the courses and POs / PSOs",
+     "item": "List of courses addressing each PO and PSO",
+     "p": [
+      "P.5"
+     ],
+     "records": [
+      {
+       "key": "1.3.2:1.1",
+       "name": "PO / PSO wise list of courses",
+       "must": [
+        "Each PO and PSO",
+        "Courses that address it, with semester"
+       ],
+       "cols": [
+        "PO / PSO",
+        "Courses (code and name)",
+        "Semester"
+       ],
+       "docx": ""
+      },
+      {
+       "key": "1.3.2:1.2",
+       "name": "Course to PO / PSO mapping approved by Program Assessment Committee",
+       "must": [
+        "Mapping table",
+        "Approval meeting details"
+       ],
+       "cols": [
+        "Course",
+        "PO1",
+        "PO2",
+        "PO3",
+        "PO4",
+        "PO5",
+        "PO6",
+        "PO7",
+        "PO8",
+        "PO9",
+        "PO10",
+        "PO11",
+        "PSO1",
+        "PSO2"
+       ],
+       "docx": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "no": "1.4.1",
+   "ws": "1.4.1",
+   "crit": 1,
+   "title": "Course Outcomes (Semester-wise)",
+   "entries": [
+    {
+     "title": "Course outcomes",
+     "cols": [
+      "Semester",
+      "Course Code",
+      "Course Name",
+      "CO No.",
+      "CO Statement",
+      "Bloom's Level"
+     ],
+     "rows": [
+      [
+       "",
+       "",
+       "",
+       "CO1",
+       "",
+       ""
+      ],
+      [
+       "",
+       "",
+       "",
+       "CO2",
+       "",
+       ""
+      ],
+      [
+       "",
+       "",
+       "",
+       "CO3",
+       "",
+       ""
+      ]
+     ],
+     "hint": "Enter the COs for each course, semester-wise.",
+     "legend": ""
+    }
+   ],
+   "rows": [
+    {
+     "criterion": "Availability of appropriate COs for every course",
+     "item": "Appropriateness of the CO statements",
+     "p": [
+      "P.5"
+     ],
+     "records": [
+      {
+       "key": "1.4.1:1.1",
+       "name": "CO statements for all courses (semester-wise)",
+       "must": [
+        "Course code and name",
+        "CO number and statement",
+        "Bloom's taxonomy level"
+       ],
+       "cols": [
+        "Semester",
+        "Course code",
+        "Course name",
+        "CO no.",
+        "CO statement",
+        "Bloom's level"
+       ],
+       "docx": ""
+      },
+      {
+       "key": "1.4.1:1.2",
+       "name": "CO review / approval record by course coordinators or Program Assessment Committee",
+       "must": [
+        "Who reviewed the COs and when",
+        "Changes suggested and made"
+       ],
+       "cols": [
+        "Course",
+        "Reviewed by",
+        "Date",
+        "Changes suggested",
+        "Action taken"
+       ],
+       "docx": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "no": "1.4.2",
+   "ws": "1.4.2",
+   "crit": 1,
+   "title": "Course Articulation Matrix",
+   "entries": [
+    {
+     "title": "Course articulation matrix (one course)",
+     "cols": [
+      "CO",
+      "PO1",
+      "PO2",
+      "PO3",
+      "PO4",
+      "PO5",
+      "PO6",
+      "PO7",
+      "PO8",
+      "PO9",
+      "PO10",
+      "PO11",
+      "PSO1",
+      "PSO2"
+     ],
+     "rows": [
+      [
+       "CO1",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       ""
+      ],
+      [
+       "CO2",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       ""
+      ],
+      [
+       "CO3",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       ""
+      ]
+     ],
+     "hint": "Enter 3, 2, 1 or - for each CO against each PO / PSO. Repeat for each course in its template.",
+     "legend": "3 = High, 2 = Medium, 1 = Low, - = No correlation"
+    }
+   ],
+   "rows": [
+    {
+     "criterion": "Availability of Course Articulation Matrix and its appropriateness in terms of level of correlation",
+     "item": "Mapping of COs and correlation levels with POs and PSOs",
+     "p": [
+      "P.5"
+     ],
+     "records": [
+      {
+       "key": "1.4.2:1.1",
+       "name": "Course articulation matrix (CO-PO / PSO) for every course",
+       "must": [
+        "Each CO against each PO and PSO",
+        "Correlation level 3 / 2 / 1 / -"
+       ],
+       "cols": [
+        "CO",
+        "PO1",
+        "PO2",
+        "PO3",
+        "PO4",
+        "PO5",
+        "PO6",
+        "PO7",
+        "PO8",
+        "PO9",
+        "PO10",
+        "PO11",
+        "PSO1",
+        "PSO2"
+       ],
+       "docx": ""
+      },
+      {
+       "key": "1.4.2:1.2",
+       "name": "Justification for correlation levels",
+       "must": [
+        "Reason for each correlation level given"
+       ],
+       "cols": [
+        "Course",
+        "CO",
+        "PO / PSO",
+        "Level",
+        "Justification"
+       ],
+       "docx": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "no": "1.5",
+   "ws": "1.5",
+   "crit": 1,
+   "title": "Program Articulation Matrix",
+   "entries": [
+    {
+     "title": "Program articulation matrix",
+     "cols": [
+      "Course Code",
+      "Course Name",
+      "PO1",
+      "PO2",
+      "PO3",
+      "PO4",
+      "PO5",
+      "PO6",
+      "PO7",
+      "PO8",
+      "PO9",
+      "PO10",
+      "PO11"
+     ],
+     "rows": [
+      [
+       "C101",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       ""
+      ],
+      [
+       "C202",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       ""
+      ],
+      [
+       "C303",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       ""
+      ],
+      [
+       "C4..",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       ""
+      ]
+     ],
+     "hint": "Add columns for PSOs if any.",
+     "legend": "3 = High, 2 = Medium, 1 = Low, - = No correlation"
+    }
+   ],
+   "rows": [
+    {
+     "criterion": "Availability of mapping of courses and POs / PSOs",
+     "item": "Articulation matrix and relevance",
+     "p": [
+      "P.5"
+     ],
+     "records": [
+      {
+       "key": "1.5:1.1",
+       "name": "Program articulation matrix (Course-PO / PSO)",
+       "must": [
+        "All courses against all POs and PSOs",
+        "Average correlation from course articulation matrices"
+       ],
+       "cols": [
+        "Course code",
+        "Course name",
+        "PO1",
+        "PO2",
+        "PO3",
+        "PO4",
+        "PO5",
+        "PO6",
+        "PO7",
+        "PO8",
+        "PO9",
+        "PO10",
+        "PO11",
+        "PSO1",
+        "PSO2"
+       ],
+       "docx": ""
+      },
+      {
+       "key": "1.5:1.2",
+       "name": "Relevance / justification of the program articulation matrix",
+       "must": [
+        "How each PO is covered adequately by courses",
+        "Gaps found and actions"
+       ],
+       "cols": [
+        "PO / PSO",
+        "No. of courses addressing",
+        "Average level",
+        "Gap / remark"
+       ],
+       "docx": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "no": "2.1",
+   "ws": "2.1",
+   "crit": 2,
+   "title": "Processes Followed to Ensure Quality of Teaching & Learning",
+   "entries": [],
+   "rows": [
+    {
+     "criterion": "A. Adherence to the Academic Calendar (02)",
+     "item": "Academic calendar and its effective implementation",
+     "p": [
+      "P.14"
+     ],
+     "records": [
+      {
+       "key": "2.1:1.1",
+       "name": "Academic calendar (institute and department)",
+       "must": [
+        "Semester start / end, tests, exams, holidays",
+        "Department events planned"
+       ],
+       "cols": [
+        "Activity",
+        "Planned date",
+        "Actual date",
+        "Remarks"
+       ],
+       "docx": ""
+      },
+      {
+       "key": "2.1:1.2",
+       "name": "Course delivery plan vs actual (lesson plan adherence)",
+       "must": [
+        "Planned and actual topics and dates per course",
+        "Deviations and reasons"
+       ],
+       "cols": [
+        "Course",
+        "Topic",
+        "Planned date",
+        "Actual date",
+        "Deviation / reason"
+       ],
+       "docx": ""
+      },
+      {
+       "key": "2.1:1.3",
+       "name": "Calendar adherence report and remedial / extra classes",
+       "must": [
+        "Activities delayed or missed",
+        "Compensation classes conducted"
+       ],
+       "cols": [
+        "Activity / course",
+        "Deviation",
+        "Remedial action",
+        "Date"
+       ],
+       "docx": ""
+      }
+     ]
+    },
+    {
+     "criterion": "B. Pedagogical Initiatives (05)",
+     "item": "Implementation of pedagogical initiatives, such as real-life examples, collaborative learning, ICT-supported learning and interactive classrooms",
+     "p": [
+      "P.6"
+     ],
+     "records": [
+      {
+       "key": "2.1:2.1",
+       "name": "List of pedagogical initiatives with course and faculty",
+       "must": [
+        "Initiative type",
+        "Course and faculty",
+        "Semester"
+       ],
+       "cols": [
+        "Initiative",
+        "Course",
+        "Faculty",
+        "Semester",
+        "Students involved"
+       ],
+       "docx": ""
+      },
+      {
+       "key": "2.1:2.2",
+       "name": "Evidence of initiatives (ICT tools, LMS screenshots, photos, activity sheets)",
+       "must": [
+        "Proof for each initiative listed"
+       ],
+       "cols": [
+        "Initiative",
+        "Evidence type",
+        "File / link"
+       ],
+       "docx": ""
+      },
+      {
+       "key": "2.1:2.3",
+       "name": "Impact analysis of pedagogical initiatives",
+       "must": [
+        "Measure used (results, feedback)",
+        "Before / after comparison",
+        "Conclusion"
+       ],
+       "cols": [
+        "Initiative",
+        "Measure",
+        "Before",
+        "After",
+        "Conclusion"
+       ],
+       "docx": ""
+      }
+     ]
+    },
+    {
+     "criterion": "C. Support students based on their ability (04)",
+     "item": "Tailored resources, differentiated instruction, and individualized attention to meet their unique learning needs",
+     "p": [
+      "P.6"
+     ],
+     "records": [
+      {
+       "key": "2.1:3.1",
+       "name": "Identification of slow and advanced learners",
+       "must": [
+        "Criteria used (marks, tests)",
+        "List of students identified"
+       ],
+       "cols": [
+        "Course / semester",
+        "Criteria",
+        "Slow learners",
+        "Advanced learners"
+       ],
+       "docx": ""
+      },
+      {
+       "key": "2.1:3.2",
+       "name": "Methodologies to support weak students",
+       "must": [
+        "Remedial classes, tutorials, peer learning",
+        "Students attended"
+       ],
+       "cols": [
+        "Method",
+        "Course",
+        "Dates",
+        "Students attended",
+        "Faculty"
+       ],
+       "docx": ""
+      },
+      {
+       "key": "2.1:3.3",
+       "name": "Methodologies to encourage bright students",
+       "must": [
+        "Advanced assignments, projects, competitions, MOOCs"
+       ],
+       "cols": [
+        "Method",
+        "Course",
+        "Students involved",
+        "Outcome"
+       ],
+       "docx": ""
+      },
+      {
+       "key": "2.1:3.4",
+       "name": "Impact analysis of support methodologies",
+       "must": [
+        "Performance before and after",
+        "Pass % improvement"
+       ],
+       "cols": [
+        "Group",
+        "Method",
+        "Before",
+        "After",
+        "Improvement"
+       ],
+       "docx": ""
+      }
+     ]
+    },
+    {
+     "criterion": "D. Quality of Classroom Teaching (04)",
+     "item": "Classroom ambience and efforts to keep students engaged (also verified during interaction with students)",
+     "p": [
+      "P.6"
+     ],
+     "records": [
+      {
+       "key": "2.1:4.1",
+       "name": "Classroom observation / peer review records",
+       "must": [
+        "Observer, faculty, course and date",
+        "Observations and suggestions"
+       ],
+       "cols": [
+        "Faculty",
+        "Course",
+        "Observer",
+        "Date",
+        "Observations",
+        "Suggestions"
+       ],
+       "docx": ""
+      },
+      {
+       "key": "2.1:4.2",
+       "name": "Student feedback on classroom teaching",
+       "must": [
+        "Feedback score per faculty / course",
+        "Actions on low scores"
+       ],
+       "cols": [
+        "Faculty",
+        "Course",
+        "Feedback score",
+        "Action taken"
+       ],
+       "docx": ""
+      },
+      {
+       "key": "2.1:4.3",
+       "name": "Classroom ambience details with photos",
+       "must": [
+        "ICT facilities, seating, lighting, ventilation per room"
+       ],
+       "cols": [
+        "Room",
+        "Capacity",
+        "ICT facility",
+        "Other facilities",
+        "Photo ref."
+       ],
+       "docx": ""
+      }
+     ]
+    },
+    {
+     "criterion": "E. Conduct of Experiments (05)",
+     "item": "Quality of laboratory experience in conducting experiments, recording observations, analysis, etc. (also verified during interaction with students)",
+     "p": [
+      "P.14"
+     ],
+     "records": [
+      {
+       "key": "2.1:5.1",
+       "name": "List of laboratory experiments for each lab course",
+       "must": [
+        "Experiments with CO mapping",
+        "Open-ended / beyond-syllabus experiments"
+       ],
+       "cols": [
+        "Lab course",
+        "Experiment",
+        "CO mapped",
+        "Type (regular / open-ended)"
+       ],
+       "docx": ""
+      },
+      {
+       "key": "2.1:5.2",
+       "name": "Lab manuals and sample student record books",
+       "must": [
+        "Aim, procedure, observations, analysis and result format"
+       ],
+       "cols": [
+        "Lab course",
+        "Manual available (Y/N)",
+        "Sample records",
+        "Location"
+       ],
+       "docx": ""
+      },
+      {
+       "key": "2.1:5.3",
+       "name": "Lab evaluation sheets (continuous assessment)",
+       "must": [
+        "Marks for conduct, observation, analysis, viva"
+       ],
+       "cols": [
+        "Student",
+        "Experiment",
+        "Conduct",
+        "Observation",
+        "Analysis",
+        "Viva",
+        "Total"
+       ],
+       "docx": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "no": "2.2",
+   "ws": "2.2",
+   "crit": 2,
+   "title": "Quality of Student Capstone Project",
+   "entries": [],
+   "rows": [
+    {
+     "criterion": "A. Identification of capstone / major project and allocation of guides (05)",
+     "item": "Capstone / major project identification and guide / supervisor allocation process",
+     "p": [
+      "P.8"
+     ],
+     "records": [
+      {
+       "key": "2.2:1.1",
+       "name": "Project identification and guide allocation process",
+       "must": [
+        "Steps: topic call, selection, approval, guide allocation",
+        "Committee involved"
+       ],
+       "cols": [
+        "Step",
+        "Activity",
+        "Responsible",
+        "Date"
+       ],
+       "docx": ""
+      },
+      {
+       "key": "2.2:1.2",
+       "name": "List of project batches with titles and guides",
+       "must": [
+        "Batch, students, title, guide"
+       ],
+       "cols": [
+        "Batch no.",
+        "Students",
+        "Project title",
+        "Guide",
+        "Industry / sponsor (if any)"
+       ],
+       "docx": ""
+      }
+     ]
+    },
+    {
+     "criterion": "B. Types and relevance of the capstone / major project and their contribution towards the attainment of POs and PSOs (06)",
+     "item": "Project classification (application, product, research, review, etc.), incorporating environment, safety, ethics, cost, standards, and mapping with POs and PSOs",
+     "p": [
+      "P.8"
+     ],
+     "records": [
+      {
+       "key": "2.2:2.1",
+       "name": "Project classification sheet",
+       "must": [
+        "Type of each project",
+        "Factors addressed: environment, safety, ethics, cost, standards"
+       ],
+       "cols": [
+        "Project",
+        "Type",
+        "Environment",
+        "Safety",
+        "Ethics",
+        "Cost",
+        "Standards"
+       ],
+       "docx": ""
+      },
+      {
+       "key": "2.2:2.2",
+       "name": "Project to PO / PSO mapping",
+       "must": [
+        "Each project against POs and PSOs"
+       ],
+       "cols": [
+        "Project",
+        "PO1",
+        "PO2",
+        "PO3",
+        "PO4",
+        "PO5",
+        "PO6",
+        "PO7",
+        "PO8",
+        "PO9",
+        "PO10",
+        "PO11",
+        "PSO1",
+        "PSO2"
+       ],
+       "docx": ""
+      }
+     ]
+    },
+    {
+     "criterion": "C. Continuous monitoring process (04)",
+     "item": "Process for continuous monitoring (meeting records with guide and frequency, etc.)",
+     "p": [
+      "P.8"
+     ],
+     "records": [
+      {
+       "key": "2.2:3.1",
+       "name": "Project diary / guide meeting log",
+       "must": [
+        "Date of each meeting",
+        "Work reviewed and next tasks",
+        "Guide signature"
+       ],
+       "cols": [
+        "Date",
+        "Batch",
+        "Work reviewed",
+        "Next tasks",
+        "Guide sign"
+       ],
+       "docx": ""
+      },
+      {
+       "key": "2.2:3.2",
+       "name": "Project review schedule and evaluation sheets",
+       "must": [
+        "Review dates (zeroth, first, final)",
+        "Marks awarded by review panel"
+       ],
+       "cols": [
+        "Review",
+        "Date",
+        "Batch",
+        "Panel",
+        "Marks"
+       ],
+       "docx": ""
+      }
+     ]
+    },
+    {
+     "criterion": "D. Quality of completed projects / working models / prototypes in relation to environment, sustainability, safety, ethics and cost (10)",
+     "item": "Quality of projects, working models or prototypes incorporating environment, safety, ethics, cost, standards, and mapping with POs and PSOs",
+     "p": [
+      "P.8"
+     ],
+     "records": [
+      {
+       "key": "2.2:4.1",
+       "name": "Project reports and photos / videos of working models",
+       "must": [
+        "Final report of each project",
+        "Demonstration evidence"
+       ],
+       "cols": [
+        "Project",
+        "Report (Y/N)",
+        "Model / prototype",
+        "Evidence ref."
+       ],
+       "docx": ""
+      },
+      {
+       "key": "2.2:4.2",
+       "name": "Project quality assessment (environment, sustainability, safety, ethics, cost)",
+       "must": [
+        "Rubric score per factor"
+       ],
+       "cols": [
+        "Project",
+        "Environment",
+        "Sustainability",
+        "Safety",
+        "Ethics",
+        "Cost",
+        "Total"
+       ],
+       "docx": ""
+      },
+      {
+       "key": "2.2:4.3",
+       "name": "Awards, publications or patents from projects",
+       "must": [
+        "Event / journal, date, outcome"
+       ],
+       "cols": [
+        "Project",
+        "Achievement",
+        "Event / journal",
+        "Date"
+       ],
+       "docx": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "no": "2.3",
+   "ws": "2.3",
+   "crit": 2,
+   "title": "Internship / Industrial Training",
+   "entries": [],
+   "rows": [
+    {
+     "criterion": "A. Process of internship / industrial training for students (03)",
+     "item": "Process of internship / industrial training, number of students participating, relevant training areas, documented visit report, with duration not less than 2 weeks",
+     "p": [
+      "P.7"
+     ],
+     "records": [
+      {
+       "key": "2.3:1.1",
+       "name": "Internship / industrial training policy and process",
+       "must": [
+        "How internships are identified, approved and monitored",
+        "Minimum duration (2 weeks)"
+       ],
+       "cols": [
+        "Step",
+        "Activity",
+        "Responsible"
+       ],
+       "docx": ""
+      },
+      {
+       "key": "2.3:1.2",
+       "name": "List of students with company, area and duration",
+       "must": [
+        "Student, company, training area, dates, duration"
+       ],
+       "cols": [
+        "Student",
+        "Company",
+        "Training area",
+        "From",
+        "To",
+        "Duration"
+       ],
+       "docx": ""
+      },
+      {
+       "key": "2.3:1.3",
+       "name": "Internship reports, certificates and faculty visit reports",
+       "must": [
+        "Student report and certificate",
+        "Faculty visit report"
+       ],
+       "cols": [
+        "Student",
+        "Report (Y/N)",
+        "Certificate (Y/N)",
+        "Visit report ref."
+       ],
+       "docx": ""
+      }
+     ]
+    },
+    {
+     "criterion": "B. Mapping of industrial training / internships with POs and PSOs (04)",
+     "item": "Mapping of internship and training programs to POs and PSOs",
+     "p": [
+      "P.7"
+     ],
+     "records": [
+      {
+       "key": "2.3:2.1",
+       "name": "Internship to PO / PSO mapping",
+       "must": [
+        "Each internship / area against POs and PSOs"
+       ],
+       "cols": [
+        "Internship / area",
+        "PO1",
+        "PO2",
+        "PO3",
+        "PO4",
+        "PO5",
+        "PO6",
+        "PO7",
+        "PO8",
+        "PO9",
+        "PO10",
+        "PO11",
+        "PSO1",
+        "PSO2"
+       ],
+       "docx": ""
+      }
+     ]
+    },
+    {
+     "criterion": "C. Student feedback on training / internships and its analysis (03)",
+     "item": "Student feedback on industrial training, analysis and actions taken",
+     "p": [
+      "P.7"
+     ],
+     "records": [
+      {
+       "key": "2.3:3.1",
+       "name": "Student feedback form on internships",
+       "must": [
+        "Questions on relevance, learning, support"
+       ],
+       "cols": [
+        "Q. no.",
+        "Question",
+        "Rating scale"
+       ],
+       "docx": ""
+      },
+      {
+       "key": "2.3:3.2",
+       "name": "Feedback analysis and actions taken",
+       "must": [
+        "Average rating per question",
+        "Issues found and actions"
+       ],
+       "cols": [
+        "Question",
+        "Average rating",
+        "Issue",
+        "Action taken"
+       ],
+       "docx": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "no": "2.4",
+   "ws": "2.4",
+   "crit": 2,
+   "title": "Seminar and Mini / Micro Projects",
+   "entries": [],
+   "rows": [
+    {
+     "criterion": "A. Mapping of seminars presented by the students with POs and PSOs (05)",
+     "item": "Seminars presented by the students",
+     "p": [
+      "P.8"
+     ],
+     "records": [
+      {
+       "key": "2.4:1.1",
+       "name": "List of seminars presented (student, topic, date)",
+       "must": [
+        "Student, topic, date, evaluator"
+       ],
+       "cols": [
+        "Student",
+        "Topic",
+        "Date",
+        "Evaluator",
+        "Marks"
+       ],
+       "docx": ""
+      },
+      {
+       "key": "2.4:1.2",
+       "name": "Seminar to PO / PSO mapping and evaluation rubric",
+       "must": [
+        "Rubric used",
+        "Mapping with POs / PSOs"
+       ],
+       "cols": [
+        "Seminar topic",
+        "PO1",
+        "PO2",
+        "PO3",
+        "PO4",
+        "PO5",
+        "PO6",
+        "PO7",
+        "PO8",
+        "PO9",
+        "PO10",
+        "PO11",
+        "PSO1",
+        "PSO2"
+       ],
+       "docx": ""
+      }
+     ]
+    },
+    {
+     "criterion": "B. Mapping of the mini / micro project and their contribution with POs and PSOs (05)",
+     "item": "Mini / micro projects and their mapping with POs and PSOs",
+     "p": [
+      "P.8"
+     ],
+     "records": [
+      {
+       "key": "2.4:2.1",
+       "name": "List of mini / micro projects",
+       "must": [
+        "Students, title, guide, semester"
+       ],
+       "cols": [
+        "Students",
+        "Title",
+        "Guide",
+        "Semester"
+       ],
+       "docx": ""
+      },
+      {
+       "key": "2.4:2.2",
+       "name": "Mini project to PO / PSO mapping",
+       "must": [
+        "Each mini project against POs / PSOs"
+       ],
+       "cols": [
+        "Mini project",
+        "PO1",
+        "PO2",
+        "PO3",
+        "PO4",
+        "PO5",
+        "PO6",
+        "PO7",
+        "PO8",
+        "PO9",
+        "PO10",
+        "PO11",
+        "PSO1",
+        "PSO2"
+       ],
+       "docx": ""
+      },
+      {
+       "key": "2.4:2.3",
+       "name": "Mini / micro project reports",
+       "must": [
+        "Report for each project"
+       ],
+       "cols": [
+        "Project",
+        "Report (Y/N)",
+        "Location"
+       ],
+       "docx": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "no": "2.5",
+   "ws": "2.5",
+   "crit": 2,
+   "title": "Case Studies and Real-Life Examples",
+   "entries": [],
+   "rows": [
+    {
+     "criterion": "Use of case studies and real-life examples in teaching and their mapping with POs and PSOs",
+     "item": "Case studies and real-life examples and their mapping with POs and PSOs",
+     "p": [
+      "P.9"
+     ],
+     "records": [
+      {
+       "key": "2.5:1.1",
+       "name": "List of case studies and real-life examples by course",
+       "must": [
+        "Course, topic, case study / example used, faculty"
+       ],
+       "cols": [
+        "Course",
+        "Topic",
+        "Case study / example",
+        "Faculty"
+       ],
+       "docx": ""
+      },
+      {
+       "key": "2.5:1.2",
+       "name": "Case study to PO / PSO mapping",
+       "must": [
+        "Each case study against POs / PSOs"
+       ],
+       "cols": [
+        "Case study",
+        "PO1",
+        "PO2",
+        "PO3",
+        "PO4",
+        "PO5",
+        "PO6",
+        "PO7",
+        "PO8",
+        "PO9",
+        "PO10",
+        "PO11",
+        "PSO1",
+        "PSO2"
+       ],
+       "docx": ""
+      },
+      {
+       "key": "2.5:1.3",
+       "name": "Sample case study material used in class",
+       "must": [
+        "Copy of case study handout / slides"
+       ],
+       "cols": [
+        "Course",
+        "Case study",
+        "File / link"
+       ],
+       "docx": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "no": "2.6",
+   "ws": "2.6",
+   "crit": 2,
+   "title": "SWAYAM / NPTEL / MOOC / Self Learning",
+   "entries": [],
+   "rows": [
+    {
+     "criterion": "A. Number of students who obtained MOOCs certification through platforms like SWAYAM / NPTEL and their mapping with POs and PSOs (07)",
+     "item": "Number of students who cleared MOOCs",
+     "p": [
+      "P.10"
+     ],
+     "records": [
+      {
+       "key": "2.6:1.1",
+       "name": "List of students with MOOC certifications",
+       "must": [
+        "Student, course, platform, duration, score"
+       ],
+       "cols": [
+        "Student",
+        "Course",
+        "Platform",
+        "Duration (weeks)",
+        "Score / grade",
+        "Year"
+       ],
+       "docx": ""
+      },
+      {
+       "key": "2.6:1.2",
+       "name": "MOOC course to PO / PSO mapping",
+       "must": [
+        "Each MOOC course against POs / PSOs"
+       ],
+       "cols": [
+        "MOOC course",
+        "PO1",
+        "PO2",
+        "PO3",
+        "PO4",
+        "PO5",
+        "PO6",
+        "PO7",
+        "PO8",
+        "PO9",
+        "PO10",
+        "PO11",
+        "PSO1",
+        "PSO2"
+       ],
+       "docx": ""
+      },
+      {
+       "key": "2.6:1.3",
+       "name": "Copies of MOOC certificates",
+       "must": [
+        "Certificate for each student listed"
+       ],
+       "cols": [
+        "Student",
+        "Course",
+        "Certificate (Y/N)"
+       ],
+       "docx": ""
+      }
+     ]
+    },
+    {
+     "criterion": "B. Scope for self-learning and facilities, and its use (03)",
+     "item": "Evidence for self-learning",
+     "p": [
+      "P.10"
+     ],
+     "records": [
+      {
+       "key": "2.6:2.1",
+       "name": "Self-learning facilities and usage records",
+       "must": [
+        "NPTEL local chapter, e-library, LMS, language lab",
+        "Usage statistics"
+       ],
+       "cols": [
+        "Facility",
+        "Details",
+        "Usage (students / hours)"
+       ],
+       "docx": ""
+      },
+      {
+       "key": "2.6:2.2",
+       "name": "Evidence of self-learning (credit transfer, self-study assignments)",
+       "must": [
+        "Activity, students, outcome"
+       ],
+       "cols": [
+        "Activity",
+        "Students",
+        "Outcome",
+        "Evidence ref."
+       ],
+       "docx": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "no": "2.7",
+   "ws": "2.7",
+   "crit": 2,
+   "title": "Solving Complex Engineering Problems Incorporating Sustainability Goals",
+   "entries": [],
+   "rows": [
+    {
+     "criterion": "List of complex engineering problems from different courses / activities / mini projects, etc., along with the targeted SDGs",
+     "item": "Solving complex engineering problems targeting SDGs",
+     "p": [
+      "P.11"
+     ],
+     "records": [
+      {
+       "key": "2.7:1.1",
+       "name": "List of complex engineering problems with targeted SDGs",
+       "must": [
+        "Course / activity, problem statement, SDG number"
+       ],
+       "cols": [
+        "Course / activity",
+        "Problem statement",
+        "Targeted SDG",
+        "Students"
+       ],
+       "docx": ""
+      },
+      {
+       "key": "2.7:1.2",
+       "name": "Solutions / reports for the complex problems",
+       "must": [
+        "Approach, solution and result for each problem"
+       ],
+       "cols": [
+        "Problem",
+        "Approach",
+        "Outcome",
+        "Report ref."
+       ],
+       "docx": ""
+      },
+      {
+       "key": "2.7:1.3",
+       "name": "Department initiatives towards SDGs",
+       "must": [
+        "Initiative, SDG addressed, date, participants"
+       ],
+       "cols": [
+        "Initiative",
+        "SDG",
+        "Date",
+        "Participants",
+        "Outcome"
+       ],
+       "docx": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "no": "2.8",
+   "ws": "2.8",
+   "crit": 2,
+   "title": "Steps Taken for Enhancing Industry Institute Partnerships",
+   "entries": [],
+   "rows": [
+    {
+     "criterion": "A. Industry involvement in the partial delivery of regular courses for students (05)",
+     "item": "Industry involvement in the partial delivery of any regular courses",
+     "p": [
+      "P.7"
+     ],
+     "records": [
+      {
+       "key": "2.8:1.1",
+       "name": "Industry experts delivering parts of regular courses",
+       "must": [
+        "Course, expert, organisation, hours, topics"
+       ],
+       "cols": [
+        "Course",
+        "Expert",
+        "Organisation",
+        "Topics",
+        "Hours",
+        "Date"
+       ],
+       "docx": ""
+      },
+      {
+       "key": "2.8:1.2",
+       "name": "MoUs with industry and activities under each",
+       "must": [
+        "MoU partner, date, validity, activities done"
+       ],
+       "cols": [
+        "Industry",
+        "MoU date",
+        "Validity",
+        "Activities",
+        "Outcome"
+       ],
+       "docx": ""
+      }
+     ]
+    },
+    {
+     "criterion": "B. Industry offered courses / training (04)",
+     "item": "Industry offered courses / training",
+     "p": [
+      "P.7"
+     ],
+     "records": [
+      {
+       "key": "2.8:2.1",
+       "name": "Industry-offered courses / certification trainings",
+       "must": [
+        "Course, industry, duration, students, certification"
+       ],
+       "cols": [
+        "Course / training",
+        "Industry",
+        "Duration",
+        "Students",
+        "Certification"
+       ],
+       "docx": ""
+      }
+     ]
+    },
+    {
+     "criterion": "C. Industry-supported laboratories (03)",
+     "item": "Types of industries, types of labs, objectives, utilization and effectiveness",
+     "p": [
+      "P.7"
+     ],
+     "records": [
+      {
+       "key": "2.8:3.1",
+       "name": "Industry-supported laboratories details",
+       "must": [
+        "Industry, lab, objectives, utilization, effectiveness"
+       ],
+       "cols": [
+        "Lab",
+        "Industry",
+        "Objectives",
+        "Utilization",
+        "Effectiveness"
+       ],
+       "docx": ""
+      }
+     ]
+    },
+    {
+     "criterion": "D. Impact analysis and actions taken thereof (03)",
+     "item": "Analysis and actions taken as a result",
+     "p": [
+      "P.7"
+     ],
+     "records": [
+      {
+       "key": "2.8:4.1",
+       "name": "Impact analysis of industry-institute partnership and actions taken",
+       "must": [
+        "Measures (placements, projects, internships)",
+        "Findings and actions"
+       ],
+       "cols": [
+        "Activity",
+        "Impact measure",
+        "Result",
+        "Action taken"
+       ],
+       "docx": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "no": "3.1",
+   "ws": "3.1",
+   "crit": 3,
+   "title": "Evaluation of Continuous Assessment: Assignments, Unit Tests, Mid-Term, etc.",
+   "entries": [],
+   "rows": [
+    {
+     "criterion": "A. Process for setting and evaluation of internal semester question paper (02)",
+     "item": "Process for setting internal question papers, creating model answers, evaluating them and ensuring compliance",
+     "p": [
+      "P.13"
+     ],
+     "records": [
+      {
+       "key": "3.1:1.1",
+       "name": "Process for internal question paper setting and evaluation",
+       "must": [
+        "Steps: setting, scrutiny, model answers, evaluation, compliance"
+       ],
+       "cols": [
+        "Step",
+        "Activity",
+        "Responsible",
+        "Timeline"
+       ],
+       "docx": ""
+      },
+      {
+       "key": "3.1:1.2",
+       "name": "Question paper scrutiny reports and model answers",
+       "must": [
+        "Scrutiny remarks and corrections",
+        "Model answer / scheme of evaluation"
+       ],
+       "cols": [
+        "Course",
+        "Test",
+        "Scrutinized by",
+        "Remarks",
+        "Model answer (Y/N)"
+       ],
+       "docx": ""
+      }
+     ]
+    },
+    {
+     "criterion": "B. Quality of questions, appropriateness of mapping with the COs (03)",
+     "item": "Assessment of the quality of unit tests / class tests / mid-term tests / assignments",
+     "p": [
+      "P.13"
+     ],
+     "records": [
+      {
+       "key": "3.1:2.1",
+       "name": "Quality analysis of internal tests and assignments",
+       "must": [
+        "Bloom's level distribution",
+        "CO coverage",
+        "Difficulty level"
+       ],
+       "cols": [
+        "Course",
+        "Test",
+        "L1-L2 %",
+        "L3-L4 %",
+        "L5-L6 %",
+        "COs covered"
+       ],
+       "docx": ""
+      }
+     ]
+    },
+    {
+     "criterion": "C. Assessment of CO coverage in unit tests / class tests / mid-term tests / assignments (03)",
+     "item": "Documentary evidence of mapping questions with COs",
+     "p": [
+      "P.13",
+      "P.14"
+     ],
+     "records": [
+      {
+       "key": "3.1:3.1",
+       "name": "Question papers with CO and Bloom's level tagged for each question",
+       "must": [
+        "Each question with CO and BL",
+        "Marks per CO"
+       ],
+       "cols": [
+        "Q. no.",
+        "Question",
+        "CO",
+        "Bloom's level",
+        "Marks"
+       ],
+       "docx": ""
+      }
+     ]
+    },
+    {
+     "criterion": "D. Sharing of post-evaluation feedback with students for performance improvement (02)",
+     "item": "Evidence of sharing post-evaluation feedback with students",
+     "p": [
+      "P.13"
+     ],
+     "records": [
+      {
+       "key": "3.1:4.1",
+       "name": "Post-evaluation feedback records (answer script distribution, discussion, remedial)",
+       "must": [
+        "Date answer scripts shown",
+        "Common mistakes discussed",
+        "Remedial action"
+       ],
+       "cols": [
+        "Course",
+        "Test",
+        "Date shared",
+        "Feedback given",
+        "Remedial action"
+       ],
+       "docx": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "no": "3.2",
+   "ws": "3.2",
+   "crit": 3,
+   "title": "Evaluation of Semester End Exam (SEE) Question Paper",
+   "entries": [],
+   "rows": [
+    {
+     "criterion": "A. Process for setting and evaluation of semester-end exam question paper (03)",
+     "item": "Process for setting semester-end exam question paper, evaluating, and ensuring compliance",
+     "p": [
+      "P.13"
+     ],
+     "records": [
+      {
+       "key": "3.2:1.1",
+       "name": "SEE question paper setting and evaluation process",
+       "must": [
+        "Paper setting, moderation, evaluation, compliance steps"
+       ],
+       "cols": [
+        "Step",
+        "Activity",
+        "Responsible",
+        "Timeline"
+       ],
+       "docx": ""
+      }
+     ]
+    },
+    {
+     "criterion": "B. Quality of questions, appropriateness of mapping with the COs (05)",
+     "item": "Assessment of the quality of semester end exam question paper",
+     "p": [
+      "P.13"
+     ],
+     "records": [
+      {
+       "key": "3.2:2.1",
+       "name": "SEE question paper quality analysis (CO and Bloom's level)",
+       "must": [
+        "CO coverage and BL distribution per paper"
+       ],
+       "cols": [
+        "Course",
+        "COs covered",
+        "L1-L2 %",
+        "L3-L4 %",
+        "L5-L6 %",
+        "Remarks"
+       ],
+       "docx": ""
+      }
+     ]
+    },
+    {
+     "criterion": "C. Transparency of post-evaluation process (02)",
+     "item": "Transparency of post-evaluation process",
+     "p": [
+      "P.13"
+     ],
+     "records": [
+      {
+       "key": "3.2:3.1",
+       "name": "Post-evaluation transparency records (revaluation, photocopy, result analysis)",
+       "must": [
+        "Revaluation / photocopy requests and outcomes",
+        "Result analysis"
+       ],
+       "cols": [
+        "Course",
+        "Requests",
+        "Marks changed",
+        "Result %"
+       ],
+       "docx": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "no": "3.3",
+   "ws": "3.3",
+   "crit": 3,
+   "title": "Evaluation of Laboratory Work and Workshop (Continuous and SEE)",
+   "entries": [],
+   "rows": [
+    {
+     "criterion": "A. Evaluation of experiments conducted in workshops / laboratories (05)",
+     "item": "Evaluation of the laboratory experiments",
+     "p": [
+      "P.14",
+      "P.13"
+     ],
+     "records": [
+      {
+       "key": "3.3:1.1",
+       "name": "Lab continuous assessment and SEE lab mark records",
+       "must": [
+        "Marks per experiment and SEE"
+       ],
+       "cols": [
+        "Student",
+        "Lab course",
+        "Continuous marks",
+        "SEE marks",
+        "Total"
+       ],
+       "docx": ""
+      }
+     ]
+    },
+    {
+     "criterion": "B. Use of rubrics for assessing student performance with relevance to COs / POs (05)",
+     "item": "Evidence of rubrics developed and used for assessing student performance in workshops / laboratories",
+     "p": [
+      "P.14",
+      "P.13"
+     ],
+     "records": [
+      {
+       "key": "3.3:2.1",
+       "name": "Lab assessment rubrics with CO / PO relevance",
+       "must": [
+        "Criteria, levels and marks",
+        "CO / PO linked to each criterion"
+       ],
+       "cols": [
+        "Criterion",
+        "Excellent",
+        "Good",
+        "Average",
+        "Poor",
+        "CO / PO"
+       ],
+       "docx": ""
+      },
+      {
+       "key": "3.3:2.2",
+       "name": "Filled rubric sheets (samples)",
+       "must": [
+        "Sample filled sheets per lab"
+       ],
+       "cols": [
+        "Lab course",
+        "Student",
+        "Rubric score",
+        "File ref."
+       ],
+       "docx": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "no": "3.4",
+   "ws": "3.4",
+   "crit": 3,
+   "title": "Evaluation of Industrial Training / Internship (Continuous and SEE)",
+   "entries": [],
+   "rows": [
+    {
+     "criterion": "A. Relevance of internships / industrial training (04)",
+     "item": "Internships / industrial training and its relevance in terms of POs",
+     "p": [
+      "P.7"
+     ],
+     "records": [
+      {
+       "key": "3.4:1.1",
+       "name": "Relevance of internships to POs",
+       "must": [
+        "Internship area and POs addressed"
+       ],
+       "cols": [
+        "Student",
+        "Company",
+        "Area",
+        "POs addressed"
+       ],
+       "docx": ""
+      }
+     ]
+    },
+    {
+     "criterion": "B. Rubrics used for assessing student industrial training / internships and appropriateness of mapping with POs (06)",
+     "item": "Rubrics developed and used for assessing student performance during internships / industrial training",
+     "p": [
+      "P.7"
+     ],
+     "records": [
+      {
+       "key": "3.4:2.1",
+       "name": "Internship assessment rubrics mapped to POs",
+       "must": [
+        "Criteria, levels, marks and PO mapping"
+       ],
+       "cols": [
+        "Criterion",
+        "Excellent",
+        "Good",
+        "Average",
+        "Poor",
+        "PO mapped"
+       ],
+       "docx": ""
+      },
+      {
+       "key": "3.4:2.2",
+       "name": "Filled internship evaluation sheets",
+       "must": [
+        "Sample sheets with marks"
+       ],
+       "cols": [
+        "Student",
+        "Evaluator",
+        "Score",
+        "File ref."
+       ],
+       "docx": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "no": "3.5",
+   "ws": "3.5",
+   "crit": 3,
+   "title": "Evaluation of Projects",
+   "entries": [],
+   "rows": [
+    {
+     "criterion": "A. Rubrics used for assessing complexity, cost, relevance to the environment, and sustainability (10)",
+     "item": "Rubrics used to assess complexity, cost, relevance to environment and sustainability",
+     "p": [
+      "P.8"
+     ],
+     "records": [
+      {
+       "key": "3.5:1.1",
+       "name": "Project rubrics for complexity, cost, environment and sustainability",
+       "must": [
+        "Criteria, levels and marks"
+       ],
+       "cols": [
+        "Criterion",
+        "Excellent",
+        "Good",
+        "Average",
+        "Poor"
+       ],
+       "docx": ""
+      }
+     ]
+    },
+    {
+     "criterion": "B. Rubrics used for assessing team work, communication, and use of project management concepts (10)",
+     "item": "Rubrics used to assess individual student performance and team performance",
+     "p": [
+      "P.8"
+     ],
+     "records": [
+      {
+       "key": "3.5:2.1",
+       "name": "Project rubrics for teamwork, communication and project management",
+       "must": [
+        "Criteria, levels and marks"
+       ],
+       "cols": [
+        "Criterion",
+        "Excellent",
+        "Good",
+        "Average",
+        "Poor"
+       ],
+       "docx": ""
+      },
+      {
+       "key": "3.5:2.2",
+       "name": "Filled project evaluation sheets (individual and team)",
+       "must": [
+        "Sample filled sheets per batch"
+       ],
+       "cols": [
+        "Batch",
+        "Student",
+        "Individual score",
+        "Team score"
+       ],
+       "docx": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "no": "3.6",
+   "ws": "3.6",
+   "crit": 3,
+   "title": "Evidence of Addressing Sustainable Development Goals (SDG)",
+   "entries": [],
+   "rows": [
+    {
+     "criterion": "Evidence of addressing Sustainable Development Goals relevant to the program",
+     "item": "Student project activities through course work, research work and projects",
+     "p": [
+      "P.11"
+     ],
+     "records": [
+      {
+       "key": "3.6:1.1",
+       "name": "List of student activities / projects addressing SDGs",
+       "must": [
+        "Activity, SDG number, students, outcome"
+       ],
+       "cols": [
+        "Activity / project",
+        "Type (course / research / project)",
+        "SDG",
+        "Students",
+        "Outcome"
+       ],
+       "docx": ""
+      },
+      {
+       "key": "3.6:1.2",
+       "name": "Evidence of SDG-related work (reports, photos, publications)",
+       "must": [
+        "Proof for each listed activity"
+       ],
+       "cols": [
+        "Activity",
+        "Evidence",
+        "File / link"
+       ],
+       "docx": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "no": "3.7.1",
+   "ws": "3.7.1",
+   "crit": 3,
+   "title": "Assessment Tools and Processes Used to Gather Data for Evaluation of Course Outcomes",
+   "entries": [],
+   "rows": [
+    {
+     "criterion": "A. List of assessment tools and processes (02). B. The quality / relevance of assessment tools / processes used (03)",
+     "item": "Assessment tools and processes used to measure COs, including data collection, verification, analysis and decision-making",
+     "p": [
+      "P.15"
+     ],
+     "records": [
+      {
+       "key": "3.7.1:1.1",
+       "name": "List of direct and indirect CO assessment tools with weightage",
+       "must": [
+        "Tool, type (direct / indirect), weightage, frequency"
+       ],
+       "cols": [
+        "Tool",
+        "Direct / Indirect",
+        "Weightage %",
+        "Frequency"
+       ],
+       "docx": ""
+      },
+      {
+       "key": "3.7.1:1.2",
+       "name": "CO attainment process document (data collection, verification, analysis, decision)",
+       "must": [
+        "Each step and responsibility"
+       ],
+       "cols": [
+        "Step",
+        "Activity",
+        "Responsible",
+        "Output"
+       ],
+       "docx": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "no": "3.7.2",
+   "ws": "3.7.2",
+   "crit": 3,
+   "title": "Attainment of Course Outcomes of all Courses with Respect to Set Attainment Levels",
+   "entries": [
+    {
+     "title": "CO attainment summary",
+     "cols": [
+      "Course Code",
+      "Course Name",
+      "CO",
+      "Target level",
+      "Attained level",
+      "Target met (Y/N)"
+     ],
+     "rows": [
+      [
+       "",
+       "",
+       "",
+       "",
+       "",
+       ""
+      ],
+      [
+       "",
+       "",
+       "",
+       "",
+       "",
+       ""
+      ],
+      [
+       "",
+       "",
+       "",
+       "",
+       "",
+       ""
+      ]
+     ],
+     "hint": "Type directly in the table. Add rows or columns as needed, and click any heading to rename it.",
+     "legend": ""
+    }
+   ],
+   "rows": [
+    {
+     "criterion": "Verification of the attainment levels as per the benchmark set for COs of all courses",
+     "item": "Methodology to define set levels and compliance; data collection, verification, analysis and decision making; details for one course per year of study to be verified",
+     "p": [
+      "P.15"
+     ],
+     "records": [
+      {
+       "key": "3.7.2:1.1",
+       "name": "Methodology for setting CO target / attainment levels",
+       "must": [
+        "How targets are set",
+        "Attainment level definitions (1 / 2 / 3)"
+       ],
+       "cols": [
+        "Level",
+        "Definition"
+       ],
+       "docx": ""
+      },
+      {
+       "key": "3.7.2:1.2",
+       "name": "CO attainment calculation for all courses",
+       "must": [
+        "Direct and indirect attainment per CO",
+        "Final attainment vs target"
+       ],
+       "cols": [
+        "Course",
+        "CO",
+        "Direct",
+        "Indirect",
+        "Final",
+        "Target",
+        "Met (Y/N)"
+       ],
+       "docx": ""
+      },
+      {
+       "key": "3.7.2:1.3",
+       "name": "Detailed CO attainment file for one course per year of study",
+       "must": [
+        "Marks data, calculation and analysis for the selected course"
+       ],
+       "cols": [
+        "Year",
+        "Course",
+        "File ref."
+       ],
+       "docx": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "no": "3.8",
+   "ws": "3.8.1",
+   "crit": 3,
+   "title": "Attainment of Program Outcomes and Program Specific Outcomes",
+   "entries": [
+    {
+     "title": "Direct attainment (course-wise)",
+     "cols": [
+      "Course",
+      "PO1",
+      "PO2",
+      "PO3",
+      "PO4",
+      "PO5",
+      "PO6",
+      "PO7",
+      "PO8",
+      "PO9",
+      "PO10",
+      "PO11"
+     ],
+     "rows": [
+      [
+       "C101",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       ""
+      ],
+      [
+       "C102",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       ""
+      ],
+      [
+       "…",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       ""
+      ],
+      [
+       "C409",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       ""
+      ],
+      [
+       "Direct Attainment",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       ""
+      ]
+     ],
+     "hint": "Add columns for PSOs. Direct attainment of a PO / PSO is the average across all courses addressing it.",
+     "legend": ""
+    },
+    {
+     "title": "Indirect attainment (surveys)",
+     "cols": [
+      "Name of the Survey",
+      "PO1",
+      "PO2",
+      "PO3",
+      "PO4",
+      "PO5",
+      "PO6",
+      "PO7",
+      "PO8",
+      "PO9",
+      "PO10",
+      "PO11"
+     ],
+     "rows": [
+      [
+       "Survey 1",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       ""
+      ],
+      [
+       "Survey 2",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       ""
+      ],
+      [
+       "Survey 3",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       ""
+      ],
+      [
+       "Indirect Attainment",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       ""
+      ]
+     ],
+     "hint": "Mention the type of survey and the location of its source (exit, alumni, employer surveys).",
+     "legend": ""
+    },
+    {
+     "title": "Overall attainment",
+     "cols": [
+      "Assessment",
+      "PO1",
+      "PO2",
+      "PO3",
+      "PO4",
+      "PO5",
+      "PO6",
+      "PO7",
+      "PO8",
+      "PO9",
+      "PO10",
+      "PO11"
+     ],
+     "rows": [
+      [
+       "Direct Attainment",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       ""
+      ],
+      [
+       "Indirect Attainment",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       ""
+      ],
+      [
+       "Overall Attainment",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       ""
+      ]
+     ],
+     "hint": "Type directly in the table. Add rows or columns as needed, and click any heading to rename it.",
+     "legend": ""
+    }
+   ],
+   "rows": [
+    {
+     "criterion": "Attainment of POs and PSOs by direct assessment (student performance) and indirect assessment (surveys)",
+     "item": "Program level course-PO & PSO matrices and attainment values",
+     "p": [
+      "P.12"
+     ],
+     "records": [
+      {
+       "key": "3.8:1.1",
+       "name": "Direct PO / PSO attainment calculation",
+       "must": [
+        "Course-wise PO / PSO attainment from CO attainment",
+        "Average per PO / PSO"
+       ],
+       "cols": [
+        "Course",
+        "PO1",
+        "PO2",
+        "PO3",
+        "PO4",
+        "PO5",
+        "PO6",
+        "PO7",
+        "PO8",
+        "PO9",
+        "PO10",
+        "PO11",
+        "PSO1",
+        "PSO2"
+       ],
+       "docx": ""
+      },
+      {
+       "key": "3.8:1.2",
+       "name": "Indirect assessment surveys (exit, alumni, employer) with forms and analysis",
+       "must": [
+        "Survey form, responses and PO-wise result"
+       ],
+       "cols": [
+        "Survey",
+        "Respondents",
+        "PO1",
+        "PO2",
+        "PO3",
+        "PO4",
+        "PO5",
+        "PO6",
+        "PO7",
+        "PO8",
+        "PO9",
+        "PO10",
+        "PO11"
+       ],
+       "docx": ""
+      },
+      {
+       "key": "3.8:1.3",
+       "name": "Overall PO / PSO attainment and actions taken",
+       "must": [
+        "Weightage of direct / indirect",
+        "Target vs attained",
+        "Actions for gaps"
+       ],
+       "cols": [
+        "PO / PSO",
+        "Target",
+        "Attained",
+        "Gap",
+        "Action"
+       ],
+       "docx": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "no": "4.0",
+   "ws": "4.1",
+   "crit": 4,
+   "title": "Student Admission Details",
+   "entries": [
+    {
+     "title": "Admission details",
+     "cols": [
+      "Item",
+      "CAY",
+      "CAYm1",
+      "CAYm2",
+      "CAYm3",
+      "CAYm4 (LYG)",
+      "CAYm5 (LYGm1)",
+      "CAYm6 (LYGm2)"
+     ],
+     "rows": [
+      [
+       "N = Sanctioned intake (as per AICTE / competent authority)",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       ""
+      ],
+      [
+       "N1 = Students admitted in 1st year minus migrated out plus migrated in",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       ""
+      ],
+      [
+       "N2 = Students admitted in 2nd year via lateral entry, including leftover seats",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       ""
+      ],
+      [
+       "N3 = Separate division, if any",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       ""
+      ],
+      [
+       "N4 = Students admitted in 1st year via supernumerary quotas",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       ""
+      ],
+      [
+       "Total admitted (N1 + N2 + N3 + N4), excluding multiple entry / exit",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       ""
+      ]
+     ],
+     "hint": "Provide information cumulatively for all shifts.",
+     "legend": ""
+    }
+   ],
+   "rows": [
+    {
+     "criterion": "Student admission details",
+     "item": "Sanctioned intake and students admitted, year-wise",
+     "p": [
+      "P.16"
+     ],
+     "records": [
+      {
+       "key": "4.0:1.1",
+       "name": "AICTE approval letters (sanctioned intake) for each year",
+       "must": [
+        "Year, approved intake, letter reference"
+       ],
+       "cols": [
+        "Year",
+        "Approved intake",
+        "Letter ref.",
+        "Date"
+       ],
+       "docx": ""
+      },
+      {
+       "key": "4.0:1.2",
+       "name": "Year-wise admission lists (1st year, lateral entry, supernumerary)",
+       "must": [
+        "Student list with category and quota"
+       ],
+       "cols": [
+        "Year",
+        "Student",
+        "Admission type",
+        "Quota",
+        "Rank / marks"
+       ],
+       "docx": ""
+      },
+      {
+       "key": "4.0:1.3",
+       "name": "Migration records (in and out)",
+       "must": [
+        "Students who migrated, with dates"
+       ],
+       "cols": [
+        "Year",
+        "Student",
+        "In / Out",
+        "Date",
+        "Reason"
+       ],
+       "docx": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "no": "4.1",
+   "ws": "4.1",
+   "crit": 4,
+   "title": "Enrolment Ratio in the First Year",
+   "entries": [
+    {
+     "title": "Enrolment ratio",
+     "cols": [
+      "Item",
+      "CAY",
+      "CAYm1",
+      "CAYm2"
+     ],
+     "rows": [
+      [
+       "N = Sanctioned intake in the 1st year",
+       "",
+       "",
+       ""
+      ],
+      [
+       "N1 = Admitted in 1st year minus migrated out plus migrated in",
+       "",
+       "",
+       ""
+      ],
+      [
+       "N4 = Admitted in 1st year via supernumerary quotas",
+       "",
+       "",
+       ""
+      ],
+      [
+       "Enrolment Ratio (ER) = (N1 + N4) / N",
+       "ER_1",
+       "ER_2",
+       "ER_3"
+      ],
+      [
+       "Average ER = (ER_1 + ER_2 + ER_3) / 3",
+       "",
+       "",
+       ""
+      ]
+     ],
+     "hint": "Type directly in the table. Add rows or columns as needed, and click any heading to rename it.",
+     "legend": ""
+    }
+   ],
+   "rows": [
+    {
+     "criterion": "Enrolment ratio in the first year (average over CAY, CAYm1 and CAYm2)",
+     "item": "Seats filled under various quotas and quality of students admitted",
+     "p": [
+      "P.16"
+     ],
+     "records": [
+      {
+       "key": "4.1:1.1",
+       "name": "Quota-wise seats filled for 3 years",
+       "must": [
+        "Quota, sanctioned, filled"
+       ],
+       "cols": [
+        "Year",
+        "Quota",
+        "Sanctioned",
+        "Filled"
+       ],
+       "docx": ""
+      },
+      {
+       "key": "4.1:1.2",
+       "name": "Quality of admitted students (ranks and percentage of marks)",
+       "must": [
+        "Rank range and average marks per year"
+       ],
+       "cols": [
+        "Year",
+        "Highest rank",
+        "Lowest rank",
+        "Average 12th %"
+       ],
+       "docx": ""
+      },
+      {
+       "key": "4.1:1.3",
+       "name": "Enrolment ratio calculation sheet",
+       "must": [
+        "N, N1, N4 and ER per year"
+       ],
+       "cols": [
+        "Year",
+        "N",
+        "N1",
+        "N4",
+        "ER"
+       ],
+       "docx": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "no": "4.2",
+   "ws": "4.2",
+   "crit": 4,
+   "title": "Success Rate of the Students in the Stipulated Period of the Program",
+   "entries": [
+    {
+     "title": "Success rate",
+     "cols": [
+      "Item",
+      "LYG",
+      "LYGm1",
+      "LYGm2"
+     ],
+     "rows": [
+      [
+       "A = Students admitted in 1st year of the batch + lateral entry + multiple entry + separate division, minus multiple exit",
+       "",
+       "",
+       ""
+      ],
+      [
+       "B = Students who graduated in the stipulated course duration",
+       "",
+       "",
+       ""
+      ],
+      [
+       "Success Rate (SR) = (B / A) x 100",
+       "SR_1",
+       "SR_2",
+       "SR_3"
+      ],
+      [
+       "Average SR of three batches",
+       "",
+       "",
+       ""
+      ]
+     ],
+     "hint": "Type directly in the table. Add rows or columns as needed, and click any heading to rename it.",
+     "legend": ""
+    }
+   ],
+   "rows": [
+    {
+     "criterion": "Success rate of the students in the stipulated period",
+     "item": "Program success rate for the last three graduated batches",
+     "p": [
+      "P.17"
+     ],
+     "records": [
+      {
+       "key": "4.2:1.1",
+       "name": "Batch-wise admission and graduation lists",
+       "must": [
+        "Students admitted and graduated in stipulated time"
+       ],
+       "cols": [
+        "Batch",
+        "Admitted (A)",
+        "Graduated in time (B)",
+        "SR %"
+       ],
+       "docx": ""
+      },
+      {
+       "key": "4.2:1.2",
+       "name": "University results / degree completion records",
+       "must": [
+        "Final semester results for each batch"
+       ],
+       "cols": [
+        "Batch",
+        "Result document",
+        "Location"
+       ],
+       "docx": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "no": "4.3",
+   "ws": "4.3",
+   "crit": 4,
+   "title": "Academic Performance of the First-Year Students",
+   "entries": [
+    {
+     "title": "First-year academic performance",
+     "cols": [
+      "Academic Performance",
+      "CAY"
+     ],
+     "rows": [
+      [
+       "X = Mean of 1st year GPA of all successful students (10-point scale), or mean percentage / 10",
+       ""
+      ]
+     ],
+     "hint": "Type directly in the table. Add rows or columns as needed, and click any heading to rename it.",
+     "legend": ""
+    }
+   ],
+   "rows": [
+    {
+     "criterion": "Academic performance of first-year students",
+     "item": "Mean GPA / percentage of successful first-year students",
+     "p": [
+      "P.17"
+     ],
+     "records": [
+      {
+       "key": "4.3:1.1",
+       "name": "First-year result sheets and API calculation",
+       "must": [
+        "GPA of each successful student",
+        "Mean calculation"
+       ],
+       "cols": [
+        "Student",
+        "GPA / %",
+        "Successful (Y/N)"
+       ],
+       "docx": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "no": "4.4",
+   "ws": "4.4",
+   "crit": 4,
+   "title": "Academic Performance of the Second-Year Students",
+   "entries": [
+    {
+     "title": "Second-year academic performance",
+     "cols": [
+      "Academic Performance",
+      "CAY"
+     ],
+     "rows": [
+      [
+       "X = Mean of 2nd year GPA of successful students (10-point scale)",
+       ""
+      ],
+      [
+       "Y = Total no. of successful students",
+       ""
+      ],
+      [
+       "Z = Total no. of students appeared in the examination",
+       ""
+      ],
+      [
+       "API = X * (Y / Z)",
+       ""
+      ]
+     ],
+     "hint": "Successful students are those who have proceeded to the 3rd year.",
+     "legend": ""
+    }
+   ],
+   "rows": [
+    {
+     "criterion": "Academic performance of second-year students",
+     "item": "Academic Performance Index (API) of second-year students",
+     "p": [
+      "P.17"
+     ],
+     "records": [
+      {
+       "key": "4.4:1.1",
+       "name": "Second-year result sheets and API calculation",
+       "must": [
+        "GPA of successful students",
+        "Appeared and successful counts"
+       ],
+       "cols": [
+        "Student",
+        "GPA / %",
+        "Successful (Y/N)"
+       ],
+       "docx": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "no": "4.5",
+   "ws": "4.5",
+   "crit": 4,
+   "title": "Academic Performance of the Third-Year Students",
+   "entries": [
+    {
+     "title": "Third-year academic performance",
+     "cols": [
+      "Academic Performance",
+      "CAY"
+     ],
+     "rows": [
+      [
+       "X = Mean of 3rd year GPA of successful students (10-point scale)",
+       ""
+      ],
+      [
+       "Y = Total no. of successful students",
+       ""
+      ],
+      [
+       "Z = Total no. of students appeared in the examination",
+       ""
+      ],
+      [
+       "API = X * (Y / Z)",
+       ""
+      ]
+     ],
+     "hint": "Type directly in the table. Add rows or columns as needed, and click any heading to rename it.",
+     "legend": ""
+    }
+   ],
+   "rows": [
+    {
+     "criterion": "Academic performance of third-year students",
+     "item": "Academic Performance Index (API) of third-year students",
+     "p": [
+      "P.17"
+     ],
+     "records": [
+      {
+       "key": "4.5:1.1",
+       "name": "Third-year result sheets and API calculation",
+       "must": [
+        "GPA of successful students",
+        "Appeared and successful counts"
+       ],
+       "cols": [
+        "Student",
+        "GPA / %",
+        "Successful (Y/N)"
+       ],
+       "docx": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "no": "4.6",
+   "ws": "4.6",
+   "crit": 4,
+   "title": "Placement, Higher Studies and Entrepreneurship",
+   "entries": [
+    {
+     "title": "Placement index",
+     "cols": [
+      "Item",
+      "LYG",
+      "LYGm1",
+      "LYGm2"
+     ],
+     "rows": [
+      [
+       "FS = Total no. of final year students",
+       "",
+       "",
+       ""
+      ],
+      [
+       "X = No. of students placed",
+       "",
+       "",
+       ""
+      ],
+      [
+       "Y = No. of students admitted to higher studies",
+       "",
+       "",
+       ""
+      ],
+      [
+       "Z = No. of students taking up entrepreneurship",
+       "",
+       "",
+       ""
+      ],
+      [
+       "X + Y + Z",
+       "",
+       "",
+       ""
+      ],
+      [
+       "Placement Index (P) = ((X + Y + Z) / FS) x 100",
+       "P_1",
+       "P_2",
+       "P_3"
+      ],
+      [
+       "Average placement index",
+       "",
+       "",
+       ""
+      ]
+     ],
+     "hint": "If FS is less than N + N2, use N + N2 as FS.",
+     "legend": ""
+    }
+   ],
+   "rows": [
+    {
+     "criterion": "Placement, higher studies and entrepreneurship",
+     "item": "Placement, higher studies and entrepreneurship outcomes for the last 3 years",
+     "p": [
+      "P.18"
+     ],
+     "records": [
+      {
+       "key": "4.6:1.1",
+       "name": "Placement list with offer letters",
+       "must": [
+        "Student, company, package, offer letter"
+       ],
+       "cols": [
+        "Batch",
+        "Student",
+        "Company",
+        "Package",
+        "Offer letter (Y/N)"
+       ],
+       "docx": ""
+      },
+      {
+       "key": "4.6:1.2",
+       "name": "Higher studies admission proofs",
+       "must": [
+        "Student, institution, program, admission letter"
+       ],
+       "cols": [
+        "Batch",
+        "Student",
+        "Institution",
+        "Program",
+        "Proof (Y/N)"
+       ],
+       "docx": ""
+      },
+      {
+       "key": "4.6:1.3",
+       "name": "Entrepreneurship evidence (registration, GST, incubation)",
+       "must": [
+        "Student, venture, registration proof"
+       ],
+       "cols": [
+        "Batch",
+        "Student",
+        "Venture",
+        "Registration proof"
+       ],
+       "docx": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "no": "4.7.1",
+   "ws": "4.7.1",
+   "crit": 4,
+   "title": "Professional Societies / Bodies, Chapters, Clubs, and Professional Engineering Events Organized",
+   "entries": [
+    {
+     "title": "Professional societies / chapters / clubs",
+     "cols": [
+      "S.N.",
+      "Name of the Professional Society / Body, Chapter, Club"
+     ],
+     "rows": [
+      [
+       "1",
+       ""
+      ],
+      [
+       "2",
+       ""
+      ]
+     ],
+     "hint": "Type directly in the table. Add rows or columns as needed, and click any heading to rename it.",
+     "legend": ""
+    },
+    {
+     "title": "Events organized",
+     "cols": [
+      "Year",
+      "S.N.",
+      "Name of the Society / Chapter / Club",
+      "Name of the Event",
+      "National / International level",
+      "Date of Event"
+     ],
+     "rows": [
+      [
+       "CAY",
+       "",
+       "",
+       "",
+       "",
+       ""
+      ],
+      [
+       "CAY",
+       "",
+       "",
+       "",
+       "",
+       ""
+      ]
+     ],
+     "hint": "Type directly in the table. Add rows or columns as needed, and click any heading to rename it.",
+     "legend": ""
+    }
+   ],
+   "rows": [
+    {
+     "criterion": "Professional societies, chapters, clubs and events organized",
+     "item": "List of professional societies and events organized by the department in the last 3 years",
+     "p": [
+      "P.19"
+     ],
+     "records": [
+      {
+       "key": "4.7.1:1.1",
+       "name": "Society / chapter registration and membership proofs",
+       "must": [
+        "Society, registration no., validity, members"
+       ],
+       "cols": [
+        "Society",
+        "Reg. no.",
+        "Validity",
+        "Members"
+       ],
+       "docx": ""
+      },
+      {
+       "key": "4.7.1:1.2",
+       "name": "Event reports (brochure, attendance, photos)",
+       "must": [
+        "Event, date, level, participants"
+       ],
+       "cols": [
+        "Event",
+        "Society",
+        "Date",
+        "Level",
+        "Participants"
+       ],
+       "docx": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "no": "4.7.2",
+   "ws": "4.7.2",
+   "crit": 4,
+   "title": "Students' Participation in Professional Events (at other institutions)",
+   "entries": [
+    {
+     "title": "Student participation",
+     "cols": [
+      "Year",
+      "S.N.",
+      "Name of the Student",
+      "Name of the Event",
+      "State / National / International level",
+      "Date of Event",
+      "Name of the award, if any"
+     ],
+     "rows": [
+      [
+       "CAY",
+       "",
+       "",
+       "",
+       "",
+       "",
+       ""
+      ],
+      [
+       "CAYm1",
+       "",
+       "",
+       "",
+       "",
+       "",
+       ""
+      ],
+      [
+       "CAYm2",
+       "",
+       "",
+       "",
+       "",
+       "",
+       ""
+      ]
+     ],
+     "hint": "Type directly in the table. Add rows or columns as needed, and click any heading to rename it.",
+     "legend": ""
+    }
+   ],
+   "rows": [
+    {
+     "criterion": "Student participation in inter-institute events",
+     "item": "Participation and awards in events at other institutions",
+     "p": [
+      "P.20"
+     ],
+     "records": [
+      {
+       "key": "4.7.2:1.1",
+       "name": "Participation certificates and award proofs",
+       "must": [
+        "Student, event, level, award"
+       ],
+       "cols": [
+        "Student",
+        "Event",
+        "Level",
+        "Award",
+        "Certificate (Y/N)"
+       ],
+       "docx": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "no": "4.7.3",
+   "ws": "4.7.3",
+   "crit": 4,
+   "title": "Publication of Journals, Magazines, Newsletters, etc. in the Department",
+   "entries": [
+    {
+     "title": "Department publications",
+     "cols": [
+      "Year",
+      "S.N.",
+      "Name of the Journal / Magazine / Newsletter",
+      "Name of the Editor",
+      "Name of the Student & Semester",
+      "No. of Issues",
+      "Hard copy / Soft copy"
+     ],
+     "rows": [
+      [
+       "CAY",
+       "",
+       "",
+       "",
+       "",
+       "",
+       ""
+      ],
+      [
+       "CAY",
+       "",
+       "",
+       "",
+       "",
+       "",
+       ""
+      ]
+     ],
+     "hint": "Type directly in the table. Add rows or columns as needed, and click any heading to rename it.",
+     "legend": ""
+    }
+   ],
+   "rows": [
+    {
+     "criterion": "Technical magazines, newsletters and journals of the department",
+     "item": "Department publications with student involvement",
+     "p": [
+      "P.20"
+     ],
+     "records": [
+      {
+       "key": "4.7.3:1.1",
+       "name": "Copies of magazines / newsletters / journals",
+       "must": [
+        "Each issue with editorial team"
+       ],
+       "cols": [
+        "Publication",
+        "Issue",
+        "Date",
+        "Copy (hard / soft)"
+       ],
+       "docx": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "no": "4.7.4",
+   "ws": "4.7.4",
+   "crit": 4,
+   "title": "Student Publications",
+   "entries": [
+    {
+     "title": "Student publications",
+     "cols": [
+      "Year",
+      "S.N.",
+      "Name of the Student & Semester",
+      "Name of the Publisher",
+      "Name of the Journal / Conference",
+      "Volume No. & Issue No.",
+      "Name of the Award, if any"
+     ],
+     "rows": [
+      [
+       "CAY",
+       "",
+       "",
+       "",
+       "",
+       "",
+       ""
+      ],
+      [
+       "CAY",
+       "",
+       "",
+       "",
+       "",
+       "",
+       ""
+      ]
+     ],
+     "hint": "Type directly in the table. Add rows or columns as needed, and click any heading to rename it.",
+     "legend": ""
+    }
+   ],
+   "rows": [
+    {
+     "criterion": "Publications by students",
+     "item": "Student papers in journals / conferences and awards",
+     "p": [
+      "P.20"
+     ],
+     "records": [
+      {
+       "key": "4.7.4:1.1",
+       "name": "First page of each student publication",
+       "must": [
+        "Title, journal / conference, DOI / link"
+       ],
+       "cols": [
+        "Student",
+        "Title",
+        "Journal / conference",
+        "DOI / link"
+       ],
+       "docx": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "no": "4.7.5",
+   "ws": "4.6",
+   "crit": 4,
+   "title": "Metrics for Entrance Examination",
+   "entries": [
+    {
+     "title": "Entrance examination metrics",
+     "cols": [
+      "Item",
+      "CAY"
+     ],
+     "rows": [
+      [
+       "UGC-NET / JRF / CSIR: no. of students appeared",
+       ""
+      ],
+      [
+       "UGC-NET / JRF / CSIR: no. of students passed",
+       ""
+      ],
+      [
+       "GATE / GRE: no. of students appeared",
+       ""
+      ],
+      [
+       "GATE / GRE: no. of students passed",
+       ""
+      ]
+     ],
+     "hint": "Type directly in the table. Add rows or columns as needed, and click any heading to rename it.",
+     "legend": ""
+    }
+   ],
+   "rows": [
+    {
+     "criterion": "Metrics for entrance examinations (GATE / GRE / UGC-NET / JRF / CSIR)",
+     "item": "Students appeared and passed in competitive entrance exams",
+     "p": [
+      "P.18"
+     ],
+     "records": [
+      {
+       "key": "4.7.5:1.1",
+       "name": "List of students appeared / passed with scorecards",
+       "must": [
+        "Student, exam, score, qualified (Y/N)"
+       ],
+       "cols": [
+        "Student",
+        "Exam",
+        "Year",
+        "Score",
+        "Qualified (Y/N)"
+       ],
+       "docx": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "no": "5.0",
+   "ws": "5.1",
+   "crit": 5,
+   "title": "Faculty Details",
+   "entries": [
+    {
+     "title": "Faculty list",
+     "cols": [
+      "S.N.",
+      "Name of the Faculty",
+      "PAN No.",
+      "APAAR faculty ID (if any)",
+      "Highest degree",
+      "University",
+      "Area of Specialization",
+      "Date of Joining",
+      "Experience in current institute (years)",
+      "Designation at joining",
+      "Present Designation",
+      "Date designated as Professor / Assoc. Prof.",
+      "Nature of Association (Regular / Contract / Ad hoc)",
+      "If contractual: Full time / Part time / Hourly",
+      "Currently Associated (Y/N)",
+      "Date of Leaving (if any)"
+     ],
+     "rows": [
+      [
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       ""
+      ],
+      [
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       ""
+      ]
+     ],
+     "hint": "Type directly in the table. Add rows or columns as needed, and click any heading to rename it.",
+     "legend": ""
+    }
+   ],
+   "rows": [
+    {
+     "criterion": "Faculty information",
+     "item": "Details of all faculty members in the department",
+     "p": [
+      "P.21"
+     ],
+     "records": [
+      {
+       "key": "5.0:1.1",
+       "name": "Appointment letters of faculty members",
+       "must": [
+        "Faculty, designation, date, nature of appointment"
+       ],
+       "cols": [
+        "Faculty",
+        "Designation",
+        "Appointment date",
+        "Regular / Contract"
+       ],
+       "docx": ""
+      },
+      {
+       "key": "5.0:1.2",
+       "name": "Qualification and experience certificates",
+       "must": [
+        "Degrees, university, year; experience letters"
+       ],
+       "cols": [
+        "Faculty",
+        "Degree",
+        "University",
+        "Year"
+       ],
+       "docx": ""
+      },
+      {
+       "key": "5.0:1.3",
+       "name": "Promotion history and salary details",
+       "must": [
+        "Promotion orders and pay details"
+       ],
+       "cols": [
+        "Faculty",
+        "Promotion to",
+        "Order date",
+        "Pay scale"
+       ],
+       "docx": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "no": "5.1",
+   "ws": "5.1",
+   "crit": 5,
+   "title": "Student-Faculty Ratio (SFR)",
+   "entries": [
+    {
+     "title": "Student-faculty ratio",
+     "cols": [
+      "Year",
+      "CAY",
+      "CAYm1",
+      "CAYm2"
+     ],
+     "rows": [
+      [
+       "UG1.B",
+       "",
+       "",
+       ""
+      ],
+      [
+       "UG1.C",
+       "",
+       "",
+       ""
+      ],
+      [
+       "UG1.D",
+       "",
+       "",
+       ""
+      ],
+      [
+       "UG1 = UG1.B + UG1.C + UG1.D",
+       "",
+       "",
+       ""
+      ],
+      [
+       "PG1.A",
+       "",
+       "",
+       ""
+      ],
+      [
+       "PG1.B",
+       "",
+       "",
+       ""
+      ],
+      [
+       "PG1 = PG1.A + PG1.B",
+       "",
+       "",
+       ""
+      ],
+      [
+       "DS = Students in all UG and PG programs in the department",
+       "",
+       "",
+       ""
+      ],
+      [
+       "AS = Students in allied departments",
+       "",
+       "",
+       ""
+      ],
+      [
+       "S = DS + AS",
+       "S1",
+       "S2",
+       "S3"
+      ],
+      [
+       "DF = Faculty in the department",
+       "",
+       "",
+       ""
+      ],
+      [
+       "AF = Faculty in allied departments",
+       "",
+       "",
+       ""
+      ],
+      [
+       "F = DF + AF",
+       "F1",
+       "F2",
+       "F3"
+      ],
+      [
+       "FF = Faculty with 100% first-year teaching load",
+       "FF1",
+       "FF2",
+       "FF3"
+      ],
+      [
+       "SFR = S / (F - FF)",
+       "SFR1",
+       "SFR2",
+       "SFR3"
+      ],
+      [
+       "Average SFR for 3 years",
+       "",
+       "",
+       ""
+      ]
+     ],
+     "hint": "Add rows for each UG and PG program (UG2, UG3 ... PG2 ...).",
+     "legend": ""
+    }
+   ],
+   "rows": [
+    {
+     "criterion": "Student-faculty ratio",
+     "item": "Students and faculty in the department and allied departments",
+     "p": [
+      "P.21"
+     ],
+     "records": [
+      {
+       "key": "5.1:1.1",
+       "name": "Student strength data (program and year-wise)",
+       "must": [
+        "Students in each year of each program"
+       ],
+       "cols": [
+        "Program",
+        "Year",
+        "CAY",
+        "CAYm1",
+        "CAYm2"
+       ],
+       "docx": ""
+      },
+      {
+       "key": "5.1:1.2",
+       "name": "Faculty list (department and allied) for each year",
+       "must": [
+        "Faculty names and first-year load"
+       ],
+       "cols": [
+        "Year",
+        "Faculty",
+        "Department",
+        "100% first-year load (Y/N)"
+       ],
+       "docx": ""
+      },
+      {
+       "key": "5.1:1.3",
+       "name": "SFR calculation sheet",
+       "must": [
+        "S, F, FF and SFR per year"
+       ],
+       "cols": [
+        "Year",
+        "S",
+        "F",
+        "FF",
+        "SFR"
+       ],
+       "docx": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "no": "5.2",
+   "ws": "5.2",
+   "crit": 5,
+   "title": "Faculty Qualification",
+   "entries": [
+    {
+     "title": "Faculty qualification index",
+     "cols": [
+      "Year",
+      "X (Ph.D.)",
+      "Y (M.Tech / ME)",
+      "RF (S / 20)",
+      "FQI = 2.5 * [(10X + 4Y) / RF]"
+     ],
+     "rows": [
+      [
+       "CAY",
+       "",
+       "",
+       "",
+       ""
+      ],
+      [
+       "CAYm1",
+       "",
+       "",
+       "",
+       ""
+      ],
+      [
+       "CAYm2",
+       "",
+       "",
+       "",
+       ""
+      ],
+      [
+       "Average Assessment",
+       "",
+       "",
+       "",
+       ""
+      ]
+     ],
+     "hint": "Type directly in the table. Add rows or columns as needed, and click any heading to rename it.",
+     "legend": ""
+    }
+   ],
+   "rows": [
+    {
+     "criterion": "Faculty qualification index (FQI)",
+     "item": "Faculty with Ph.D. and M.Tech / ME as per AICTE / UGC norms",
+     "p": [
+      "P.21"
+     ],
+     "records": [
+      {
+       "key": "5.2:1.1",
+       "name": "Ph.D. and M.Tech / ME degree certificates",
+       "must": [
+        "Faculty, degree, university, year"
+       ],
+       "cols": [
+        "Faculty",
+        "Degree",
+        "University",
+        "Year"
+       ],
+       "docx": ""
+      },
+      {
+       "key": "5.2:1.2",
+       "name": "FQI calculation sheet",
+       "must": [
+        "X, Y, RF and FQI per year"
+       ],
+       "cols": [
+        "Year",
+        "X",
+        "Y",
+        "RF",
+        "FQI"
+       ],
+       "docx": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "no": "5.3",
+   "ws": "5.3",
+   "crit": 5,
+   "title": "Faculty Cadre Proportion",
+   "entries": [
+    {
+     "title": "Faculty cadre proportion (1 : 2 : 6)",
+     "cols": [
+      "Year",
+      "Professors RF1",
+      "Professors AF1",
+      "Assoc. Prof. RF2",
+      "Assoc. Prof. AF2",
+      "Asst. Prof. RF3",
+      "Asst. Prof. AF3"
+     ],
+     "rows": [
+      [
+       "CAY",
+       "",
+       "",
+       "",
+       "",
+       "",
+       ""
+      ],
+      [
+       "CAYm1",
+       "",
+       "",
+       "",
+       "",
+       "",
+       ""
+      ],
+      [
+       "CAYm2",
+       "",
+       "",
+       "",
+       "",
+       "",
+       ""
+      ],
+      [
+       "Average Numbers",
+       "",
+       "",
+       "",
+       "",
+       "",
+       ""
+      ]
+     ],
+     "hint": "Type directly in the table. Add rows or columns as needed, and click any heading to rename it.",
+     "legend": ""
+    }
+   ],
+   "rows": [
+    {
+     "criterion": "Faculty cadre proportion",
+     "item": "Required and available Professors, Associate Professors and Assistant Professors",
+     "p": [
+      "P.21"
+     ],
+     "records": [
+      {
+       "key": "5.3:1.1",
+       "name": "Appointment / promotion orders by cadre",
+       "must": [
+        "Faculty, cadre, order date"
+       ],
+       "cols": [
+        "Faculty",
+        "Cadre",
+        "Order date"
+       ],
+       "docx": ""
+      },
+      {
+       "key": "5.3:1.2",
+       "name": "Cadre-wise qualification and experience as per AICTE / UGC norms",
+       "must": [
+        "Required vs actual qualification and experience"
+       ],
+       "cols": [
+        "Faculty",
+        "Cadre",
+        "Qualification",
+        "Experience",
+        "Meets norms (Y/N)"
+       ],
+       "docx": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "no": "5.4",
+   "ws": "5.4",
+   "crit": 5,
+   "title": "Visiting / Adjunct Faculty / Professor of Practice",
+   "entries": [
+    {
+     "title": "Visiting / adjunct faculty",
+     "cols": [
+      "Year",
+      "S.N.",
+      "Name of the Person",
+      "Designation & Organization",
+      "Name of the Course",
+      "No. of hours handled"
+     ],
+     "rows": [
+      [
+       "CAY",
+       "",
+       "",
+       "",
+       "",
+       ""
+      ],
+      [
+       "CAYm1",
+       "",
+       "",
+       "",
+       "",
+       ""
+      ],
+      [
+       "CAYm2",
+       "",
+       "",
+       "",
+       "",
+       ""
+      ]
+     ],
+     "hint": "Add a Total row for each year.",
+     "legend": ""
+    }
+   ],
+   "rows": [
+    {
+     "criterion": "Visiting / adjunct faculty / professor of practice",
+     "item": "Persons, courses and hours handled per year",
+     "p": [
+      "P.21"
+     ],
+     "records": [
+      {
+       "key": "5.4:1.1",
+       "name": "Appointment letters of visiting / adjunct faculty",
+       "must": [
+        "Person, organisation, course, period"
+       ],
+       "cols": [
+        "Person",
+        "Organisation",
+        "Course",
+        "Period"
+       ],
+       "docx": ""
+      },
+      {
+       "key": "5.4:1.2",
+       "name": "Hours handled records (timetable / attendance)",
+       "must": [
+        "Course-wise hours per year"
+       ],
+       "cols": [
+        "Year",
+        "Person",
+        "Course",
+        "Hours"
+       ],
+       "docx": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "no": "5.5",
+   "ws": "5.5",
+   "crit": 5,
+   "title": "Faculty Retention",
+   "entries": [
+    {
+     "title": "Faculty retention",
+     "cols": [
+      "Item",
+      "CAYm1",
+      "CAYm2",
+      "CAYm3"
+     ],
+     "rows": [
+      [
+       "RF = Required faculty (S / 20)",
+       "",
+       "",
+       ""
+      ],
+      [
+       "AF = Available faculty",
+       "",
+       "",
+       ""
+      ],
+      [
+       "A = Faculty with < 1 year experience",
+       "",
+       "",
+       ""
+      ],
+      [
+       "B = 1 to 2 years",
+       "",
+       "",
+       ""
+      ],
+      [
+       "C = 2 to 3 years",
+       "",
+       "",
+       ""
+      ],
+      [
+       "D = 3 to 4 years",
+       "",
+       "",
+       ""
+      ],
+      [
+       "E = > 4 years",
+       "",
+       "",
+       ""
+      ],
+      [
+       "FR = (((A*0) + (B*1) + (C*2) + (D*3) + (E*4)) / RF) * 2.50",
+       "",
+       "",
+       ""
+      ]
+     ],
+     "hint": "Type directly in the table. Add rows or columns as needed, and click any heading to rename it.",
+     "legend": ""
+    }
+   ],
+   "rows": [
+    {
+     "criterion": "Faculty retention",
+     "item": "Experience of faculty at the current institute and retention ratio",
+     "p": [
+      "P.21"
+     ],
+     "records": [
+      {
+       "key": "5.5:1.1",
+       "name": "Faculty joining dates and experience list",
+       "must": [
+        "Faculty, date of joining, years in institute"
+       ],
+       "cols": [
+        "Faculty",
+        "Date of joining",
+        "Years",
+        "Category (A-E)"
+       ],
+       "docx": ""
+      },
+      {
+       "key": "5.5:1.2",
+       "name": "Faculty resignation / leaving records",
+       "must": [
+        "Faculty, date of leaving, reason"
+       ],
+       "cols": [
+        "Faculty",
+        "Date of leaving",
+        "Reason"
+       ],
+       "docx": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "no": "6.1.1",
+   "ws": "6.1.1",
+   "crit": 6,
+   "title": "Memberships in Professional Activities at National / International Levels",
+   "entries": [
+    {
+     "title": "Professional memberships",
+     "cols": [
+      "S.N.",
+      "Name of the Faculty",
+      "Name of the Professional Society / Body",
+      "Grade / Level / Position"
+     ],
+     "rows": [
+      [
+       "",
+       "",
+       "",
+       ""
+      ],
+      [
+       "",
+       "",
+       "",
+       ""
+      ]
+     ],
+     "hint": "Type directly in the table. Add rows or columns as needed, and click any heading to rename it.",
+     "legend": ""
+    }
+   ],
+   "rows": [
+    {
+     "criterion": "Faculty memberships in professional bodies",
+     "item": "Memberships at national and international level",
+     "p": [
+      "P.22"
+     ],
+     "records": [
+      {
+       "key": "6.1.1:1.1",
+       "name": "Membership certificates / cards",
+       "must": [
+        "Faculty, society, membership no., validity"
+       ],
+       "cols": [
+        "Faculty",
+        "Society",
+        "Membership no.",
+        "Validity"
+       ],
+       "docx": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "no": "6.1.2.1",
+   "ws": "6.1.2.1",
+   "crit": 6,
+   "title": "Faculty as Resource Persons in STTPs / FDPs",
+   "entries": [
+    {
+     "title": "Resource persons",
+     "cols": [
+      "Year",
+      "S.N.",
+      "Name of the Faculty",
+      "Name of the STTP / FDP",
+      "Date",
+      "Location",
+      "Organized by"
+     ],
+     "rows": [
+      [
+       "CAYm1",
+       "",
+       "",
+       "",
+       "",
+       "",
+       ""
+      ],
+      [
+       "CAYm2",
+       "",
+       "",
+       "",
+       "",
+       "",
+       ""
+      ],
+      [
+       "CAYm3",
+       "",
+       "",
+       "",
+       "",
+       "",
+       ""
+      ]
+     ],
+     "hint": "Type directly in the table. Add rows or columns as needed, and click any heading to rename it.",
+     "legend": ""
+    }
+   ],
+   "rows": [
+    {
+     "criterion": "Faculty as resource persons in STTPs / FDPs",
+     "item": "Invited talks / sessions by faculty",
+     "p": [
+      "P.22"
+     ],
+     "records": [
+      {
+       "key": "6.1.2.1:1.1",
+       "name": "Invitation letters / certificates as resource person",
+       "must": [
+        "Faculty, program, organiser, date"
+       ],
+       "cols": [
+        "Faculty",
+        "Program",
+        "Organiser",
+        "Date"
+       ],
+       "docx": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "no": "6.1.2.2",
+   "ws": "6.1.2.2",
+   "crit": 6,
+   "title": "Faculty Members' Participation in STTPs / FDPs",
+   "entries": [
+    {
+     "title": "Participation (max. 5 per faculty)",
+     "cols": [
+      "S.N.",
+      "Name of the Faculty",
+      "CAY",
+      "CAYm1",
+      "CAYm2"
+     ],
+     "rows": [
+      [
+       "1",
+       "",
+       "",
+       "",
+       ""
+      ],
+      [
+       "2",
+       "",
+       "",
+       "",
+       ""
+      ],
+      [
+       "Sum",
+       "",
+       "",
+       "",
+       ""
+      ],
+      [
+       "RDF = DS / 20",
+       "",
+       "",
+       "",
+       ""
+      ],
+      [
+       "Assessment Points (AP) = Sum / (0.5 * RDF), max 5",
+       "",
+       "",
+       "",
+       ""
+      ],
+      [
+       "Average AP over 3 years",
+       "",
+       "",
+       "",
+       ""
+      ]
+     ],
+     "hint": "Type directly in the table. Add rows or columns as needed, and click any heading to rename it.",
+     "legend": ""
+    }
+   ],
+   "rows": [
+    {
+     "criterion": "Faculty participation in STTPs / FDPs",
+     "item": "Number of programs attended per faculty per year",
+     "p": [
+      "P.22"
+     ],
+     "records": [
+      {
+       "key": "6.1.2.2:1.1",
+       "name": "Participation certificates of STTPs / FDPs / NPTEL training",
+       "must": [
+        "Faculty, program, organiser, dates"
+       ],
+       "cols": [
+        "Faculty",
+        "Program",
+        "Organiser",
+        "Dates",
+        "Year"
+       ],
+       "docx": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "no": "6.1.3",
+   "ws": "6.1.3",
+   "crit": 6,
+   "title": "Faculty Contribution in Development of SWAYAM MOOCs and other E-Content",
+   "entries": [
+    {
+     "title": "MOOCs / e-content developed",
+     "cols": [
+      "S.N.",
+      "Name of the Faculty",
+      "Name of the Course developed and available online"
+     ],
+     "rows": [
+      [
+       "",
+       "",
+       ""
+      ],
+      [
+       "",
+       "",
+       ""
+      ]
+     ],
+     "hint": "Type directly in the table. Add rows or columns as needed, and click any heading to rename it.",
+     "legend": ""
+    }
+   ],
+   "rows": [
+    {
+     "criterion": "Faculty contribution to MOOC / e-content development",
+     "item": "Courses developed by faculty and available online",
+     "p": [
+      "P.22"
+     ],
+     "records": [
+      {
+       "key": "6.1.3:1.1",
+       "name": "Course links and proof of development (SWAYAM / other platforms)",
+       "must": [
+        "Course, platform, link, year"
+       ],
+       "cols": [
+        "Faculty",
+        "Course",
+        "Platform",
+        "Link",
+        "Year"
+       ],
+       "docx": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "no": "6.1.4",
+   "ws": "6.1.4",
+   "crit": 6,
+   "title": "Faculty Certification of MOOCs through SWAYAM, etc.",
+   "entries": [
+    {
+     "title": "Faculty MOOC certifications",
+     "cols": [
+      "S.N.",
+      "Name of the Faculty",
+      "Name of Course Passed",
+      "Course offered by Agency",
+      "Grade obtained (if any)"
+     ],
+     "rows": [
+      [
+       "",
+       "",
+       "",
+       "",
+       ""
+      ],
+      [
+       "",
+       "",
+       "",
+       "",
+       ""
+      ]
+     ],
+     "hint": "Type directly in the table. Add rows or columns as needed, and click any heading to rename it.",
+     "legend": ""
+    }
+   ],
+   "rows": [
+    {
+     "criterion": "Faculty certification of MOOCs",
+     "item": "MOOCs completed by faculty",
+     "p": [
+      "P.22"
+     ],
+     "records": [
+      {
+       "key": "6.1.4:1.1",
+       "name": "MOOC certificates of faculty",
+       "must": [
+        "Faculty, course, agency, grade"
+       ],
+       "cols": [
+        "Faculty",
+        "Course",
+        "Agency",
+        "Grade"
+       ],
+       "docx": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "no": "6.1.5",
+   "ws": "6.1.5",
+   "crit": 6,
+   "title": "FDP / STTP Organized by the Department",
+   "entries": [
+    {
+     "title": "FDPs / STTPs organized",
+     "cols": [
+      "Year",
+      "S.N.",
+      "Name of the Program",
+      "Date",
+      "Duration",
+      "Speaker, Designation & Organization",
+      "No. of People Attended"
+     ],
+     "rows": [
+      [
+       "CAY",
+       "",
+       "",
+       "",
+       "",
+       "",
+       ""
+      ],
+      [
+       "CAYm1",
+       "",
+       "",
+       "",
+       "",
+       "",
+       ""
+      ],
+      [
+       "CAYm2",
+       "",
+       "",
+       "",
+       "",
+       "",
+       ""
+      ]
+     ],
+     "hint": "Type directly in the table. Add rows or columns as needed, and click any heading to rename it.",
+     "legend": ""
+    }
+   ],
+   "rows": [
+    {
+     "criterion": "FDPs / STTPs organized by the department",
+     "item": "Programs organized, speakers and participants",
+     "p": [
+      "P.22"
+     ],
+     "records": [
+      {
+       "key": "6.1.5:1.1",
+       "name": "Brochures, attendance sheets and reports of FDPs / STTPs",
+       "must": [
+        "Program, dates, speakers, participants"
+       ],
+       "cols": [
+        "Program",
+        "Dates",
+        "Speakers",
+        "Participants",
+        "Report (Y/N)"
+       ],
+       "docx": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "no": "6.1.6",
+   "ws": "6.1.6",
+   "crit": 6,
+   "title": "Faculty Support in Student Innovative Projects",
+   "entries": [
+    {
+     "title": "Faculty support in student events / projects",
+     "cols": [
+      "S.N.",
+      "Name of the Faculty",
+      "Name of the Event",
+      "Date of Event",
+      "Place of Event",
+      "Website Link (if any)"
+     ],
+     "rows": [
+      [
+       "",
+       "",
+       "",
+       "",
+       "",
+       ""
+      ],
+      [
+       "",
+       "",
+       "",
+       "",
+       "",
+       ""
+      ]
+     ],
+     "hint": "Type directly in the table. Add rows or columns as needed, and click any heading to rename it.",
+     "legend": ""
+    }
+   ],
+   "rows": [
+    {
+     "criterion": "Faculty support in student innovative projects",
+     "item": "Faculty guiding students in innovation events / projects",
+     "p": [
+      "P.23"
+     ],
+     "records": [
+      {
+       "key": "6.1.6:1.1",
+       "name": "Proof of faculty support (event certificates, guide letters)",
+       "must": [
+        "Faculty, event, students, outcome"
+       ],
+       "cols": [
+        "Faculty",
+        "Event",
+        "Students",
+        "Outcome"
+       ],
+       "docx": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "no": "6.1.7",
+   "ws": "6.1.7",
+   "crit": 6,
+   "title": "Faculty Internship / Training / Collaboration with Industry",
+   "entries": [
+    {
+     "title": "Faculty internships / training / collaboration",
+     "cols": [
+      "S.N.",
+      "Name of the Faculty",
+      "Name of the Internship / Training / Collaboration",
+      "Company & Place",
+      "Duration",
+      "Outcomes"
+     ],
+     "rows": [
+      [
+       "",
+       "",
+       "",
+       "",
+       "",
+       ""
+      ],
+      [
+       "",
+       "",
+       "",
+       "",
+       "",
+       ""
+      ]
+     ],
+     "hint": "Type directly in the table. Add rows or columns as needed, and click any heading to rename it.",
+     "legend": ""
+    }
+   ],
+   "rows": [
+    {
+     "criterion": "Faculty internship / training / collaboration with industry",
+     "item": "Industry exposure of faculty and outcomes",
+     "p": [
+      "P.23"
+     ],
+     "records": [
+      {
+       "key": "6.1.7:1.1",
+       "name": "Certificates / letters of faculty internship or collaboration",
+       "must": [
+        "Faculty, company, duration"
+       ],
+       "cols": [
+        "Faculty",
+        "Company",
+        "Duration",
+        "Certificate (Y/N)"
+       ],
+       "docx": ""
+      },
+      {
+       "key": "6.1.7:1.2",
+       "name": "Outcome report of each internship / collaboration",
+       "must": [
+        "What was learnt and how it was used"
+       ],
+       "cols": [
+        "Faculty",
+        "Outcome",
+        "Course / lab benefited"
+       ],
+       "docx": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "no": "6.2.1",
+   "ws": "6.2.1",
+   "crit": 6,
+   "title": "Academic Research",
+   "entries": [
+    {
+     "title": "Academic research",
+     "cols": [
+      "S.N.",
+      "Item",
+      "CAY",
+      "CAYm1",
+      "CAYm2"
+     ],
+     "rows": [
+      [
+       "1",
+       "No. of peer-reviewed journal papers published",
+       "",
+       "",
+       ""
+      ],
+      [
+       "2",
+       "No. of peer-reviewed conference papers published",
+       "",
+       "",
+       ""
+      ],
+      [
+       "3",
+       "No. of books / book chapters published",
+       "",
+       "",
+       ""
+      ]
+     ],
+     "hint": "Type directly in the table. Add rows or columns as needed, and click any heading to rename it.",
+     "legend": ""
+    }
+   ],
+   "rows": [
+    {
+     "criterion": "Academic research",
+     "item": "Faculty publications, books and chapters",
+     "p": [
+      "P.24"
+     ],
+     "records": [
+      {
+       "key": "6.2.1:1.1",
+       "name": "List of publications with first page / DOI",
+       "must": [
+        "Faculty, title, journal / conference, year, indexing"
+       ],
+       "cols": [
+        "Faculty",
+        "Title",
+        "Journal / conference",
+        "Year",
+        "Indexing",
+        "DOI"
+       ],
+       "docx": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "no": "6.2.2",
+   "ws": "6.2.2",
+   "crit": 6,
+   "title": "Ph.D. Student Details",
+   "entries": [
+    {
+     "title": "Ph.D. students",
+     "cols": [
+      "S.N.",
+      "Item",
+      "CAY",
+      "CAYm1",
+      "CAYm2"
+     ],
+     "rows": [
+      [
+       "1",
+       "No. of students enrolled for Ph.D. in the department",
+       "",
+       "",
+       ""
+      ],
+      [
+       "2",
+       "No. of Ph.D. students graduated in the department",
+       "",
+       "",
+       ""
+      ]
+     ],
+     "hint": "Type directly in the table. Add rows or columns as needed, and click any heading to rename it.",
+     "legend": ""
+    }
+   ],
+   "rows": [
+    {
+     "criterion": "Ph.D. students",
+     "item": "Ph.D. enrolments and graduates",
+     "p": [
+      "P.24"
+     ],
+     "records": [
+      {
+       "key": "6.2.2:1.1",
+       "name": "Ph.D. enrolment and award letters",
+       "must": [
+        "Scholar, supervisor, date of registration / award"
+       ],
+       "cols": [
+        "Scholar",
+        "Supervisor",
+        "Registered on",
+        "Awarded on"
+       ],
+       "docx": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "no": "6.2.3",
+   "ws": "6.2.3",
+   "crit": 6,
+   "title": "Development Activities",
+   "entries": [
+    {
+     "title": "Patents",
+     "cols": [
+      "Sl. No.",
+      "Patent Application No.",
+      "Status (Published / Granted)",
+      "Inventor/s",
+      "Title",
+      "Applicant/s",
+      "Filed Date",
+      "Published / Granted Date",
+      "Publication / Grant No.",
+      "Assignee/s",
+      "Source proof (screenshot / URL)"
+     ],
+     "rows": [
+      [
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       ""
+      ],
+      [
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       ""
+      ]
+     ],
+     "hint": "Type directly in the table. Add rows or columns as needed, and click any heading to rename it.",
+     "legend": ""
+    }
+   ],
+   "rows": [
+    {
+     "criterion": "Development activities",
+     "item": "Documentary evidence of working models and prototypes developed",
+     "p": [
+      "P.24"
+     ],
+     "records": [
+      {
+       "key": "6.2.3:1.1",
+       "name": "Working models / prototypes developed by faculty (photos, reports)",
+       "must": [
+        "Model, faculty, purpose, status"
+       ],
+       "cols": [
+        "Model / prototype",
+        "Faculty",
+        "Purpose",
+        "Status",
+        "Evidence"
+       ],
+       "docx": ""
+      },
+      {
+       "key": "6.2.3:1.2",
+       "name": "Patent proofs (filing / publication / grant)",
+       "must": [
+        "Application no., status, dates"
+       ],
+       "cols": [
+        "Application no.",
+        "Title",
+        "Status",
+        "Date",
+        "Proof"
+       ],
+       "docx": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "no": "6.2.4",
+   "ws": "6.2.4",
+   "crit": 6,
+   "title": "Sponsored Research Projects",
+   "entries": [
+    {
+     "title": "Sponsored research",
+     "cols": [
+      "Year",
+      "S.N.",
+      "PI name",
+      "Co-PI names",
+      "Department",
+      "Project title",
+      "Funding agency",
+      "Duration",
+      "Amount (Lacs)"
+     ],
+     "rows": [
+      [
+       "CAY",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       ""
+      ],
+      [
+       "CAY",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       ""
+      ]
+     ],
+     "hint": "Type directly in the table. Add rows or columns as needed, and click any heading to rename it.",
+     "legend": ""
+    }
+   ],
+   "rows": [
+    {
+     "criterion": "Sponsored research projects",
+     "item": "Funded projects with PI, agency and amount",
+     "p": [
+      "P.24"
+     ],
+     "records": [
+      {
+       "key": "6.2.4:1.1",
+       "name": "Sanction letters of sponsored projects",
+       "must": [
+        "Project, agency, amount, duration"
+       ],
+       "cols": [
+        "Project",
+        "Agency",
+        "Amount",
+        "Sanction date"
+       ],
+       "docx": ""
+      },
+      {
+       "key": "6.2.4:1.2",
+       "name": "Utilization certificates / progress reports",
+       "must": [
+        "Amount utilized and outcomes"
+       ],
+       "cols": [
+        "Project",
+        "Utilized",
+        "Outcome"
+       ],
+       "docx": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "no": "6.2.5",
+   "ws": "6.2.5",
+   "crit": 6,
+   "title": "Consultancy Work",
+   "entries": [
+    {
+     "title": "Consultancy",
+     "cols": [
+      "Year",
+      "S.N.",
+      "PI name",
+      "Co-PI names",
+      "Department",
+      "Project title",
+      "Funding agency",
+      "Duration",
+      "Amount (Lacs)"
+     ],
+     "rows": [
+      [
+       "CAY",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       ""
+      ],
+      [
+       "CAY",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       ""
+      ]
+     ],
+     "hint": "Add an 'Amount received (Rs.)' row at the end.",
+     "legend": ""
+    }
+   ],
+   "rows": [
+    {
+     "criterion": "Consultancy work",
+     "item": "Consultancy projects and amount received",
+     "p": [
+      "P.24"
+     ],
+     "records": [
+      {
+       "key": "6.2.5:1.1",
+       "name": "Consultancy work orders and payment receipts",
+       "must": [
+        "Client, work, amount, receipt"
+       ],
+       "cols": [
+        "Client",
+        "Work",
+        "Amount",
+        "Receipt ref."
+       ],
+       "docx": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "no": "6.2.6",
+   "ws": "6.2.6",
+   "crit": 6,
+   "title": "Institution Seed Money / Internal Research Grant",
+   "entries": [
+    {
+     "title": "Seed money / internal grants",
+     "cols": [
+      "Year",
+      "S.N.",
+      "Faculty name",
+      "Project title / Support for activity",
+      "Duration",
+      "Amount (Lacs)",
+      "Amount Utilized (Lacs)",
+      "Outcomes"
+     ],
+     "rows": [
+      [
+       "CAY",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       ""
+      ],
+      [
+       "CAY",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       ""
+      ]
+     ],
+     "hint": "Type directly in the table. Add rows or columns as needed, and click any heading to rename it.",
+     "legend": ""
+    }
+   ],
+   "rows": [
+    {
+     "criterion": "Seed money / internal research grants",
+     "item": "Internal grants to faculty and their outcomes",
+     "p": [
+      "P.24"
+     ],
+     "records": [
+      {
+       "key": "6.2.6:1.1",
+       "name": "Seed money sanction letters",
+       "must": [
+        "Faculty, project, amount"
+       ],
+       "cols": [
+        "Faculty",
+        "Project",
+        "Amount",
+        "Sanction date"
+       ],
+       "docx": ""
+      },
+      {
+       "key": "6.2.6:1.2",
+       "name": "Outcome reports of seed money projects",
+       "must": [
+        "Publications, prototypes, patents from the grant"
+       ],
+       "cols": [
+        "Project",
+        "Amount utilized",
+        "Outcome"
+       ],
+       "docx": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "no": "7.1",
+   "ws": "7.1",
+   "crit": 7,
+   "title": "Adequate and Well-Equipped Laboratories, and Technical Manpower",
+   "entries": [
+    {
+     "title": "Laboratories and technical manpower",
+     "cols": [
+      "S.N.",
+      "Name of the Laboratory",
+      "Students per setup (batch size)",
+      "Major equipment",
+      "Weekly utilization (courses using the lab)",
+      "Technical staff name",
+      "Designation",
+      "Qualification"
+     ],
+     "rows": [
+      [
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       ""
+      ],
+      [
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       ""
+      ]
+     ],
+     "hint": "Type directly in the table. Add rows or columns as needed, and click any heading to rename it.",
+     "legend": ""
+    }
+   ],
+   "rows": [
+    {
+     "criterion": "Adequate and well-equipped laboratories, and technical manpower",
+     "item": "Labs, equipment, utilization and technical staff",
+     "p": [
+      "P.25",
+      "P.27"
+     ],
+     "records": [
+      {
+       "key": "7.1:1.1",
+       "name": "Lab list with equipment stock register",
+       "must": [
+        "Lab, equipment, quantity, cost, date of purchase"
+       ],
+       "cols": [
+        "Lab",
+        "Equipment",
+        "Quantity",
+        "Cost",
+        "Purchase date"
+       ],
+       "docx": ""
+      },
+      {
+       "key": "7.1:1.2",
+       "name": "Lab timetable / weekly utilization",
+       "must": [
+        "Courses and hours per week in each lab"
+       ],
+       "cols": [
+        "Lab",
+        "Course",
+        "Hours / week"
+       ],
+       "docx": ""
+      },
+      {
+       "key": "7.1:1.3",
+       "name": "Technical staff appointment letters, qualifications and skill upgrades",
+       "must": [
+        "Staff, designation, qualification, trainings"
+       ],
+       "cols": [
+        "Staff",
+        "Designation",
+        "Qualification",
+        "Training attended"
+       ],
+       "docx": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "no": "7.2",
+   "ws": "7.2",
+   "crit": 7,
+   "title": "Additional Facilities Created for Improving the Quality of Learning Experience in Laboratories",
+   "entries": [
+    {
+     "title": "Additional facilities",
+     "cols": [
+      "S.N.",
+      "Name of the Facility",
+      "Details",
+      "Purpose",
+      "Utilization",
+      "Relevance to POs / PSOs"
+     ],
+     "rows": [
+      [
+       "",
+       "",
+       "",
+       "",
+       "",
+       ""
+      ],
+      [
+       "",
+       "",
+       "",
+       "",
+       "",
+       ""
+      ]
+     ],
+     "hint": "Type directly in the table. Add rows or columns as needed, and click any heading to rename it.",
+     "legend": ""
+    }
+   ],
+   "rows": [
+    {
+     "criterion": "Additional facilities in laboratories",
+     "item": "Facilities beyond curriculum requirements and their use",
+     "p": [
+      "P.25"
+     ],
+     "records": [
+      {
+       "key": "7.2:1.1",
+       "name": "Details and utilization logs of additional facilities",
+       "must": [
+        "Facility, purpose, usage records"
+       ],
+       "cols": [
+        "Facility",
+        "Purpose",
+        "Users",
+        "Hours used"
+       ],
+       "docx": ""
+      },
+      {
+       "key": "7.2:1.2",
+       "name": "Relevance of additional facilities to POs / PSOs",
+       "must": [
+        "POs / PSOs supported by each facility"
+       ],
+       "cols": [
+        "Facility",
+        "POs / PSOs",
+        "Justification"
+       ],
+       "docx": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "no": "7.3",
+   "ws": "7.3",
+   "crit": 7,
+   "title": "Maintenance of Laboratories and Overall Ambiance",
+   "entries": [],
+   "rows": [
+    {
+     "criterion": "A. Maintenance policy (02)",
+     "item": "Policy and overall ambience",
+     "p": [
+      "P.26"
+     ],
+     "records": [
+      {
+       "key": "7.3:1.1",
+       "name": "Lab maintenance policy",
+       "must": [
+        "Responsibilities, schedule, budget, procedures"
+       ],
+       "cols": [
+        "Section",
+        "Details"
+       ],
+       "docx": ""
+      }
+     ]
+    },
+    {
+     "criterion": "B. Corrective & preventive maintenance (03)",
+     "item": "Policy and overall ambience",
+     "p": [
+      "P.26"
+     ],
+     "records": [
+      {
+       "key": "7.3:2.1",
+       "name": "Preventive maintenance schedule and log",
+       "must": [
+        "Equipment, scheduled date, done date, remarks"
+       ],
+       "cols": [
+        "Lab",
+        "Equipment",
+        "Scheduled",
+        "Done",
+        "Remarks"
+       ],
+       "docx": ""
+      },
+      {
+       "key": "7.3:2.2",
+       "name": "Breakdown / corrective maintenance register and AMC records",
+       "must": [
+        "Complaint, date, action, closure"
+       ],
+       "cols": [
+        "Lab",
+        "Equipment",
+        "Complaint date",
+        "Action",
+        "Closed on"
+       ],
+       "docx": ""
+      }
+     ]
+    },
+    {
+     "criterion": "C. Overall ambience (05)",
+     "item": "Policy and overall ambience",
+     "p": [
+      "P.26"
+     ],
+     "records": [
+      {
+       "key": "7.3:3.1",
+       "name": "Photos of labs showing ambience (layout, cleanliness, lighting, ventilation)",
+       "must": [
+        "Photo of each lab with date"
+       ],
+       "cols": [
+        "Lab",
+        "Photo ref.",
+        "Date"
+       ],
+       "docx": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "no": "7.4",
+   "ws": "7.4",
+   "crit": 7,
+   "title": "Safety Measures in Laboratories",
+   "entries": [
+    {
+     "title": "Lab safety measures",
+     "cols": [
+      "S.N.",
+      "Name of the Laboratory",
+      "Safety measures"
+     ],
+     "rows": [
+      [
+       "",
+       "",
+       ""
+      ],
+      [
+       "",
+       "",
+       ""
+      ]
+     ],
+     "hint": "Type directly in the table. Add rows or columns as needed, and click any heading to rename it.",
+     "legend": ""
+    }
+   ],
+   "rows": [
+    {
+     "criterion": "A. Basic safety measures (04)",
+     "item": "Dos and don'ts, dress code, hygiene, emergency protocols, appropriate shoes, etc.",
+     "p": [
+      "P.26"
+     ],
+     "records": [
+      {
+       "key": "7.4:1.1",
+       "name": "Dos and don'ts and dress code displayed in labs (photos)",
+       "must": [
+        "Lab, displayed (Y/N), photo"
+       ],
+       "cols": [
+        "Lab",
+        "Displayed (Y/N)",
+        "Photo ref."
+       ],
+       "docx": ""
+      },
+      {
+       "key": "7.4:1.2",
+       "name": "Emergency protocols, first aid kits and safety drills records",
+       "must": [
+        "Protocol, first-aid availability, drill dates"
+       ],
+       "cols": [
+        "Lab",
+        "First aid (Y/N)",
+        "Drill date",
+        "Remarks"
+       ],
+       "docx": ""
+      }
+     ]
+    },
+    {
+     "criterion": "B. Lab-specific safety measures (06)",
+     "item": "Gloves, safety mats, Miniature Circuit Breaker (MCB), etc.",
+     "p": [
+      "P.26"
+     ],
+     "records": [
+      {
+       "key": "7.4:2.1",
+       "name": "Lab-specific safety equipment list with photos",
+       "must": [
+        "Lab, equipment, quantity, condition"
+       ],
+       "cols": [
+        "Lab",
+        "Safety equipment",
+        "Quantity",
+        "Condition"
+       ],
+       "docx": ""
+      },
+      {
+       "key": "7.4:2.2",
+       "name": "Fire extinguisher inspection and refilling records",
+       "must": [
+        "Location, last refill, next due"
+       ],
+       "cols": [
+        "Location",
+        "Type",
+        "Last refill",
+        "Next due"
+       ],
+       "docx": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "no": "7.5",
+   "ws": "7.5",
+   "crit": 7,
+   "title": "Project Laboratory / Research Laboratory / Centre of Excellence",
+   "entries": [
+    {
+     "title": "Project / research labs and CoE",
+     "cols": [
+      "S.N.",
+      "Name of the Laboratory"
+     ],
+     "rows": [
+      [
+       "",
+       ""
+      ],
+      [
+       "",
+       ""
+      ]
+     ],
+     "hint": "Type directly in the table. Add rows or columns as needed, and click any heading to rename it.",
+     "legend": ""
+    }
+   ],
+   "rows": [
+    {
+     "criterion": "A. Availability of project laboratories / research laboratories (05)",
+     "item": "Project and research labs in the department",
+     "p": [
+      "P.25"
+     ],
+     "records": [
+      {
+       "key": "7.5:1.1",
+       "name": "Project / research lab details (equipment, area, in-charge)",
+       "must": [
+        "Lab, equipment, area, in-charge"
+       ],
+       "cols": [
+        "Lab",
+        "Equipment",
+        "Area",
+        "In-charge"
+       ],
+       "docx": ""
+      }
+     ]
+    },
+    {
+     "criterion": "B. Availability of Centre of Excellence (05)",
+     "item": "Centre of Excellence in the department",
+     "p": [
+      "P.25"
+     ],
+     "records": [
+      {
+       "key": "7.5:2.1",
+       "name": "Centre of Excellence details (partner, facilities, objectives)",
+       "must": [
+        "CoE, partner, facilities, objectives"
+       ],
+       "cols": [
+        "CoE",
+        "Partner",
+        "Facilities",
+        "Objectives"
+       ],
+       "docx": ""
+      }
+     ]
+    },
+    {
+     "criterion": "C. Utilization of project / research labs / Centre of Excellence (05)",
+     "item": "Usage by students and faculty",
+     "p": [
+      "P.25"
+     ],
+     "records": [
+      {
+       "key": "7.5:3.1",
+       "name": "Utilization logs (projects, research work, users)",
+       "must": [
+        "Lab, project, users, hours"
+       ],
+       "cols": [
+        "Lab",
+        "Project / activity",
+        "Users",
+        "Hours"
+       ],
+       "docx": ""
+      }
+     ]
+    },
+    {
+     "criterion": "D. Relevance to POs / PSOs (05)",
+     "item": "How the facilities support POs / PSOs",
+     "p": [
+      "P.25"
+     ],
+     "records": [
+      {
+       "key": "7.5:4.1",
+       "name": "Relevance of project labs / CoE to POs / PSOs",
+       "must": [
+        "POs / PSOs supported and justification"
+       ],
+       "cols": [
+        "Lab / CoE",
+        "POs / PSOs",
+        "Justification"
+       ],
+       "docx": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "no": "7.6",
+   "ws": "7.1",
+   "crit": 7,
+   "title": "Computing Facility in the Department",
+   "entries": [],
+   "rows": [
+    {
+     "criterion": "Computing facility in the department",
+     "item": "Well-maintained, air-conditioned computer labs with adequate computers (minimum 20 PCs per program), relevant licensed software, servers, nodes, internet, printers, etc., supporting UG / PG project work. Physical verification will be conducted.",
+     "p": [
+      "P.25"
+     ],
+     "records": [
+      {
+       "key": "7.6:1.1",
+       "name": "Computer lab details (PCs, configuration, servers, printers)",
+       "must": [
+        "Lab, no. of PCs, configuration, other hardware"
+       ],
+       "cols": [
+        "Lab",
+        "No. of PCs",
+        "Configuration",
+        "Servers / printers"
+       ],
+       "docx": ""
+      },
+      {
+       "key": "7.6:1.2",
+       "name": "Licensed software list with license proofs",
+       "must": [
+        "Software, licenses, validity"
+       ],
+       "cols": [
+        "Software",
+        "No. of licenses",
+        "Validity",
+        "Proof"
+       ],
+       "docx": ""
+      },
+      {
+       "key": "7.6:1.3",
+       "name": "Internet connectivity details",
+       "must": [
+        "Bandwidth, provider, access points"
+       ],
+       "cols": [
+        "Provider",
+        "Bandwidth",
+        "Coverage"
+       ],
+       "docx": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "no": "8.1.1",
+   "ws": "8.1.1",
+   "crit": 8,
+   "title": "Actions Taken Based on the Results of Evaluation of the COs Attainment",
+   "entries": [],
+   "rows": [
+    {
+     "criterion": "Actions taken based on CO attainment results",
+     "item": "A few core course files in CAY scrutinized for gaps and shortfalls, with documentary evidence for each CO",
+     "p": [
+      "P.15"
+     ],
+     "records": [
+      {
+       "key": "8.1.1:1.1",
+       "name": "CO gap analysis for core courses (CAY)",
+       "must": [
+        "Course, CO, target, attained, gap"
+       ],
+       "cols": [
+        "Course",
+        "CO",
+        "Target",
+        "Attained",
+        "Gap"
+       ],
+       "docx": ""
+      },
+      {
+       "key": "8.1.1:1.2",
+       "name": "Actions taken for each CO gap with evidence",
+       "must": [
+        "Action, date, evidence, result next year"
+       ],
+       "cols": [
+        "Course",
+        "CO",
+        "Action taken",
+        "Evidence",
+        "Result"
+       ],
+       "docx": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "no": "8.1.2",
+   "ws": "8.1.2",
+   "crit": 8,
+   "title": "Actions Taken Based on the Results of Evaluation of the POs / PSOs Attainment",
+   "entries": [],
+   "rows": [
+    {
+     "criterion": "Actions taken based on PO / PSO attainment results",
+     "item": "PO / PSO attainment files in CAY scrutinized for gaps and shortfalls, with documentary evidence for each PO / PSO",
+     "p": [
+      "P.12"
+     ],
+     "records": [
+      {
+       "key": "8.1.2:1.1",
+       "name": "PO / PSO gap analysis (CAY)",
+       "must": [
+        "PO / PSO, target, attained, gap"
+       ],
+       "cols": [
+        "PO / PSO",
+        "Target",
+        "Attained",
+        "Gap"
+       ],
+       "docx": ""
+      },
+      {
+       "key": "8.1.2:1.2",
+       "name": "Actions taken for each PO / PSO gap with evidence",
+       "must": [
+        "Action, date, evidence"
+       ],
+       "cols": [
+        "PO / PSO",
+        "Action taken",
+        "Date",
+        "Evidence"
+       ],
+       "docx": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "no": "8.2",
+   "ws": "8.2",
+   "crit": 8,
+   "title": "Academic Audit and Actions Taken thereof during the Period of Assessment",
+   "entries": [],
+   "rows": [
+    {
+     "criterion": "A. Availability of external academic audit process (02)",
+     "item": "Assessment criteria, frequency and conduct mechanism",
+     "p": [
+      "P.28"
+     ],
+     "records": [
+      {
+       "key": "8.2:1.1",
+       "name": "Academic audit policy / process document",
+       "must": [
+        "Criteria, frequency, auditors, procedure"
+       ],
+       "cols": [
+        "Section",
+        "Details"
+       ],
+       "docx": ""
+      },
+      {
+       "key": "8.2:1.2",
+       "name": "External audit reports",
+       "must": [
+        "Audit date, auditors, observations"
+       ],
+       "cols": [
+        "Audit date",
+        "Auditors",
+        "Observations"
+       ],
+       "docx": ""
+      }
+     ]
+    },
+    {
+     "criterion": "B. Plan of action to address the recommendations (03)",
+     "item": "Action plan based on audit",
+     "p": [
+      "P.28"
+     ],
+     "records": [
+      {
+       "key": "8.2:2.1",
+       "name": "Action plan for audit recommendations",
+       "must": [
+        "Recommendation, action, responsible, timeline"
+       ],
+       "cols": [
+        "Recommendation",
+        "Planned action",
+        "Responsible",
+        "Timeline"
+       ],
+       "docx": ""
+      }
+     ]
+    },
+    {
+     "criterion": "C. Record of actions / corrective measures taken during the assessment period (10)",
+     "item": "Implementation and effectiveness",
+     "p": [
+      "P.28"
+     ],
+     "records": [
+      {
+       "key": "8.2:3.1",
+       "name": "Action taken report with evidence and effectiveness",
+       "must": [
+        "Action completed, date, evidence, effect"
+       ],
+       "cols": [
+        "Recommendation",
+        "Action taken",
+        "Date",
+        "Evidence",
+        "Effectiveness"
+       ],
+       "docx": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "no": "8.3",
+   "ws": "8.3",
+   "crit": 8,
+   "title": "Improvement in Faculty Qualification / Contribution",
+   "entries": [
+    {
+     "title": "Faculty qualification / contribution",
+     "cols": [
+      "Item",
+      "CAY",
+      "CAYm1"
+     ],
+     "rows": [
+      [
+       "No. of faculty members with Ph.D. degrees",
+       "",
+       ""
+      ],
+      [
+       "No. of publications in peer-reviewed journals",
+       "",
+       ""
+      ],
+      [
+       "No. of publications in conferences",
+       "",
+       ""
+      ]
+     ],
+     "hint": "Type directly in the table. Add rows or columns as needed, and click any heading to rename it.",
+     "legend": ""
+    }
+   ],
+   "rows": [
+    {
+     "criterion": "Improvement in faculty qualification / contribution",
+     "item": "Change in Ph.D. holders and publications between CAYm1 and CAY",
+     "p": [
+      "P.28"
+     ],
+     "records": [
+      {
+       "key": "8.3:1.1",
+       "name": "Ph.D. certificates of faculty (new in CAY)",
+       "must": [
+        "Faculty, university, year of award"
+       ],
+       "cols": [
+        "Faculty",
+        "University",
+        "Year"
+       ],
+       "docx": ""
+      },
+      {
+       "key": "8.3:1.2",
+       "name": "Publication list for CAY and CAYm1",
+       "must": [
+        "Faculty, title, journal / conference, year"
+       ],
+       "cols": [
+        "Year",
+        "Faculty",
+        "Title",
+        "Journal / conference"
+       ],
+       "docx": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "no": "8.4",
+   "ws": "8.4",
+   "crit": 8,
+   "title": "Improvement in Academic Performance",
+   "entries": [
+    {
+     "title": "Academic performance improvement",
+     "cols": [
+      "Item",
+      "CAY",
+      "CAYm1"
+     ],
+     "rows": [
+      [
+       "API of first-year students (refer 4.3)",
+       "",
+       ""
+      ],
+      [
+       "API of second-year students (refer 4.4)",
+       "",
+       ""
+      ],
+      [
+       "API of third-year students (refer 4.5)",
+       "",
+       ""
+      ]
+     ],
+     "hint": "Type directly in the table. Add rows or columns as needed, and click any heading to rename it.",
+     "legend": ""
+    }
+   ],
+   "rows": [
+    {
+     "criterion": "Improvement in academic performance",
+     "item": "Change in API of 1st, 2nd and 3rd year students",
+     "p": [
+      "P.17"
+     ],
+     "records": [
+      {
+       "key": "8.4:1.1",
+       "name": "API comparison sheet (CAY vs CAYm1)",
+       "must": [
+        "API per year of study and change"
+       ],
+       "cols": [
+        "Year of study",
+        "CAY",
+        "CAYm1",
+        "Change"
+       ],
+       "docx": ""
+      },
+      {
+       "key": "8.4:1.2",
+       "name": "Initiatives taken to improve academic performance",
+       "must": [
+        "Initiative, students, result"
+       ],
+       "cols": [
+        "Initiative",
+        "Year of study",
+        "Result"
+       ],
+       "docx": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "no": "9.1",
+   "ws": "9.2",
+   "crit": 9,
+   "title": "Mentoring System",
+   "entries": [
+    {
+     "title": "Mentoring details",
+     "cols": [
+      "Item",
+      "Details"
+     ],
+     "rows": [
+      [
+       "Types of mentoring",
+       ""
+      ],
+      [
+       "Number of faculty mentors",
+       ""
+      ],
+      [
+       "Number of students per mentor",
+       ""
+      ],
+      [
+       "Frequency of meeting",
+       ""
+      ],
+      [
+       "Mentoring of seniors to juniors, if any",
+       ""
+      ]
+     ],
+     "hint": "Type directly in the table. Add rows or columns as needed, and click any heading to rename it.",
+     "legend": ""
+    }
+   ],
+   "rows": [
+    {
+     "criterion": "A. Mentoring system implementation (02)",
+     "item": "Types of mentoring, number of faculty mentors, students per mentor, frequency of meeting, implementation",
+     "p": [
+      "I.2"
+     ],
+     "records": [
+      {
+       "key": "9.1:1.1",
+       "name": "Mentoring policy / guidelines",
+       "must": [
+        "Types of mentoring, roles, meeting frequency"
+       ],
+       "cols": [
+        "Section",
+        "Details"
+       ],
+       "docx": ""
+      },
+      {
+       "key": "9.1:1.2",
+       "name": "Mentor-mentee allocation list",
+       "must": [
+        "Mentor, mentees, year"
+       ],
+       "cols": [
+        "Mentor",
+        "Mentees (roll nos.)",
+        "Year"
+       ],
+       "docx": ""
+      },
+      {
+       "key": "9.1:1.3",
+       "name": "Sample mentor / proctor diaries and meeting records",
+       "must": [
+        "Date, issues discussed, action"
+       ],
+       "cols": [
+        "Date",
+        "Mentee",
+        "Issue discussed",
+        "Action"
+       ],
+       "docx": ""
+      }
+     ]
+    },
+    {
+     "criterion": "B. Effectiveness (03)",
+     "item": "Effectiveness through impact studies; mentoring of seniors (final year) to juniors (freshmen), if any",
+     "p": [
+      "I.2"
+     ],
+     "records": [
+      {
+       "key": "9.1:2.1",
+       "name": "Impact study of the mentoring system",
+       "must": [
+        "Measures (attendance, results, dropouts)",
+        "Before / after comparison"
+       ],
+       "cols": [
+        "Measure",
+        "Before",
+        "After",
+        "Conclusion"
+       ],
+       "docx": ""
+      },
+      {
+       "key": "9.1:2.2",
+       "name": "Senior-junior mentoring records",
+       "must": [
+        "Senior, juniors, activities"
+       ],
+       "cols": [
+        "Senior mentor",
+        "Juniors",
+        "Activity",
+        "Date"
+       ],
+       "docx": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "no": "9.2",
+   "ws": "9.3.1",
+   "crit": 9,
+   "title": "Feedback on Teaching and Learning Process and Corrective Measures Taken",
+   "entries": [],
+   "rows": [
+    {
+     "criterion": "Feedback on teaching and learning process and corrective measures taken, if any",
+     "item": "Feedback questionnaire, collection process, analysis, actions taken, effectiveness",
+     "p": [
+      "I.3"
+     ],
+     "records": [
+      {
+       "key": "9.2:1.1",
+       "name": "Feedback questionnaire",
+       "must": [
+        "Questions and rating scale"
+       ],
+       "cols": [
+        "Q. no.",
+        "Question",
+        "Scale"
+       ],
+       "docx": ""
+      },
+      {
+       "key": "9.2:1.2",
+       "name": "Feedback collection and analysis report",
+       "must": [
+        "Mode, responses, average score per faculty / course"
+       ],
+       "cols": [
+        "Faculty",
+        "Course",
+        "Responses",
+        "Average score"
+       ],
+       "docx": ""
+      },
+      {
+       "key": "9.2:1.3",
+       "name": "Corrective measures taken and their effectiveness",
+       "must": [
+        "Issue, action, result in next feedback"
+       ],
+       "cols": [
+        "Issue",
+        "Action taken",
+        "Next feedback score"
+       ],
+       "docx": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "no": "9.3",
+   "ws": "9.8",
+   "crit": 9,
+   "title": "Program Specific Budget Allocation and Utilization",
+   "entries": [
+    {
+     "title": "Budget summary (CFYm1)",
+     "cols": [
+      "Total budget in CFYm1",
+      "Actual expenditure in CFYm1",
+      "Total no. of students in CFYm1",
+      "Demanded",
+      "Actual Allocated",
+      "Actual Expenditure",
+      "% Spent",
+      "Expenditure per student"
+     ],
+     "rows": [
+      [
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       ""
+      ]
+     ],
+     "hint": "Type directly in the table. Add rows or columns as needed, and click any heading to rename it.",
+     "legend": ""
+    },
+    {
+     "title": "Item-wise budget",
+     "cols": [
+      "Items",
+      "Budgeted in CFY",
+      "Actual expenses in CFY (till ...)",
+      "Budgeted in CFYm1",
+      "Actual expenses in CFYm1"
+     ],
+     "rows": [
+      [
+       "Laboratory equipment",
+       "",
+       "",
+       "",
+       ""
+      ],
+      [
+       "Software",
+       "",
+       "",
+       "",
+       ""
+      ],
+      [
+       "SDGs",
+       "",
+       "",
+       "",
+       ""
+      ],
+      [
+       "Support for faculty development",
+       "",
+       "",
+       "",
+       ""
+      ],
+      [
+       "R & D",
+       "",
+       "",
+       "",
+       ""
+      ],
+      [
+       "Industrial training, industry expert, internship",
+       "",
+       "",
+       "",
+       ""
+      ],
+      [
+       "Miscellaneous expenses *",
+       "",
+       "",
+       "",
+       ""
+      ],
+      [
+       "Total amount",
+       "",
+       "",
+       "",
+       ""
+      ]
+     ],
+     "hint": "* Mention the miscellaneous items. List the justification and process of budgeting in the records below.",
+     "legend": ""
+    }
+   ],
+   "rows": [
+    {
+     "criterion": "Program specific budget allocation and utilization",
+     "item": "Budget demanded, allocated and spent, with justification and process of budgeting",
+     "p": [
+      "I.7"
+     ],
+     "records": [
+      {
+       "key": "9.3:1.1",
+       "name": "Budget proposal (demanded) and allocation letter",
+       "must": [
+        "Item-wise demand and allocation"
+       ],
+       "cols": [
+        "Item",
+        "Demanded",
+        "Allocated"
+       ],
+       "docx": ""
+      },
+      {
+       "key": "9.3:1.2",
+       "name": "Expenditure statements with bills / vouchers",
+       "must": [
+        "Item-wise actual expenditure"
+       ],
+       "cols": [
+        "Item",
+        "Amount spent",
+        "Voucher ref."
+       ],
+       "docx": ""
+      },
+      {
+       "key": "9.3:1.3",
+       "name": "Audited statement of accounts (CA)",
+       "must": [
+        "Audit year, auditor, remarks"
+       ],
+       "cols": [
+        "Year",
+        "Auditor",
+        "Remarks"
+       ],
+       "docx": ""
+      },
+      {
+       "key": "9.3:1.4",
+       "name": "Justification and process of budgeting",
+       "must": [
+        "How budget is prepared, approved and monitored"
+       ],
+       "cols": [
+        "Step",
+        "Activity",
+        "Responsible"
+       ],
+       "docx": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "no": "9.14",
+   "ws": "9.14",
+   "crit": 9,
+   "title": "Outreach Activities",
+   "entries": [],
+   "rows": [
+    {
+     "criterion": "A. Initiatives taken towards outreach activities, social internships (02)",
+     "item": "Initiatives taken towards outreach activities, social internships",
+     "p": [
+      "I.10"
+     ],
+     "records": [
+      {
+       "key": "9.14:1.1",
+       "name": "List of outreach activities (NSS, Unnat Bharat Abhiyan, community programs)",
+       "must": [
+        "Activity, date, place, participants"
+       ],
+       "cols": [
+        "Activity",
+        "Date",
+        "Place",
+        "Participants"
+       ],
+       "docx": ""
+      },
+      {
+       "key": "9.14:1.2",
+       "name": "Social internship records",
+       "must": [
+        "Student, organisation, duration, report"
+       ],
+       "cols": [
+        "Student",
+        "Organisation",
+        "Duration",
+        "Report (Y/N)"
+       ],
+       "docx": ""
+      }
+     ]
+    },
+    {
+     "criterion": "B. Society connect activities undertaken by the students with achievements (03)",
+     "item": "Society connect activities undertaken by the students with achievements",
+     "p": [
+      "I.10"
+     ],
+     "records": [
+      {
+       "key": "9.14:2.1",
+       "name": "Society connect activities with achievements (reports, photos, awards)",
+       "must": [
+        "Activity, students, impact, award"
+       ],
+       "cols": [
+        "Activity",
+        "Students",
+        "Impact",
+        "Award / recognition"
+       ],
+       "docx": ""
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

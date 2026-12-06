@@ -250,3 +250,22 @@ td { padding: 12px 16px; border-top: 1px solid var(--line-2); vertical-align: to
 .list-year { border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; }
 .list-year summary { cursor: pointer; font-size: 14px; }
 .listtbl input, .listtbl select { width: 100%; min-width: 110px; text-align: left; }
+
+/* R3: documents and records */
+.rec-table { min-width: 1050px; }
+.rec-table td { vertical-align: top; }
+.rec-table tbody.rec-group + tbody.rec-group tr:first-child td { border-top: 3px solid var(--navy, #243b53); }
+.rec-crit { font-weight: 600; background: #fafbfc; }
+.rec-item, .rec-pfile { background: #fafbfc; }
+.rec-code { display: inline-block; background: var(--navy, #243b53); color: #fff; font-weight: 600; border-radius: 4px; padding: 1px 7px; margin: 0 0 4px; font-size: 12px; }
+.rec-must { font-size: 12px; margin-top: 4px; }
+.rec-must summary { cursor: pointer; color: var(--muted); }
+.rec-must ul { margin: 4px 0 0; padding-left: 18px; }
+.rec-doc { display: flex; flex-direction: column; gap: 6px; }
+.rec-doc input[type=text] { width: 100%; }
+.rec-file { display: inline-flex; align-items: center; gap: 2px; }
+.rec-status { width: 100%; }
+.rec-status.rec-ok { background: var(--good-bg); color: var(--good); font-weight: 600; }
+.rec-status.rec-no { background: #fde8e8; color: var(--bad); font-weight: 600; }
+.rec-why { font-size: 12px; color: var(--bad); font-weight: 600; display: flex; flex-direction: column; gap: 3px; }
+.rec-why textarea { width: 100%; border-color: var(--bad); }

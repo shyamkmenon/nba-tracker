@@ -50,9 +50,10 @@ export async function downloadFile(path, filename) {
     const data = res.headers.get('content-type')?.includes('application/json') ? await res.json().catch(() => null) : null;
     throw new Error(data?.error || 'Could not download the file.');
   }
+  const fromServer = /filename="?([^";]+)"?/.exec(res.headers.get('content-disposition') || '')?.[1];
   const url = URL.createObjectURL(await res.blob());
   const a = document.createElement('a');
-  a.href = url; a.download = filename;
+  a.href = url; a.download = filename || fromServer || 'download';
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 60000);
 }

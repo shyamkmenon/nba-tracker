@@ -21,6 +21,7 @@ import { yearData, ownerOf } from '../services/nba/yearData.js';
 import { loadExtra } from '../services/nba/extra.js';
 import { STATUS_TEXT, MIN_NARRATIVE_WORDS, isEditor, canEdit, submitProblems, nextStatus, words } from '../services/nba/workspace.js';
 import { notifyUser } from '../services/notify.js';
+import { recordIssues, recordCountsFor } from '../services/nba/recordStore.js';
 import { VIEW_ALL, criterionOf, teamRole, canOpenWorkspace, effectiveDeadline, canSetTeams, canSetCriterionDeadlines } from '../services/nba/teams.js';
 import { diffDays, todayInZone, isoDay } from '../utils/dates.js';
 import { env } from '../config/env.js';
@@ -97,6 +98,7 @@ router.get('/', asyncHandler(async (req, res) => {
   items.forEach((it) => { if (!partsOf.has(it.criterionCode)) partsOf.set(it.criterionCode, []); partsOf.get(it.criterionCode).push(it); });
   const wsOf = new Map(wss.map((w) => [w.code, w]));
   const teams = await teamsOf(sc);
+  const recCounts = await recordCountsFor(sc.dept._id, sc.cay);
   const me = S(req.user._id);
   const seeAll = sc.viewAll || sc.isReviewer;
   const pname = new Map(people.map((p) => [S(p._id), p]));
@@ -119,6 +121,7 @@ router.get('/', asyncHandler(async (req, res) => {
         code: s.code, title: s.title, maxMarks: s.maxMarks, owner: person(ws?.owner), status, expected: em.total, complete: em.complete,
         deadline: deadlineInfo(effectiveDeadline(ws?.deadline, team?.deadline), status),
         visible: seeAll || teamRole(team, me) === 'coordinator' || S(ws?.owner) === me,
+        records: recCounts.get(s.code) || null,
         hasForm: Boolean(spec), obe: Boolean(OBE_LINKS[s.code]), scoring: [...new Set(parts.map((p) => p.scoringType))], remarks: ws?.remarks || ''
       };
     });
@@ -178,7 +181,7 @@ async function importable(sc, code, spec, data) {
 
 // ---------------------------------------------------------------- one workspace
 
-async function loadWorkspace(req, src) {
+export async function loadWorkspace(req, src) {
   const sc = await scope(req, src);
   const code = String(req.params.code);
   const { c, parent, parts } = await subCriterion(code);
@@ -306,7 +309,8 @@ router.put('/:code', validate(saveBody), asyncHandler(async (req, res) => {
 
   if (req.body.mode === 'submit') {
     const run = spec ? runSpec(spec, sc.cay, await yearData(sc.dept._id, storesOf(spec)), await loadExtra(sc.dept._id, sc.cay)) : null;
-    const problems = submitProblems({ parts, partMarks: ws.partMarks, computedParts: run?.parts || {}, bands: run?.bands || {}, narrative: ws.narrative });
+    const problems = [...submitProblems({ parts, partMarks: ws.partMarks, computedParts: run?.parts || {}, bands: run?.bands || {}, narrative: ws.narrative }),
+      ...(await recordIssues(sc.dept._id, sc.cay, code))];
     if (problems.length) {
       ws.status = nextStatus(ws.status, 'save').status;
       await ws.save();

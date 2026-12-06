@@ -17,7 +17,9 @@ export function checksOf(sub) {
     { key: 'data', ok: sub.obe ? sub.obeCourses > 0 : (!sub.form || (sub.data && !sub.formula)), text: sub.obe ? 'Complete the OBE course files of the CAY' : (sub.formula ? 'Complete the data form (the formula is waiting for numbers)' : 'Enter the data form') },
     { key: 'marks', ok: sub.complete, text: 'Give the expected marks of every part' },
     { key: 'answer', ok: words(sub.narrative) >= MIN_NARRATIVE_WORDS, text: `Write the answer (at least ${MIN_NARRATIVE_WORDS} words)` },
-    { key: 'evidence', ok: sub.evidence > 0, text: 'Attach evidence' },
+    sub.records?.total
+      ? { key: 'evidence', ok: sub.records.notSet === 0 && (sub.records.available > 0 || sub.evidence > 0), text: sub.records.notSet ? `Set the status of ${sub.records.notSet} record(s) in "Documents and records"` : 'Upload or locate at least one record' }
+      : { key: 'evidence', ok: sub.evidence > 0, text: 'Attach evidence' },
     { key: 'verified', ok: sub.status === 'verified', text: sub.status === 'submitted' ? 'Verify it (waiting for the reviewer)' : 'Submit it for verification' }
   ];
   return out;
