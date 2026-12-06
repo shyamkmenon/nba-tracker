@@ -11,6 +11,7 @@ import {
 import { systemChecks } from '../services/nba/systemCheck.js';
 import { env } from '../config/env.js';
 import { sendMailOrThrow, mailMode } from '../services/mailer.js';
+import { recordLinesFor, recordCountsFor } from '../services/nba/recordStore.js';
 import { asyncHandler, httpError } from '../middleware/common.js';
 import { ROLES, hasAnyRole } from '../utils/roles.js';
 import { pickCay } from '../services/nba/years.js';
@@ -41,6 +42,7 @@ async function collect(sc, { withObe = false } = {}) {
   const evIds = wss.flatMap((w) => w.evidence || []);
   const evs = new Map((evIds.length ? await Evidence.find({ _id: { $in: evIds } }).select('title fileNo status').lean() : []).map((e) => [S(e._id), e]));
   const wsOf = new Map(wss.map((w) => [w.code, w]));
+  const [recLines, recCounts] = await Promise.all([recordLinesFor(sc.dept._id, sc.cay), recordCountsFor(sc.dept._id, sc.cay)]);
   const partsOf = new Map();
   for (const it of items) { if (!partsOf.has(it.criterionCode)) partsOf.set(it.criterionCode, []); partsOf.get(it.criterionCode).push(it); }
 
@@ -64,7 +66,8 @@ async function collect(sc, { withObe = false } = {}) {
         owner: w?.owner?.name || '', narrative: w?.narrative || '', remarks: w?.remarks || '',
         form: Boolean(spec), data: hasData(run), formula: Object.values(run?.parts || {}).some((x) => x === null),
         complete: em.complete, expected: em.total, evidence: ev.length, verifiedEvidence: ev.filter((e) => e.status === 'verified').length,
-        obe: Boolean(OBE_LINKS[s.code]), obeCourses: obe?.courses || 0
+        obe: Boolean(OBE_LINKS[s.code]), obeCourses: obe?.courses || 0,
+        records: recCounts.get(s.code) || null
       };
       sub.checks = checksOf(sub);
       sub.score = sub.checks.filter((k) => k.ok).length / sub.checks.length;
@@ -72,7 +75,7 @@ async function collect(sc, { withObe = false } = {}) {
         marks: { total: em.total, parts: em.parts.map((p) => { const rp = parts.find((x) => x.part === p.part); const own = (w?.partMarks || []).find((x) => x.part === p.part); return { ...p, description: rp?.description || '', note: own?.note || '' }; }) },
         form: run ? { sections: run.sections, rows: run.rows, steps: run.steps, error: run.error } : null,
         obe: OBE_LINKS[s.code] && obe?.T ? OBE_LINKS[s.code].map((k) => ({ title: TABLE_TITLES[k], ...(obe.T[k] || { head: [], rows: [] }) })) : [],
-        evidence: ev.map((e) => ({ fileNo: e.fileNo || '', title: e.title, status: e.status }))
+        evidence: [...ev.map((e) => ({ fileNo: e.fileNo || '', title: e.title, status: e.status })), ...(recLines.get(s.code) || [])]
       };
       return sub;
     });

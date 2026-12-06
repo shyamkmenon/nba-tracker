@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { api, fmtDate } from '../../api.js';
 import { useCay } from '../../components/nba/Cay.jsx';
+import Records from '../../components/nba/Records.jsx';
 
 const words = (t) => (String(t || '').trim() ? String(t).trim().split(/\s+/).length : 0);
 const TYPE_TEXT = { FORMULA: 'Formula', COUNT_SLAB: 'Count / slab', EVIDENCE: 'Evidence', COMPUTED_EVIDENCE: 'Computed + evidence' };
@@ -244,6 +245,8 @@ export default function Workspace() {
           </table>
         </div>
       </div>
+
+      <Records code={d.criterion.code} cay={d.cay} department={d.department} />
 
       {d.form ? (
         <div className="card">

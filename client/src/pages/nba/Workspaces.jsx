@@ -63,7 +63,10 @@ export default function Workspaces() {
       )}
       {msg && <div className={`notice ${msg.t}`} role="status">{msg.m}</div>}
       {d.limited && <div className="notice info">You see the sub-criteria given to you{d.can.coordinates.length ? ` and every sub-criterion of ${d.can.coordinates.join(', ')} (you are its criterion coordinator)` : ''}.</div>}
-      {(d.canReview || d.can.teams || d.can.deadlines || d.can.coordinates.length > 0) && <p style={{ margin: 0 }}><Link to={`/nba/teams${dept ? `?id=${dept}` : ''}`}>Criterion teams and deadlines →</Link></p>}
+      <p className="pills" style={{ margin: 0, gap: 16 }}>
+        {(d.canReview || d.can.teams || d.can.deadlines || d.can.coordinates.length > 0) && <Link to={`/nba/teams${dept ? `?id=${dept}` : ''}`}>Criterion teams and deadlines →</Link>}
+        <Link to={`/nba/records${dept ? `?id=${dept}` : ''}`}>Document status →</Link>
+      </p>
       <div className="tiles">
         <div className="tile"><span>Expected score (so far)</span><b>{fmt(d.total.expected)}<span style={{ fontSize: 15, color: 'var(--muted)' }}> / {d.total.max}</span></b><div className="score-bar" aria-hidden="true"><span style={{ width: `${Math.min(100, pct)}%` }} /></div></div>
         <div className="tile"><span>Marks in verified sub-criteria</span><b>{fmt(d.total.verified)}</b></div>
@@ -120,7 +123,7 @@ export default function Workspaces() {
               <table className="ws-table">
                 <thead><tr>
                   {d.canReview && <th style={{ width: 34 }}><input type="checkbox" aria-label={`Select all of ${c.code}`} checked={c.subs.every((s) => sel.includes(s.code))} onChange={(e) => setSel(e.target.checked ? [...new Set([...sel, ...c.subs.map((s) => s.code)])] : sel.filter((x) => !c.subs.some((s) => s.code === x)))} /></th>}
-                  <th style={{ width: 70 }}>Code</th><th>Sub-criterion</th><th>Type</th><th>Owner</th><th>Deadline</th><th>Status</th><th className="num">Expected / max</th>
+                  <th style={{ width: 70 }}>Code</th><th>Sub-criterion</th><th>Type</th><th>Owner</th><th>Deadline</th><th title="Records marked available / all records">Records</th><th>Status</th><th className="num">Expected / max</th>
                 </tr></thead>
                 <tbody>
                   {c.subs.map((s) => {
@@ -133,6 +136,7 @@ export default function Workspaces() {
                         <td><span className={`kind ${k}`}>{label}</span></td>
                         <td>{s.owner ? s.owner.name : <span className="muted">—</span>}</td>
                         <td style={{ whiteSpace: 'nowrap', color: s.deadline?.overdue ? 'var(--bad)' : undefined, fontWeight: s.deadline?.overdue ? 600 : undefined }}>{s.deadline ? fmtDay(s.deadline.date) : <span className="muted">—</span>}{s.deadline?.overdue && <div style={{ fontSize: 12 }}>{-s.deadline.daysLeft} day(s) late</div>}</td>
+                        <td style={{ whiteSpace: 'nowrap', fontSize: 13 }}>{s.records?.total ? <Link to={`/nba/${s.code}#records`} style={{ color: s.records.notSet ? 'var(--muted)' : 'var(--good)' }} title={`${s.records.available} available, ${s.records.notAvailable} not available, ${s.records.notSet} not set`}>{s.records.available}/{s.records.total}{s.records.notAvailable ? <span style={{ color: 'var(--bad)' }}> · {s.records.notAvailable} n/a</span> : null}</Link> : <span className="muted">—</span>}</td>
                         <td><span className={`st st-${s.status}`}>{d.statusText[s.status]}</span></td>
                         <td className="num">{s.expected || s.complete ? fmt(s.expected) : <span className="muted">–</span>} / {s.maxMarks}</td>
                       </tr>

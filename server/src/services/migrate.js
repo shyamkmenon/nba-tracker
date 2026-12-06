@@ -5,7 +5,7 @@
 //
 // To add a change later: add a step to STEPS below with the next version number. Never edit an old step.
 import mongoose from 'mongoose';
-import { CriterionTeam, NbaWorkspace } from '../models/index.js';
+import { CriterionTeam, NbaWorkspace, NbaRecord, NbaRecordSetting } from '../models/index.js';
 import { Course, CourseType, CourseCoVersion, DepartmentOutcomes, Offering, YearStatements } from '../models/index.js';
 import { fieldsFromOldLtpc } from './obe/versionRules.js';
 import { sameCos } from './obe/coVersions.js';
@@ -70,10 +70,17 @@ async function r2() {
   return done;
 }
 
+/** R3: records (documents to be kept) of each sub-criterion, and the PC's switches and templates. */
+async function r3() {
+  await Promise.all([NbaRecord.init(), NbaRecordSetting.init()]).catch((e) => console.warn('[migrate] record indexes:', e.message));
+  return [];
+}
+
 /** The database updates in order. version = a whole number that only goes up. */
 export const STEPS = [
   { version: 1, name: 'R1 general and course settings', run: r1 },
-  { version: 2, name: 'R2 QAR roles and deadlines', run: r2 }
+  { version: 2, name: 'R2 QAR roles and deadlines', run: r2 },
+  { version: 3, name: 'R3 QAR documents and records', run: r3 }
 ];
 export const DB_VERSION = STEPS.at(-1).version;
 

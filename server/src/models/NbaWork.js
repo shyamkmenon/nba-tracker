@@ -53,6 +53,39 @@ const teamSchema = new mongoose.Schema({
 }, { timestamps: true });
 teamSchema.index({ department: 1, cay: 1, code: 1 }, { unique: true });
 
+// R3: the status of one record (document to be kept) of one department and CAY: Available (with uploaded files and /
+// or a link or location) or Not available (with the reason). Uploaded files are evidence-vault documents.
+const recordSchema = new mongoose.Schema({
+  department: { type: ObjectId, ref: 'Department', required: true },
+  cay: { type: String, required: true },
+  key: { type: String, required: true },           // "1.1.1:1.2" (see data/nba_records.json)
+  code: { type: String, required: true },          // the sub-criterion workspace, e.g. "1.1.1"
+  status: { type: String, enum: ['', 'available', 'not_available'], default: '' },
+  reason: { type: String, default: '' },
+  link: { type: String, default: '' },             // link or location (e.g. "Dept office, File 3")
+  files: { type: [ObjectId], ref: 'Evidence', default: [] },
+  updatedBy: { type: ObjectId, ref: 'User', default: null },
+  history: [{ at: { type: Date, default: Date.now }, by: { type: ObjectId, ref: 'User' }, action: String, note: String }]
+}, { timestamps: true });
+recordSchema.index({ department: 1, cay: 1, key: 1 }, { unique: true });
+recordSchema.index({ department: 1, cay: 1, code: 1 });
+
+// R3: what the PC allows for each record of the department (key '*' = the default for every record): upload,
+// template download, link / location; and the department's own template that replaces the built-in one.
+const recordSettingSchema = new mongoose.Schema({
+  department: { type: ObjectId, ref: 'Department', required: true },
+  key: { type: String, required: true },
+  upload: { type: Boolean, default: null },
+  template: { type: Boolean, default: null },
+  link: { type: Boolean, default: null },
+  customTemplate: {
+    storageId: { type: ObjectId, default: null }, filename: { type: String, default: '' }, contentType: { type: String, default: '' },
+    by: { type: ObjectId, ref: 'User', default: null }, at: { type: Date, default: null }
+  },
+  updatedBy: { type: ObjectId, ref: 'User', default: null }
+}, { timestamps: true, minimize: false });
+recordSettingSchema.index({ department: 1, key: 1 }, { unique: true });
+
 const yearDataSchema = new mongoose.Schema({
   department: { type: ObjectId, ref: 'Department', required: true },
   code: { type: String, required: true },          // sub-criterion
@@ -65,4 +98,6 @@ yearDataSchema.plugin(tracked, { name: 'NbaYearData' });
 
 export const NbaWorkspace = mongoose.model('NbaWorkspace', workspaceSchema, 'nbaworkspaces');
 export const CriterionTeam = mongoose.model('CriterionTeam', teamSchema, 'criterionteams');
+export const NbaRecord = mongoose.model('NbaRecord', recordSchema, 'nbarecords');
+export const NbaRecordSetting = mongoose.model('NbaRecordSetting', recordSettingSchema, 'nbarecordsettings');
 export const NbaYearData = mongoose.model('NbaYearData', yearDataSchema, 'nbayeardata');

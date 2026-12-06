@@ -13,6 +13,7 @@ import { z } from 'zod';
 import {
   Criterion, Department, AcademicYear, Semester, Program, User, Evidence, NbaWorkspace, NbaYearData, QarReport, Task, TaskTemplate, YearStatements
 } from '../models/index.js';
+import { recordLinesFor } from '../services/nba/recordStore.js';
 import { asyncHandler, validate, httpError } from '../middleware/common.js';
 import { ROLES, hasAnyRole, canReviewDepartment } from '../utils/roles.js';
 import { pickCay } from '../services/nba/years.js';
@@ -92,10 +93,11 @@ async function workspaceItems(sc) {
   const evs = evIds.length ? await Evidence.find({ _id: { $in: evIds } }).select('title fileNo status').lean() : [];
   const evOf = new Map(evs.map((e) => [S(e._id), e]));
   const wsOf = new Map(wss.map((w) => [w.code, w]));
+  const recLines = await recordLinesFor(sc.dept._id, sc.cay);     // R3: records marked Available / Not available
   const items = {}; const rows = [];
   for (const s of subs) {
     const w = wsOf.get(s.code);
-    const evidence = (w?.evidence || []).map((id) => evOf.get(S(id))).filter(Boolean).map((e) => ({ fileNo: e.fileNo || '', title: e.title, status: e.status }));
+    const evidence = [...(w?.evidence || []).map((id) => evOf.get(S(id))).filter(Boolean).map((e) => ({ fileNo: e.fileNo || '', title: e.title, status: e.status })), ...(recLines.get(s.code) || [])];
     const status = w?.status || 'not_started';
     const spec = specFor(s.code);
     const qar = spec ? runSpec(spec, sc.cay, data, extra).qar : {};
