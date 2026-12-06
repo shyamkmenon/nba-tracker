@@ -21,7 +21,8 @@
     "check:db": "node scripts/checkDb.js",
     "db:uri": "node scripts/dbUri.js",
     "db:update": "node scripts/dbUpdate.js",
-    "db:status": "node scripts/dbUpdate.js --status"
+    "db:status": "node scripts/dbUpdate.js --status",
+    "db:copy-live": "node scripts/copyLive.js"
   },
   "engines": {
     "node": ">=20"

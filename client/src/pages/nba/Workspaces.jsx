@@ -6,6 +6,7 @@ import { api } from '../../api.js';
 import { useCay, relYears } from '../../components/nba/Cay.jsx';
 
 const KIND = (s) => (s.obe ? ['obe', 'OBE tables'] : s.hasForm ? ['form', 'Data form'] : s.scoring.some((x) => x === 'FORMULA' || x === 'COUNT_SLAB') ? ['', 'Form to come'] : ['', 'Evidence']);
+const fmtDay = (d) => (d ? new Date(`${d}T00:00:00Z`).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' }) : '');
 const fmt = (n) => (Math.round(n * 100) / 100).toString();
 
 export default function Workspaces() {
@@ -61,6 +62,8 @@ export default function Workspaces() {
         </label>
       )}
       {msg && <div className={`notice ${msg.t}`} role="status">{msg.m}</div>}
+      {d.limited && <div className="notice info">You see the sub-criteria given to you{d.can.coordinates.length ? ` and every sub-criterion of ${d.can.coordinates.join(', ')} (you are its criterion coordinator)` : ''}.</div>}
+      {(d.canReview || d.can.teams || d.can.deadlines || d.can.coordinates.length > 0) && <p style={{ margin: 0 }}><Link to={`/nba/teams${dept ? `?id=${dept}` : ''}`}>Criterion teams and deadlines →</Link></p>}
       <div className="tiles">
         <div className="tile"><span>Expected score (so far)</span><b>{fmt(d.total.expected)}<span style={{ fontSize: 15, color: 'var(--muted)' }}> / {d.total.max}</span></b><div className="score-bar" aria-hidden="true"><span style={{ width: `${Math.min(100, pct)}%` }} /></div></div>
         <div className="tile"><span>Marks in verified sub-criteria</span><b>{fmt(d.total.verified)}</b></div>
@@ -107,6 +110,9 @@ export default function Workspaces() {
                 {n('returned') > 0 && <span className="st st-returned">{n('returned')} returned</span>}
                 {n('submitted') > 0 && <span className="st st-submitted">{n('submitted')} to verify</span>}
                 {mineHere > 0 && <span className="kind form">{mineHere} mine</span>}
+                {all.subs.some((s) => s.deadline?.overdue) && <span className="st st-returned">{all.subs.filter((s) => s.deadline?.overdue).length} overdue</span>}
+                {all.team?.coordinator && <span className="muted" title="Criterion coordinator">★ {all.team.coordinator.name}</span>}
+                {all.team?.deadline && <span className="muted">due {fmtDay(all.team.deadline)}</span>}
               </span>
               <span style={{ minWidth: 150, display: 'flex', alignItems: 'center', gap: 8 }}><div className="score-bar" style={{ flex: 1 }}><span style={{ width: `${Math.min(100, (all.expected / all.maxMarks) * 100)}%` }} /></div><b>{fmt(all.expected)} / {all.maxMarks}</b></span>
             </button>
@@ -114,7 +120,7 @@ export default function Workspaces() {
               <table className="ws-table">
                 <thead><tr>
                   {d.canReview && <th style={{ width: 34 }}><input type="checkbox" aria-label={`Select all of ${c.code}`} checked={c.subs.every((s) => sel.includes(s.code))} onChange={(e) => setSel(e.target.checked ? [...new Set([...sel, ...c.subs.map((s) => s.code)])] : sel.filter((x) => !c.subs.some((s) => s.code === x)))} /></th>}
-                  <th style={{ width: 70 }}>Code</th><th>Sub-criterion</th><th>Type</th><th>Owner</th><th>Status</th><th className="num">Expected / max</th>
+                  <th style={{ width: 70 }}>Code</th><th>Sub-criterion</th><th>Type</th><th>Owner</th><th>Deadline</th><th>Status</th><th className="num">Expected / max</th>
                 </tr></thead>
                 <tbody>
                   {c.subs.map((s) => {
@@ -126,6 +132,7 @@ export default function Workspaces() {
                         <td><Link to={`/nba/${s.code}`} style={{ color: 'inherit', textDecoration: 'none' }}>{s.title}</Link>{s.status === 'returned' && s.remarks && <div style={{ fontSize: 12, color: 'var(--bad)' }}>Remark: {s.remarks}</div>}</td>
                         <td><span className={`kind ${k}`}>{label}</span></td>
                         <td>{s.owner ? s.owner.name : <span className="muted">—</span>}</td>
+                        <td style={{ whiteSpace: 'nowrap', color: s.deadline?.overdue ? 'var(--bad)' : undefined, fontWeight: s.deadline?.overdue ? 600 : undefined }}>{s.deadline ? fmtDay(s.deadline.date) : <span className="muted">—</span>}{s.deadline?.overdue && <div style={{ fontSize: 12 }}>{-s.deadline.daysLeft} day(s) late</div>}</td>
                         <td><span className={`st st-${s.status}`}>{d.statusText[s.status]}</span></td>
                         <td className="num">{s.expected || s.complete ? fmt(s.expected) : <span className="muted">–</span>} / {s.maxMarks}</td>
                       </tr>

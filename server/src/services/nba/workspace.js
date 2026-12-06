@@ -9,14 +9,18 @@ export const MIN_NARRATIVE_WORDS = 25;
 export const STATUS_TEXT = { not_started: 'Not started', draft: 'In progress', submitted: 'Submitted', verified: 'Verified', returned: 'Returned' };
 export const isLockedStatus = (s) => s === 'submitted' || s === 'verified';
 
-/** Is this user the one who fills the workspace? The owner; when nobody owns it yet, the reviewers. */
-export function isEditor(ws, userId, isReviewer) {
+/**
+ * Is this user one who fills the workspace? The owner, and the coordinator of its criterion (R2); when nobody owns
+ * it yet, also the reviewers.
+ */
+export function isEditor(ws, userId, isReviewer, isCoordinator = false) {
   const owner = ws?.owner ? String(ws.owner._id ?? ws.owner) : null;
+  if (isCoordinator) return true;
   return owner ? owner === String(userId) : Boolean(isReviewer);
 }
 
-export function canEdit(ws, userId, isReviewer) {
-  return isEditor(ws, userId, isReviewer) && !isLockedStatus(ws?.status || 'not_started');
+export function canEdit(ws, userId, isReviewer, isCoordinator = false) {
+  return isEditor(ws, userId, isReviewer, isCoordinator) && !isLockedStatus(ws?.status || 'not_started');
 }
 
 /** Problems that stop a submission (empty list = may submit). */

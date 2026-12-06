@@ -24,6 +24,7 @@ export const MENU = [
     key: 'nba', label: 'NBA accreditation', icon: 'award',
     items: [
       { to: '/nba/statements', label: 'Year statements', hint: 'Vision, mission, PEOs, PSOs of the year — check and verify at the start of every year' },
+      { to: '/nba/teams', label: 'Criterion teams and deadlines', hint: 'Criterion coordinators, members, who has which sub-criterion, deadlines' },
       { to: '/nba', label: 'Criterion workspaces', hint: 'Every sub-criterion for the CAY: owner, data, expected marks, answer, evidence', also: ['/nba/'] },
       { to: '/nba/readiness', label: 'Visit readiness and SAR', hint: 'What is done and still to do in every sub-criterion; download the SAR (Word)' },
       { to: '/qar', label: 'Semester QAR', hint: 'Fill, download and sign off the QAR of a semester (Word)' },

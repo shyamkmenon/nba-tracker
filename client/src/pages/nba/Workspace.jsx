@@ -218,8 +218,10 @@ export default function Workspace() {
 
       <div className="card">
         <div className="pills" style={{ alignItems: 'end', justifyContent: 'space-between' }}>
-          <div><h2>Owner</h2><p className="muted" style={{ margin: 0, fontSize: 14 }}>{W.owner ? `${W.owner.name}${W.owner.designation ? `, ${W.owner.designation}` : ''} fills this sub-criterion.` : 'Nobody owns it yet. Until then, the HoD / programme coordinator can fill it.'}</p></div>
-          {d.can.review && (
+          <div><h2>Owner</h2><p className="muted" style={{ margin: 0, fontSize: 14 }}>{W.owner ? `${W.owner.name}${W.owner.designation ? `, ${W.owner.designation}` : ''} fills this sub-criterion.` : 'Nobody owns it yet. Until then, the HoD / programme coordinator can fill it.'}{d.team?.coordinator ? ` Criterion coordinator: ${d.team.coordinator.name} (can also fill it).` : ''}</p>
+            {W.deadline && <p style={{ margin: '4px 0 0', fontSize: 14 }}>Deadline: <b style={{ color: W.deadline.overdue ? 'var(--bad)' : undefined }}>{fmtDate(W.deadline.date)}</b>{W.deadline.overdue ? ` — ${-W.deadline.daysLeft} day(s) overdue` : W.status !== 'submitted' && W.status !== 'verified' ? ` — ${W.deadline.daysLeft === 0 ? 'today' : `${W.deadline.daysLeft} day(s) left`}` : ''}{W.ownDeadline && W.criterionDeadline ? <span className="muted"> (criterion deadline {fmtDate(W.criterionDeadline)})</span> : !W.ownDeadline && W.criterionDeadline ? <span className="muted"> (the criterion's deadline)</span> : null}</p>}
+          </div>
+          {d.can.assign && (
             <label className="field">Change owner
               <select value={W.owner?._id || ''} onChange={(e) => setOwner(e.target.value)}>
                 <option value="">— no owner —</option>

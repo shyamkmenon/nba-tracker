@@ -29,10 +29,29 @@ const workspaceSchema = new mongoose.Schema({
   remarks: { type: String, default: '' },          // the reviewer's last remark
   submittedBy: { type: ObjectId, ref: 'User', default: null }, submittedAt: { type: Date, default: null },
   verifiedBy: { type: ObjectId, ref: 'User', default: null }, verifiedAt: { type: Date, default: null },
+  deadline: { type: Date, default: null },         // R2: set by the criterion coordinator (on or before the criterion's)
+  deadlineBy: { type: ObjectId, ref: 'User', default: null },
+  sentKeys: { type: [String], default: [] },       // deadline reminders already sent ("d2|2027-01-15" …)
   history: [{ at: { type: Date, default: Date.now }, by: { type: ObjectId, ref: 'User' }, action: String, note: String }]
 }, { timestamps: true });
 workspaceSchema.index({ department: 1, cay: 1, code: 1 }, { unique: true });
 workspaceSchema.plugin(tracked, { name: 'NbaWorkspace' });
+
+// R2: the team of one criterion (C1 … C9) for one department and CAY: a criterion coordinator, members, and the
+// criterion's deadline (set by the PC / OBE coordinator). The coordinator gives the sub-criteria to members (the
+// workspace "owner") and sets each sub-criterion's deadline.
+const teamSchema = new mongoose.Schema({
+  department: { type: ObjectId, ref: 'Department', required: true },
+  cay: { type: String, required: true },
+  code: { type: String, required: true },          // "C4"
+  coordinator: { type: ObjectId, ref: 'User', default: null },
+  members: { type: [ObjectId], ref: 'User', default: [] },
+  deadline: { type: Date, default: null },
+  deadlineBy: { type: ObjectId, ref: 'User', default: null },
+  sentKeys: { type: [String], default: [] },       // overdue summaries already sent to the coordinator
+  history: [{ at: { type: Date, default: Date.now }, by: { type: ObjectId, ref: 'User' }, action: String, note: String }]
+}, { timestamps: true });
+teamSchema.index({ department: 1, cay: 1, code: 1 }, { unique: true });
 
 const yearDataSchema = new mongoose.Schema({
   department: { type: ObjectId, ref: 'Department', required: true },
@@ -45,4 +64,5 @@ yearDataSchema.index({ department: 1, code: 1, year: 1 }, { unique: true });
 yearDataSchema.plugin(tracked, { name: 'NbaYearData' });
 
 export const NbaWorkspace = mongoose.model('NbaWorkspace', workspaceSchema, 'nbaworkspaces');
+export const CriterionTeam = mongoose.model('CriterionTeam', teamSchema, 'criterionteams');
 export const NbaYearData = mongoose.model('NbaYearData', yearDataSchema, 'nbayeardata');

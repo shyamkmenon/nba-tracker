@@ -7,6 +7,7 @@ import { sendMail } from './mailer.js';
 import { todayInZone, addDays, isoDay } from '../utils/dates.js';
 import { ROLES } from '../utils/roles.js';
 import { env } from '../config/env.js';
+import { runNbaDeadlines } from './nba/deadlineJob.js';
 
 const OPEN = ['not_started', 'in_progress', 'rejected'];
 
@@ -62,6 +63,10 @@ export async function runReminders(today = todayInZone(env.timezone)) {
     const message = `Not done yet: ${g.names.join(', ')}.`;
     for (const u of who) { await notifyUser(u, { type: g.kind, title, message, link: g.link }); sent += 1; }
   }
+
+  // R2: NBA sub-criterion deadlines
+  const nba = await runNbaDeadlines(today).catch((e) => { console.error('[reminders] NBA deadlines failed', e); return { sent: 0 }; });
+  sent += nba.sent;
 
   if (isDigestDay(today)) await sendWeeklyDigest();
   console.log(`[reminders] ${isoDay(today)}: ${tasks.length} tasks checked, ${sent} notices sent`);
