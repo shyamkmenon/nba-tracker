@@ -29,6 +29,7 @@ import NbaWorkspaces from './pages/nba/Workspaces.jsx';
 import NbaWorkspace from './pages/nba/Workspace.jsx';
 import Qar from './pages/nba/Qar.jsx';
 import QarEval from './pages/nba/QarEval.jsx';
+import Atr from './pages/nba/Atr.jsx';
 import YearStatements from './pages/nba/YearStatements.jsx';
 import Teams from './pages/nba/Teams.jsx';
 import RecordStatus from './pages/nba/RecordStatus.jsx';
@@ -80,6 +81,7 @@ export default function App() {
         <Route path="system-check" element={<SystemCheck />} />
         <Route path="qar" element={<QarEval />} />
         <Route path="qar/report" element={<Qar />} />
+        <Route path="qar/atr" element={<Atr />} />
         <Route path="evidence" element={<Evidence />} />
         <Route path="settings" element={<Settings />} />
         <Route path="users" element={<Users />} />

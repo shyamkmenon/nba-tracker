@@ -8,6 +8,7 @@ import { todayInZone, addDays, isoDay } from '../utils/dates.js';
 import { ROLES } from '../utils/roles.js';
 import { env } from '../config/env.js';
 import { runNbaDeadlines } from './nba/deadlineJob.js';
+import { runAtrDeadlines } from './nba/atrDeadlineJob.js';
 
 const OPEN = ['not_started', 'in_progress', 'rejected'];
 
@@ -67,6 +68,9 @@ export async function runReminders(today = todayInZone(env.timezone)) {
   // R2: NBA sub-criterion deadlines
   const nba = await runNbaDeadlines(today).catch((e) => { console.error('[reminders] NBA deadlines failed', e); return { sent: 0 }; });
   sent += nba.sent;
+  // R5: action taken report deadlines
+  const atr = await runAtrDeadlines(today).catch((e) => { console.error('[reminders] ATR deadlines failed', e); return { sent: 0 }; });
+  sent += atr.sent;
 
   if (isDigestDay(today)) await sendWeeklyDigest();
   console.log(`[reminders] ${isoDay(today)}: ${tasks.length} tasks checked, ${sent} notices sent`);

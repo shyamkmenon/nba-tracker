@@ -708,3 +708,18 @@ Database: new collections `coursetypes`, `coursecoversions`, `yearstatements`; n
   - Downloads: **PDF** (made in the browser with jsPDF + AutoTable from `client/public/vendor`) and **Word** (`/api/qar-eval/word`).
 - The earlier QAR page (cover details, filled Word QAR, HoD sign-off) moved to **QAR document (Word)** (`/qar/report`).
 - Database step 4: collection `qarevaluations`.
+
+## R5 — Action Taken Report (Dec 2026)
+- **NBA accreditation → Action taken report** (`/qar/atr`), in the college ACTION TAKEN REPORT format: one per finalised
+  QAR evaluation (external or department). Rows = sub-criteria with auditor remarks (records not available with reasons,
+  and the auditor's remarks), taken from the evaluation when it is finalised (the criterion coordinators are told).
+- Each criterion's rows go: **criterion coordinator** (action taken, deadline, responsible person) → **PC** verifies →
+  **HoD** verifies → **IQAC** (remarks by IQAC) → **Principal** (principal response) → closed. Any verifier can return
+  them to the coordinator with a note; the next person is told at each step. "Forward all waiting for me" for verifiers.
+- The coordinator ticks "Action completed" when an action is done (any step). Nightly reminders for open actions:
+  7 and 2 days before the deadline, on the day, the day after and weekly when late — to the responsible person and
+  the coordinator; after 7 days late also to the HoD and PC.
+- If the evaluation is reopened, changed and finalised again, new / changed remarks are taken in and that criterion goes
+  back to its coordinator (actions already written are kept).
+- Downloads: **Word** (`/api/atr/word`, with the sign-off names and dates from the flow) and **PDF** (browser).
+- Database step 5: collection `actionreports`.

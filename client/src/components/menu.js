@@ -29,6 +29,7 @@ export const MENU = [
       { to: '/nba', label: 'Criterion workspaces', hint: 'Every sub-criterion for the CAY: owner, data, expected marks, answer, evidence', also: ['/nba/'] },
       { to: '/nba/readiness', label: 'Visit readiness and SAR', hint: 'What is done and still to do in every sub-criterion; download the SAR (Word)' },
       { to: '/qar', label: 'QAR evaluation', hint: 'Auditor evaluation sheet: tick records, marks, observations; PDF and Word (department or external auditor)', roles: [...REVIEWERS, 'auditor'] },
+      { to: '/qar/atr', label: 'Action taken report', hint: 'Auditor remarks → actions and deadlines → PC → HoD → IQAC → principal' },
       { to: '/qar/report', label: 'QAR document (Word)', hint: 'Fill, download and sign off the department\'s QAR document of a semester', roles: REVIEWERS },
       { to: '/criteria', label: 'NBA structure', hint: 'Criteria C1–C9, rubric parts and marks (from the master sheet)' },
       { to: '/evidence', label: 'Evidence vault', hint: 'Uploaded proofs and their verification' },

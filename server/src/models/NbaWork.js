@@ -102,6 +102,42 @@ const evaluationSchema = new mongoose.Schema({
 }, { timestamps: true });
 evaluationSchema.index({ department: 1, cay: 1, term: 1, kind: 1 }, { unique: true });
 
+// R5: the Action Taken Report on a finalised QAR evaluation. Rows = sub-criteria with auditor remarks; each criterion's
+// rows go through: criterion coordinator → PC → HoD → IQAC → Principal (see services/nba/atr.js).
+const atrRowSchema = new mongoose.Schema({
+  key: { type: String, required: true },           // sub-criterion, e.g. "1.1.1"
+  crit: { type: Number, required: true },
+  title: { type: String, default: '' },
+  remarks: { type: String, default: '' },          // the auditor's remarks (from the evaluation)
+  marks: { type: Number, default: 0 }, max: { type: Number, default: 0 },
+  action: { type: String, default: '' },           // action taken / planned (criterion coordinator)
+  deadline: { type: Date, default: null },
+  responsible: { type: ObjectId, ref: 'User', default: null },
+  done: { type: Boolean, default: false }, doneAt: { type: Date, default: null }, doneNote: { type: String, default: '' },
+  iqacRemark: { type: String, default: '' },
+  principalResponse: { type: String, default: '' },
+  dropped: { type: Boolean, default: false },      // the remark went away when the evaluation was changed
+  sentKeys: { type: [String], default: [] },
+  updatedBy: { type: ObjectId, ref: 'User', default: null }
+}, { _id: false, timestamps: false });
+const atrSectionSchema = new mongoose.Schema({
+  crit: { type: Number, required: true },
+  stage: { type: String, enum: ['action', 'pc', 'hod', 'iqac', 'principal', 'closed'], default: 'action' },
+  history: [{ at: { type: Date, default: Date.now }, by: { type: ObjectId, ref: 'User' }, from: String, to: String, action: String, note: String }]
+}, { _id: false });
+const atrSchema = new mongoose.Schema({
+  evaluation: { type: ObjectId, ref: 'QarEvaluation', required: true },
+  department: { type: ObjectId, ref: 'Department', required: true },
+  cay: { type: String, required: true },
+  term: { type: String, enum: ['odd', 'even'], required: true },
+  kind: { type: String, enum: ['department', 'external'], required: true },
+  rows: { type: [atrRowSchema], default: [] },
+  sections: { type: [atrSectionSchema], default: [] },
+  createdBy: { type: ObjectId, ref: 'User', default: null },
+  syncedAt: { type: Date, default: null }          // last time the rows were taken from the evaluation
+}, { timestamps: true });
+atrSchema.index({ department: 1, cay: 1, term: 1, kind: 1 }, { unique: true });
+
 const yearDataSchema = new mongoose.Schema({
   department: { type: ObjectId, ref: 'Department', required: true },
   code: { type: String, required: true },          // sub-criterion
@@ -117,4 +153,5 @@ export const CriterionTeam = mongoose.model('CriterionTeam', teamSchema, 'criter
 export const NbaRecord = mongoose.model('NbaRecord', recordSchema, 'nbarecords');
 export const NbaRecordSetting = mongoose.model('NbaRecordSetting', recordSettingSchema, 'nbarecordsettings');
 export const QarEvaluation = mongoose.model('QarEvaluation', evaluationSchema, 'qarevaluations');
+export const ActionReport = mongoose.model('ActionReport', atrSchema, 'actionreports');
 export const NbaYearData = mongoose.model('NbaYearData', yearDataSchema, 'nbayeardata');

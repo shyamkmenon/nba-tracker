@@ -5,7 +5,7 @@
 //
 // To add a change later: add a step to STEPS below with the next version number. Never edit an old step.
 import mongoose from 'mongoose';
-import { CriterionTeam, NbaWorkspace, NbaRecord, NbaRecordSetting, QarEvaluation, Task } from '../models/index.js';
+import { CriterionTeam, NbaWorkspace, NbaRecord, NbaRecordSetting, QarEvaluation, Task, ActionReport } from '../models/index.js';
 import { Course, CourseType, CourseCoVersion, DepartmentOutcomes, Offering, YearStatements } from '../models/index.js';
 import { fieldsFromOldLtpc } from './obe/versionRules.js';
 import { sameCos } from './obe/coVersions.js';
@@ -84,12 +84,19 @@ async function r4() {
   return r.modifiedCount ? [`${r.modifiedCount} QAR task link(s) now open "QAR document (Word)"`] : [];
 }
 
+/** R5: action taken reports. */
+async function r5() {
+  await ActionReport.init().catch((e) => console.warn('[migrate] ATR indexes:', e.message));
+  return [];
+}
+
 /** The database updates in order. version = a whole number that only goes up. */
 export const STEPS = [
   { version: 1, name: 'R1 general and course settings', run: r1 },
   { version: 2, name: 'R2 QAR roles and deadlines', run: r2 },
   { version: 3, name: 'R3 QAR documents and records', run: r3 },
-  { version: 4, name: 'R4 QAR evaluation', run: r4 }
+  { version: 4, name: 'R4 QAR evaluation', run: r4 },
+  { version: 5, name: 'R5 action taken report', run: r5 }
 ];
 export const DB_VERSION = STEPS.at(-1).version;
 

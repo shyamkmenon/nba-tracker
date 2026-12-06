@@ -4,7 +4,7 @@ import { fmt } from '../../../../shared/qarEval.js';
 
 let loading = null;
 /** Loads jsPDF + AutoTable once (about 400 KB, only when a PDF is wanted). */
-function loadJsPdf() {
+export function loadJsPdf() {
   if (window.jspdf?.jsPDF) return Promise.resolve(window.jspdf);
   if (!loading) {
     loading = new Promise((resolve, reject) => {
