@@ -12,7 +12,8 @@ export const ROLES = Object.freeze({
   OBE_COORDINATOR: 'obe_coordinator',
   FACULTY: 'faculty',
   LAB_INCHARGE: 'lab_incharge',
-  VIEWER: 'viewer'                   // read-only (auditor, mock NBA team)
+  AUDITOR: 'auditor',                // external QAR auditor / evaluator (R4)
+  VIEWER: 'viewer'                   // read-only (mock NBA team)
 });
 
 export const ALL_ROLES = Object.values(ROLES);

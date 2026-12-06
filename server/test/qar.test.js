@@ -68,6 +68,6 @@ test('a filled QAR: cover, evidence column, OBE tables and answers in place', as
 });
 
 test('the QAR task opens the semester QAR page', () => {
-  assert.equal(linkFor({ code: 'T23' }, { term: 'EVEN' }, { label: '2026-27' }), '/qar?term=even&cay=2026-27');
+  assert.equal(linkFor({ code: 'T23' }, { term: 'EVEN' }, { label: '2026-27' }), '/qar/report?term=even&cay=2026-27');
   assert.equal(linkFor({ code: 'T01' }, { term: 'ODD' }, {}), '');
 });

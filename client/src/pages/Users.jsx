@@ -4,7 +4,7 @@ import { useAuth } from '../auth.jsx';
 
 const ROLES = {
   superadmin: 'Super admin', dept_admin: 'Department admin (OBE)', principal: 'Principal', iqac: 'IQAC coordinator', hod: 'HoD', coordinator: 'NBA / Programme coordinator',
-  criterion_owner: 'Criterion owner', obe_coordinator: 'OBE coordinator', faculty: 'Faculty', lab_incharge: 'Lab in-charge', viewer: 'Viewer (read only)'
+  criterion_owner: 'Criterion owner', obe_coordinator: 'OBE coordinator', faculty: 'Faculty', lab_incharge: 'Lab in-charge', auditor: 'External auditor / evaluator', viewer: 'Viewer (read only)'
 };
 const DESIGNATIONS = ['Professor', 'Associate Professor', 'Assistant Professor', 'Professor of Practice', 'Other'];
 const blank = { name: '', email: '', password: '', roles: ['faculty'], duties: '', designation: 'Assistant Professor', hasPhD: false, departmentRef: '' };

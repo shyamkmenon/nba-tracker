@@ -86,6 +86,22 @@ const recordSettingSchema = new mongoose.Schema({
 }, { timestamps: true, minimize: false });
 recordSettingSchema.index({ department: 1, key: 1 }, { unique: true });
 
+// R4: a QAR evaluation (the IQAC auditor evaluation sheet) of one department, CAY and semester; by the department
+// (internal audit) or by an external auditor / evaluator. The sheet's state is kept as JSON text (its keys hold dots).
+const evaluationSchema = new mongoose.Schema({
+  department: { type: ObjectId, ref: 'Department', required: true },
+  cay: { type: String, required: true },
+  term: { type: String, enum: ['odd', 'even'], required: true },
+  kind: { type: String, enum: ['department', 'external'], required: true },
+  state: { type: String, default: '{}' },
+  status: { type: String, enum: ['draft', 'final'], default: 'draft' },
+  summary: { got: { type: Number, default: 0 }, max: { type: Number, default: 0 }, pct: { type: Number, default: 0 }, grades: { type: String, default: '' } },
+  finalisedBy: { type: ObjectId, ref: 'User', default: null }, finalisedAt: { type: Date, default: null },
+  updatedBy: { type: ObjectId, ref: 'User', default: null },
+  history: [{ at: { type: Date, default: Date.now }, by: { type: ObjectId, ref: 'User' }, action: String, note: String }]
+}, { timestamps: true });
+evaluationSchema.index({ department: 1, cay: 1, term: 1, kind: 1 }, { unique: true });
+
 const yearDataSchema = new mongoose.Schema({
   department: { type: ObjectId, ref: 'Department', required: true },
   code: { type: String, required: true },          // sub-criterion
@@ -100,4 +116,5 @@ export const NbaWorkspace = mongoose.model('NbaWorkspace', workspaceSchema, 'nba
 export const CriterionTeam = mongoose.model('CriterionTeam', teamSchema, 'criterionteams');
 export const NbaRecord = mongoose.model('NbaRecord', recordSchema, 'nbarecords');
 export const NbaRecordSetting = mongoose.model('NbaRecordSetting', recordSettingSchema, 'nbarecordsettings');
+export const QarEvaluation = mongoose.model('QarEvaluation', evaluationSchema, 'qarevaluations');
 export const NbaYearData = mongoose.model('NbaYearData', yearDataSchema, 'nbayeardata');

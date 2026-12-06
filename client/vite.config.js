@@ -6,6 +6,7 @@ export default defineConfig({
   plugins: [react()],
   server: {
     port: 5173,
+    fs: { allow: ['..'] },          // the shared calculation in ../shared
     proxy: { '/api': 'http://localhost:5000' }
   }
 });
