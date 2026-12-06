@@ -28,7 +28,8 @@ export const MENU = [
       { to: '/nba/records', label: 'Document status', hint: 'Records to keep for each P file: available, not available (reason), not set; export', also: ['/nba/records/'] },
       { to: '/nba', label: 'Criterion workspaces', hint: 'Every sub-criterion for the CAY: owner, data, expected marks, answer, evidence', also: ['/nba/'] },
       { to: '/nba/readiness', label: 'Visit readiness and SAR', hint: 'What is done and still to do in every sub-criterion; download the SAR (Word)' },
-      { to: '/qar', label: 'Semester QAR', hint: 'Fill, download and sign off the QAR of a semester (Word)' },
+      { to: '/qar', label: 'QAR evaluation', hint: 'Auditor evaluation sheet: tick records, marks, observations; PDF and Word (department or external auditor)', roles: [...REVIEWERS, 'auditor'] },
+      { to: '/qar/report', label: 'QAR document (Word)', hint: 'Fill, download and sign off the department\'s QAR document of a semester', roles: REVIEWERS },
       { to: '/criteria', label: 'NBA structure', hint: 'Criteria C1–C9, rubric parts and marks (from the master sheet)' },
       { to: '/evidence', label: 'Evidence vault', hint: 'Uploaded proofs and their verification' },
       { to: '/obe/nba', label: 'OBE tables for SAR / QAR', hint: '1.3.2, 1.4.x, 3.7.x, 3.8, 8.1.x tables', roles: [...REVIEWERS, 'criterion_owner'] }

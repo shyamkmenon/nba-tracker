@@ -1,0 +1,2209 @@
+{
+ "note": "QAR auditor evaluation sheet (UG Engineering Tier-I), from the IQAC design. kind a = marks from the records ticked (proportional, rounded to 0.5); kind e = formula / band, the evaluator enters the marks. src = the Document Tracker (data/nba_records.json) section of the item.",
+ "criteria": [
+  {
+   "crit": 1,
+   "title": "Outcome-Based Curriculum",
+   "max": 120,
+   "items": [
+    {
+     "group": true,
+     "no": "1.1",
+     "title": "Vision, Mission, Program Educational Objectives (PEOs)",
+     "max": 35
+    },
+    {
+     "no": "1.1.1",
+     "title": "State the Vision and Mission of the Institute and the Department",
+     "max": 5,
+     "parts": [
+      {
+       "text": "A. Availability of the vision and mission statements of the Department",
+       "marks": 1,
+       "p": [
+        "P.2"
+       ],
+       "records": [
+        "Institute Vision & Mission statement (approved copy)",
+        "Department Vision & Mission statement (approved copy)",
+        "Website link showing Institute and Department V&M",
+        "Photos of V&M displayed at notice boards, department, labs and classrooms",
+        "Print media copies (prospectus, syllabus book, lab manuals, course files)",
+        "Records of stakeholder awareness programs (circulars, attendance, photos)"
+       ]
+      },
+      {
+       "text": "B. Appropriateness and relevance of the Statements",
+       "marks": 2,
+       "p": [
+        "P.1"
+       ],
+       "records": [
+        "Documented process / flowchart for defining Vision & Mission",
+        "Stakeholder inputs (feedback forms, surveys)",
+        "Minutes of DAB / BoS meetings that framed and approved the statements",
+        "Justification note showing the statements meet the definitions"
+       ]
+      },
+      {
+       "text": "C. Consistency of the Department vision and mission statements with the Institute vision and mission",
+       "marks": 2,
+       "p": [
+        "P.1"
+       ],
+       "records": [
+        "Mapping matrix of Department V&M against Institute V&M",
+        "Justification for each mapping",
+        "Minutes of the meeting that reviewed consistency"
+       ]
+      }
+     ],
+     "kind": "a",
+     "src": "1.1.1",
+     "shared": false
+    },
+    {
+     "no": "1.1.2",
+     "title": "State PEOs of the Programme",
+     "max": 5,
+     "parts": [
+      {
+       "text": "Listing of the Program Educational Objectives (3 to 5) of the program under consideration and their appropriateness",
+       "marks": 5,
+       "p": [
+        "P.1"
+       ],
+       "records": [
+        "Approved PEO statements of the program",
+        "Minutes of DAB / BoS meeting approving the PEOs",
+        "Justification of appropriateness and correctness of each PEO"
+       ]
+      }
+     ],
+     "kind": "a",
+     "src": "1.1.2",
+     "shared": false
+    },
+    {
+     "no": "1.1.3",
+     "title": "Process of Defining Vision, Mission and PEOs",
+     "max": 10,
+     "parts": [
+      {
+       "text": "A. Description of the process involved in defining the Vision, Mission of the Department",
+       "marks": 6,
+       "p": [
+        "P.1"
+       ],
+       "records": [
+        "Documented process / flowchart for defining Vision & Mission",
+        "Stakeholder inputs collected (internal and external)",
+        "Minutes of DAB / BoS meetings on Vision & Mission"
+       ]
+      },
+      {
+       "text": "B. Description of the process involved in defining the PEOs of the program",
+       "marks": 4,
+       "p": [
+        "P.1"
+       ],
+       "records": [
+        "Documented process / flowchart for defining PEOs",
+        "Stakeholder survey on PEOs and analysis",
+        "Minutes of DAB / BoS meeting approving the PEOs"
+       ]
+      }
+     ],
+     "kind": "a",
+     "src": "1.1.3",
+     "shared": false
+    },
+    {
+     "no": "1.1.4",
+     "title": "Dissemination of Vision, Mission and PEOs",
+     "max": 5,
+     "parts": [
+      {
+       "text": "A. Adequacy in respect of publication & dissemination",
+       "marks": 3,
+       "p": [
+        "P.2"
+       ],
+       "records": [
+        "Website link (program page) showing V, M and PEOs",
+        "Photos of display at notice boards and HoD's chamber",
+        "Copies of department documents and course of study showing V, M and PEOs"
+       ]
+      },
+      {
+       "text": "B. Process of dissemination among stakeholders",
+       "marks": 2,
+       "p": [
+        "P.2"
+       ],
+       "records": [
+        "Documented dissemination process",
+        "Records of awareness programs (circulars, attendance, photos)",
+        "Verification of stakeholder awareness"
+       ]
+      }
+     ],
+     "kind": "a",
+     "src": "1.1.4",
+     "shared": false
+    },
+    {
+     "no": "1.1.5",
+     "title": "Mapping of PEOs with Mission",
+     "max": 10,
+     "parts": [
+      {
+       "text": "A. Preparation of a matrix of PEOs and mission statement",
+       "marks": 5,
+       "p": [
+        "P.1"
+       ],
+       "records": [
+        "PEO and Mission mapping matrix (approved)",
+        "Minutes of meeting approving the matrix"
+       ]
+      },
+      {
+       "text": "B. Consistency / justification of correlation parameters of the above matrix",
+       "marks": 5,
+       "p": [
+        "P.1"
+       ],
+       "records": [
+        "Justification for each PEO and Mission correlation"
+       ]
+      }
+     ],
+     "kind": "a",
+     "src": "1.1.5",
+     "shared": false
+    },
+    {
+     "group": true,
+     "no": "1.2",
+     "title": "Curriculum Structure and Features",
+     "max": 30
+    },
+    {
+     "no": "1.2.1",
+     "title": "State the Process for Developing / Revising the Program Curriculum",
+     "max": 10,
+     "parts": [
+      {
+       "text": "Periodic review through search conferences / curriculum development workshops, identifying job roles etc., taking into account the POs and PSOs. Involvement of the industry in this process.",
+       "marks": 10,
+       "p": [
+        "P.3"
+       ],
+       "records": [
+        "Documented curriculum development / revision process (flowchart)",
+        "Records of search conferences / curriculum development workshops",
+        "Identified job roles and skills mapped to POs / PSOs",
+        "Minutes of BoS meetings approving curriculum revision",
+        "Industry feedback on curriculum and actions taken"
+       ]
+      }
+     ],
+     "kind": "a",
+     "src": "1.2.1",
+     "shared": false
+    },
+    {
+     "no": "1.2.2",
+     "title": "Curriculum Structure",
+     "max": 10,
+     "parts": [
+      {
+       "text": "Courses required for the degree programme and distribution of learning hours assigned in terms of attaining POs and PSOs.",
+       "marks": 10,
+       "p": [
+        "P.3"
+       ],
+       "records": [
+        "Approved scheme of study and syllabus",
+        "Credit and hours calculation sheet"
+       ]
+      }
+     ],
+     "kind": "a",
+     "src": "1.2.2",
+     "shared": false
+    },
+    {
+     "no": "1.2.3",
+     "title": "Components of Curriculum",
+     "max": 5,
+     "parts": [
+      {
+       "text": "Verify curricular components for the attainment of POs and PSOs",
+       "marks": 5,
+       "p": [
+        "P.3"
+       ],
+       "records": [
+        "Component-wise credit distribution sheet",
+        "Comparison with AICTE model curriculum / university norms"
+       ]
+      }
+     ],
+     "kind": "a",
+     "src": "1.2.3",
+     "shared": false
+    },
+    {
+     "no": "1.2.4",
+     "title": "Strategies for Education Reforms",
+     "max": 5,
+     "parts": [
+      {
+       "text": "Curriculum design in terms of various educational reforms such as multidisciplinary and interdisciplinary approaches, multi-point entry/exit options, academic bank of credits, skill-based courses, and recognition of prior learning, etc.",
+       "marks": 5,
+       "p": [
+        "P.4"
+       ],
+       "records": [
+        "Action plan for NEP 2020 / state education policy and implementation status",
+        "List of multidisciplinary / interdisciplinary courses offered",
+        "Multiple entry / exit, Academic Bank of Credits and APAAR records",
+        "Skill-based courses and recognition of prior learning records"
+       ]
+      }
+     ],
+     "kind": "a",
+     "src": "1.2.4",
+     "shared": false
+    },
+    {
+     "group": true,
+     "no": "1.3",
+     "title": "PO, PSO and their Mapping with Courses",
+     "max": 20
+    },
+    {
+     "no": "1.3.1",
+     "title": "POs and PSOs",
+     "max": 5,
+     "parts": [
+      {
+       "text": "Listing of the Program Specific Outcomes (up to 3) of the program under consideration and their appropriateness",
+       "marks": 5,
+       "p": [
+        "P.1",
+        "P.2"
+       ],
+       "records": [
+        "Approved PO and PSO statements",
+        "Process for defining PSOs and stakeholder inputs",
+        "Minutes of DAB / BoS meeting approving PSOs",
+        "Evidence of publishing POs and PSOs (website, notice boards, course files)"
+       ]
+      }
+     ],
+     "kind": "a",
+     "src": "1.3.1",
+     "shared": false
+    },
+    {
+     "no": "1.3.2",
+     "title": "Mapping between the Courses and POs / PSOs",
+     "max": 15,
+     "parts": [
+      {
+       "text": "Justification of mapping between courses and POs and PSOs",
+       "marks": 15,
+       "p": [
+        "P.5"
+       ],
+       "records": [
+        "PO / PSO wise list of courses",
+        "Course to PO / PSO mapping approved by Program Assessment Committee"
+       ]
+      }
+     ],
+     "kind": "a",
+     "src": "1.3.2",
+     "shared": false
+    },
+    {
+     "group": true,
+     "no": "1.4",
+     "title": "Course Outcomes and Course Articulation Matrix",
+     "max": 30
+    },
+    {
+     "no": "1.4.1",
+     "title": "Course Outcome (Semester wise)",
+     "max": 15,
+     "parts": [
+      {
+       "text": "Availability of appropriate COs for every course",
+       "marks": 15,
+       "p": [
+        "P.5"
+       ],
+       "records": [
+        "CO statements for all courses (semester-wise)",
+        "CO review / approval record by course coordinators or Program Assessment Committee"
+       ]
+      }
+     ],
+     "kind": "a",
+     "src": "1.4.1",
+     "shared": false
+    },
+    {
+     "no": "1.4.2",
+     "title": "Course Articulation Matrix",
+     "max": 15,
+     "parts": [
+      {
+       "text": "Availability of Course Articulation Matrix and its appropriateness in terms of level of correlation",
+       "marks": 15,
+       "p": [
+        "P.5"
+       ],
+       "records": [
+        "Course articulation matrix (CO-PO / PSO) for every course",
+        "Justification for correlation levels"
+       ]
+      }
+     ],
+     "kind": "a",
+     "src": "1.4.2",
+     "shared": false
+    },
+    {
+     "no": "1.5",
+     "title": "Program Articulation Matrix",
+     "max": 5,
+     "parts": [
+      {
+       "text": "Availability of Mapping of Courses and POs / PSOs",
+       "marks": 5,
+       "p": [
+        "P.5"
+       ],
+       "records": [
+        "Program articulation matrix (Course-PO / PSO)",
+        "Relevance / justification of the program articulation matrix"
+       ]
+      }
+     ],
+     "kind": "a",
+     "src": "1.5",
+     "shared": false
+    }
+   ]
+  },
+  {
+   "crit": 2,
+   "title": "Outcome-Based Teaching & Learning",
+   "max": 120,
+   "items": [
+    {
+     "no": "2.1",
+     "title": "Describe Processes Followed to Ensure Quality of Teaching & Learning",
+     "max": 20,
+     "parts": [
+      {
+       "text": "A. Adherence to Academic Calendar",
+       "marks": 2,
+       "p": [
+        "P.14"
+       ],
+       "records": [
+        "Academic calendar (institute and department)",
+        "Course delivery plan vs actual (lesson plan adherence)",
+        "Calendar adherence report and remedial / extra classes"
+       ]
+      },
+      {
+       "text": "B. Pedagogical initiatives",
+       "marks": 5,
+       "p": [
+        "P.6"
+       ],
+       "records": [
+        "List of pedagogical initiatives with course and faculty",
+        "Evidence of initiatives (ICT tools, LMS screenshots, photos, activity sheets)",
+        "Impact analysis of pedagogical initiatives"
+       ]
+      },
+      {
+       "text": "C. Support students based on their ability",
+       "marks": 4,
+       "p": [
+        "P.6"
+       ],
+       "records": [
+        "Identification of slow and advanced learners",
+        "Methodologies to support weak students",
+        "Methodologies to encourage bright students",
+        "Impact analysis of support methodologies"
+       ]
+      },
+      {
+       "text": "D. Quality of classroom teaching",
+       "marks": 4,
+       "p": [
+        "P.6"
+       ],
+       "records": [
+        "Classroom observation / peer review records",
+        "Student feedback on classroom teaching",
+        "Classroom ambience details with photos"
+       ]
+      },
+      {
+       "text": "E. Conduct of experiments",
+       "marks": 5,
+       "p": [
+        "P.14"
+       ],
+       "records": [
+        "List of laboratory experiments for each lab course",
+        "Lab manuals and sample student record books",
+        "Lab evaluation sheets (continuous assessment)"
+       ]
+      }
+     ],
+     "kind": "a",
+     "src": "2.1",
+     "shared": false
+    },
+    {
+     "no": "2.2",
+     "title": "Quality of Student Capstone Project",
+     "max": 25,
+     "parts": [
+      {
+       "text": "A. Identification of capstone / major project and allocation of guides",
+       "marks": 5,
+       "p": [
+        "P.8"
+       ],
+       "records": [
+        "Project identification and guide allocation process",
+        "List of project batches with titles and guides"
+       ]
+      },
+      {
+       "text": "B. Types and relevance of the capstone / major project and their contribution towards the attainment of POs and PSOs",
+       "marks": 6,
+       "p": [
+        "P.8"
+       ],
+       "records": [
+        "Project classification sheet",
+        "Project to PO / PSO mapping"
+       ]
+      },
+      {
+       "text": "C. Continuous monitoring process",
+       "marks": 4,
+       "p": [
+        "P.8"
+       ],
+       "records": [
+        "Project diary / guide meeting log",
+        "Project review schedule and evaluation sheets"
+       ]
+      },
+      {
+       "text": "D. Quality of completed projects / working models / prototypes in relation to environment, sustainability, safety, ethics and cost",
+       "marks": 10,
+       "p": [
+        "P.8"
+       ],
+       "records": [
+        "Project reports and photos / videos of working models",
+        "Project quality assessment (environment, sustainability, safety, ethics, cost)",
+        "Awards, publications or patents from projects"
+       ]
+      }
+     ],
+     "kind": "a",
+     "src": "2.2",
+     "shared": false
+    },
+    {
+     "no": "2.3",
+     "title": "Internship / Industrial Training",
+     "max": 10,
+     "parts": [
+      {
+       "text": "A. Process of Internship / Industrial training for students",
+       "marks": 3,
+       "p": [
+        "P.7"
+       ],
+       "records": [
+        "Internship / industrial training policy and process",
+        "List of students with company, area and duration",
+        "Internship reports, certificates and faculty visit reports"
+       ]
+      },
+      {
+       "text": "B. Mapping of Industrial training / internships with POs and PSOs",
+       "marks": 4,
+       "p": [
+        "P.7"
+       ],
+       "records": [
+        "Internship to PO / PSO mapping"
+       ]
+      },
+      {
+       "text": "C. Student feedback on training / internships and its analysis",
+       "marks": 3,
+       "p": [
+        "P.7"
+       ],
+       "records": [
+        "Student feedback form on internships",
+        "Feedback analysis and actions taken"
+       ]
+      }
+     ],
+     "kind": "a",
+     "src": "2.3",
+     "shared": false
+    },
+    {
+     "no": "2.4",
+     "title": "Seminar and Mini / Micro Projects",
+     "max": 10,
+     "parts": [
+      {
+       "text": "A. Mapping of Seminars presented by the students with POs and PSOs",
+       "marks": 5,
+       "p": [
+        "P.8"
+       ],
+       "records": [
+        "List of seminars presented (student, topic, date)",
+        "Seminar to PO / PSO mapping and evaluation rubric"
+       ]
+      },
+      {
+       "text": "B. Mapping of the mini / micro project and their contribution with POs and PSOs",
+       "marks": 5,
+       "p": [
+        "P.8"
+       ],
+       "records": [
+        "List of mini / micro projects",
+        "Mini project to PO / PSO mapping",
+        "Mini / micro project reports"
+       ]
+      }
+     ],
+     "kind": "a",
+     "src": "2.4",
+     "shared": false
+    },
+    {
+     "no": "2.5",
+     "title": "Case Studies and Real-Life Examples",
+     "max": 10,
+     "parts": [
+      {
+       "text": "Use of case studies and real-life examples in teaching and their mapping with POs and PSOs",
+       "marks": 10,
+       "p": [
+        "P.9"
+       ],
+       "records": [
+        "List of case studies and real-life examples by course",
+        "Case study to PO / PSO mapping",
+        "Sample case study material used in class"
+       ]
+      }
+     ],
+     "kind": "a",
+     "src": "2.5",
+     "shared": false
+    },
+    {
+     "no": "2.6",
+     "title": "SWAYAM / NPTEL / MOOC / Self Learning",
+     "max": 10,
+     "parts": [
+      {
+       "text": "A. Number of students obtained MOOCs certification through platforms like SWAYAM / NPTEL, etc. and their mapping with POs and PSOs",
+       "marks": 7,
+       "p": [
+        "P.10"
+       ],
+       "records": [
+        "List of students with MOOC certifications",
+        "MOOC course to PO / PSO mapping",
+        "Copies of MOOC certificates"
+       ]
+      },
+      {
+       "text": "B. Scope for self-learning & facilities and its use",
+       "marks": 3,
+       "p": [
+        "P.10"
+       ],
+       "records": [
+        "Self-learning facilities and usage records",
+        "Evidence of self-learning (credit transfer, self-study assignments)"
+       ]
+      }
+     ],
+     "kind": "a",
+     "src": "2.6",
+     "shared": false
+    },
+    {
+     "no": "2.7",
+     "title": "Solving Complex Engineering Problems Incorporating Sustainability Goals",
+     "max": 20,
+     "parts": [
+      {
+       "text": "List of complex engineering problems from different courses / activities / mini projects, etc. along with the targeted SDGs.",
+       "marks": 20,
+       "p": [
+        "P.11"
+       ],
+       "records": [
+        "List of complex engineering problems with targeted SDGs",
+        "Solutions / reports for the complex problems",
+        "Department initiatives towards SDGs"
+       ]
+      }
+     ],
+     "kind": "a",
+     "src": "2.7",
+     "shared": false
+    },
+    {
+     "no": "2.8",
+     "title": "Steps Taken for Enhancing Industry Institute Partnerships",
+     "max": 15,
+     "parts": [
+      {
+       "text": "A. Industry involvement in the partial delivery of any regular courses for students",
+       "marks": 5,
+       "p": [
+        "P.7"
+       ],
+       "records": [
+        "Industry experts delivering parts of regular courses",
+        "MoUs with industry and activities under each"
+       ]
+      },
+      {
+       "text": "B. Industry offered courses / training",
+       "marks": 4,
+       "p": [
+        "P.7"
+       ],
+       "records": [
+        "Industry-offered courses / certification trainings"
+       ]
+      },
+      {
+       "text": "C. Industry-supported laboratories",
+       "marks": 3,
+       "p": [
+        "P.7"
+       ],
+       "records": [
+        "Industry-supported laboratories details"
+       ]
+      },
+      {
+       "text": "D. Impact analysis and actions taken thereof",
+       "marks": 3,
+       "p": [
+        "P.7"
+       ],
+       "records": [
+        "Impact analysis of industry-institute partnership and actions taken"
+       ]
+      }
+     ],
+     "kind": "a",
+     "src": "2.8",
+     "shared": false
+    }
+   ]
+  },
+  {
+   "crit": 3,
+   "title": "Outcome-Based Assessment",
+   "max": 120,
+   "items": [
+    {
+     "no": "3.1",
+     "title": "Evaluation of Continuous Assessment: Assignments, Unit Tests, Mid-Term, etc.",
+     "max": 10,
+     "parts": [
+      {
+       "text": "A. Process for setting and evaluation of internal semester question paper",
+       "marks": 2,
+       "p": [
+        "P.13"
+       ],
+       "records": [
+        "Process for internal question paper setting and evaluation",
+        "Question paper scrutiny reports and model answers"
+       ]
+      },
+      {
+       "text": "B. Quality of questions, appropriateness of mapping with the COs",
+       "marks": 3,
+       "p": [
+        "P.13"
+       ],
+       "records": [
+        "Quality analysis of internal tests and assignments"
+       ]
+      },
+      {
+       "text": "C. Assessment of COs coverage in unit tests / class tests / mid-term tests / assignments",
+       "marks": 3,
+       "p": [
+        "P.13",
+        "P.14"
+       ],
+       "records": [
+        "Question papers with CO and Bloom's level tagged for each question"
+       ]
+      },
+      {
+       "text": "D. Sharing of post evaluation feedback with students for performance improvement",
+       "marks": 2,
+       "p": [
+        "P.13"
+       ],
+       "records": [
+        "Post-evaluation feedback records (answer script distribution, discussion, remedial)"
+       ]
+      }
+     ],
+     "kind": "a",
+     "src": "3.1",
+     "shared": false
+    },
+    {
+     "no": "3.2",
+     "title": "Evaluation of Semester End Exam (SEE Question Paper)",
+     "max": 10,
+     "parts": [
+      {
+       "text": "A. Process for setting and evaluation of semester-end exam question paper",
+       "marks": 3,
+       "p": [
+        "P.13"
+       ],
+       "records": [
+        "SEE question paper setting and evaluation process"
+       ]
+      },
+      {
+       "text": "B. Quality of questions, appropriateness of mapping with the COs",
+       "marks": 5,
+       "p": [
+        "P.13"
+       ],
+       "records": [
+        "SEE question paper quality analysis (CO and Bloom's level)"
+       ]
+      },
+      {
+       "text": "C. Transparency of post evaluation process",
+       "marks": 2,
+       "p": [
+        "P.13"
+       ],
+       "records": [
+        "Post-evaluation transparency records (revaluation, photocopy, result analysis)"
+       ]
+      }
+     ],
+     "kind": "a",
+     "src": "3.2",
+     "shared": false
+    },
+    {
+     "no": "3.3",
+     "title": "Evaluation of Laboratory Work and Workshop (Continuous and SEE)",
+     "max": 10,
+     "parts": [
+      {
+       "text": "A. Evaluation of experiments conducted in workshops / laboratories",
+       "marks": 5,
+       "p": [
+        "P.14",
+        "P.13"
+       ],
+       "records": [
+        "Lab continuous assessment and SEE lab mark records"
+       ]
+      },
+      {
+       "text": "B. Use of rubrics for assessing student performance with relevance to COs / POs",
+       "marks": 5,
+       "p": [
+        "P.14",
+        "P.13"
+       ],
+       "records": [
+        "Lab assessment rubrics with CO / PO relevance",
+        "Filled rubric sheets (samples)"
+       ]
+      }
+     ],
+     "kind": "a",
+     "src": "3.3",
+     "shared": false
+    },
+    {
+     "no": "3.4",
+     "title": "Evaluation of Industrial Training / Internship (Continuous and SEE)",
+     "max": 10,
+     "parts": [
+      {
+       "text": "A. Relevance of internships / industrial training",
+       "marks": 4,
+       "p": [
+        "P.7"
+       ],
+       "records": [
+        "Relevance of internships to POs"
+       ]
+      },
+      {
+       "text": "B. Rubrics used for assessing student industrial training / internships and appropriateness of mapping with POs",
+       "marks": 6,
+       "p": [
+        "P.7"
+       ],
+       "records": [
+        "Internship assessment rubrics mapped to POs",
+        "Filled internship evaluation sheets"
+       ]
+      }
+     ],
+     "kind": "a",
+     "src": "3.4",
+     "shared": false
+    },
+    {
+     "no": "3.5",
+     "title": "Evaluation of Projects",
+     "max": 20,
+     "parts": [
+      {
+       "text": "A. Rubrics used for assessing complexity, cost, relevance to the environment, and sustainability",
+       "marks": 10,
+       "p": [
+        "P.8"
+       ],
+       "records": [
+        "Project rubrics for complexity, cost, environment and sustainability"
+       ]
+      },
+      {
+       "text": "B. Rubrics used for assessing team work, communication, and use of project management concepts",
+       "marks": 10,
+       "p": [
+        "P.8"
+       ],
+       "records": [
+        "Project rubrics for teamwork, communication and project management",
+        "Filled project evaluation sheets (individual and team)"
+       ]
+      }
+     ],
+     "kind": "a",
+     "src": "3.5",
+     "shared": false
+    },
+    {
+     "no": "3.6",
+     "title": "Evidence of Addressing Sustainable Development Goals (SDG)",
+     "max": 10,
+     "parts": [
+      {
+       "text": "Evidence of Addressing Sustainable Development Goals relevant to the program",
+       "marks": 10,
+       "p": [
+        "P.11"
+       ],
+       "records": [
+        "List of student activities / projects addressing SDGs",
+        "Evidence of SDG-related work (reports, photos, publications)"
+       ]
+      }
+     ],
+     "kind": "a",
+     "src": "3.6",
+     "shared": false
+    },
+    {
+     "group": true,
+     "no": "3.7",
+     "title": "Attainment of Course Outcomes",
+     "max": 25
+    },
+    {
+     "no": "3.7.1",
+     "title": "Describe the Assessment Tools and Processes Used to Gather the Data for the Evaluation of Course Outcome",
+     "max": 5,
+     "parts": [
+      {
+       "text": "A. List of assessment tools and processes",
+       "marks": 2
+      },
+      {
+       "text": "B. The quality / relevance of assessment tools / processes used",
+       "marks": 3
+      }
+     ],
+     "kind": "a",
+     "src": "3.7.1",
+     "shared": true,
+     "p": [
+      "P.15"
+     ],
+     "records": [
+      "List of direct and indirect CO assessment tools with weightage",
+      "CO attainment process document (data collection, verification, analysis, decision)"
+     ]
+    },
+    {
+     "no": "3.7.2",
+     "title": "Record the Attainment of Course Outcomes of all Courses with Respect to Set Attainment Levels",
+     "max": 20,
+     "parts": [
+      {
+       "text": "Verification of attainment levels as per the benchmark set for COs of all courses",
+       "marks": 20,
+       "p": [
+        "P.15"
+       ],
+       "records": [
+        "Methodology for setting CO target / attainment levels",
+        "CO attainment calculation for all courses",
+        "Detailed CO attainment file for one course per year of study"
+       ]
+      }
+     ],
+     "kind": "a",
+     "src": "3.7.2",
+     "shared": false
+    },
+    {
+     "group": true,
+     "no": "3.8",
+     "title": "Attainment of Program Outcomes and Program Specific Outcomes",
+     "max": 25
+    },
+    {
+     "no": "3.8.1",
+     "title": "Provide Results of Evaluation of Each PO & PSO",
+     "max": 25,
+     "parts": [
+      {
+       "text": "A. Verification of documents, results and the level of attainment of each PO / PSO",
+       "marks": 10
+      },
+      {
+       "text": "B. Assessment of overall levels of attainment",
+       "marks": 15
+      }
+     ],
+     "kind": "a",
+     "src": "3.8",
+     "shared": true,
+     "p": [
+      "P.12"
+     ],
+     "records": [
+      "Direct PO / PSO attainment calculation",
+      "Indirect assessment surveys (exit, alumni, employer) with forms and analysis",
+      "Overall PO / PSO attainment and actions taken"
+     ]
+    }
+   ]
+  },
+  {
+   "crit": 4,
+   "title": "Students' Performance",
+   "max": 120,
+   "items": [
+    {
+     "no": "4.1",
+     "title": "Enrolment Ratio in the First Year",
+     "max": 20,
+     "parts": [
+      {
+       "text": "Average enrolment ratio ER = (N1+N4)/N over CAY, CAYm1, CAYm2: >=90% (20), >=80% (17), >=70% (14), >=60% (11), >=50% (08), >=40% (05), otherwise 0",
+       "marks": 20,
+       "p": [
+        "P.16"
+       ],
+       "records": [
+        "Quota-wise seats filled for 3 years",
+        "Quality of admitted students (ranks and percentage of marks)",
+        "Enrolment ratio calculation sheet"
+       ]
+      }
+     ],
+     "kind": "e",
+     "src": "4.1",
+     "shared": false
+    },
+    {
+     "no": "4.2",
+     "title": "Success Rate of the Students in the Stipulated Period of the Program",
+     "max": 15,
+     "parts": [
+      {
+       "text": "Success Rate SR = (B/A)*100; SR Points = 1.5 * (Average SR/10). Average SR = mean of SR for the past three batches (LYG, LYGm1, LYGm2)",
+       "marks": 15,
+       "p": [
+        "P.17"
+       ],
+       "records": [
+        "Batch-wise admission and graduation lists",
+        "University results / degree completion records"
+       ]
+      }
+     ],
+     "kind": "e",
+     "src": "4.2",
+     "shared": false
+    },
+    {
+     "no": "4.3",
+     "title": "Academic Performance of the First Year Students of the Program",
+     "max": 10,
+     "parts": [
+      {
+       "text": "Academic Performance = Average API, where API = (mean 1st-year GPA of successful students on a 10-point scale, or mean % / 10) x (successful students / students appeared). Successful students are those who have proceeded to the 2nd year.",
+       "marks": 10,
+       "p": [
+        "P.17"
+       ],
+       "records": [
+        "First-year result sheets and API calculation"
+       ]
+      }
+     ],
+     "kind": "e",
+     "src": "4.3",
+     "shared": false
+    },
+    {
+     "no": "4.4",
+     "title": "Academic Performance of the Second Year Students of the Program",
+     "max": 10,
+     "parts": [
+      {
+       "text": "Academic Performance = Average API, where API = (mean 2nd-year GPA of successful students on a 10-point scale, or mean % / 10) x (successful students / students appeared). Successful students are those who have proceeded to the 3rd year.",
+       "marks": 10,
+       "p": [
+        "P.17"
+       ],
+       "records": [
+        "Second-year result sheets and API calculation"
+       ]
+      }
+     ],
+     "kind": "e",
+     "src": "4.4",
+     "shared": false
+    },
+    {
+     "no": "4.5",
+     "title": "Academic Performance of the Third Year Students of the Program",
+     "max": 10,
+     "parts": [
+      {
+       "text": "Academic Performance = Average API, where API = (mean 3rd-year GPA of successful students on a 10-point scale, or mean % / 10) x (successful students / students appeared). Successful students are those who have proceeded to the 4th year.",
+       "marks": 10,
+       "p": [
+        "P.17"
+       ],
+       "records": [
+        "Third-year result sheets and API calculation"
+       ]
+      }
+     ],
+     "kind": "e",
+     "src": "4.5",
+     "shared": false
+    },
+    {
+     "no": "4.6",
+     "title": "Placement, Higher Studies and Entrepreneurship",
+     "max": 30,
+     "parts": [
+      {
+       "text": "Assessment Points = 0.3 x Average Placement Index (P); P = ((X+Y+Z)/FS) x 100, where X = placed, Y = higher studies, Z = entrepreneurship, FS = final year students",
+       "marks": 30,
+       "p": [
+        "P.18"
+       ],
+       "records": [
+        "Placement list with offer letters",
+        "Higher studies admission proofs",
+        "Entrepreneurship evidence (registration, GST, incubation)"
+       ]
+      }
+     ],
+     "kind": "e",
+     "src": "4.6",
+     "shared": false
+    },
+    {
+     "group": true,
+     "no": "4.7",
+     "title": "Professional Activities",
+     "max": 25
+    },
+    {
+     "no": "4.7.1",
+     "title": "Professional Societies / Bodies, Chapters, Clubs, and Professional Engineering Events Organized",
+     "max": 5,
+     "parts": [
+      {
+       "text": "A. Availability and number of activities organized through professional societies / chapters / clubs",
+       "marks": 2
+      },
+      {
+       "text": "B. Number and quality of engineering events organized at the Institute, categorized by level (National / International)",
+       "marks": 3
+      }
+     ],
+     "kind": "a",
+     "src": "4.7.1",
+     "shared": true,
+     "p": [
+      "P.19"
+     ],
+     "records": [
+      "Society / chapter registration and membership proofs",
+      "Event reports (brochure, attendance, photos)"
+     ]
+    },
+    {
+     "no": "4.7.2",
+     "title": "Student's Participations in Professional Events (at other institutions)",
+     "max": 10,
+     "parts": [
+      {
+       "text": "A. No. of students participated in the state level events",
+       "marks": 3
+      },
+      {
+       "text": "B. No. of students participated in the national level / international events",
+       "marks": 3
+      },
+      {
+       "text": "C. Number of students received prizes / awards in such events",
+       "marks": 4
+      }
+     ],
+     "kind": "e",
+     "src": "4.7.2",
+     "shared": true,
+     "p": [
+      "P.20"
+     ],
+     "records": [
+      "Participation certificates and award proofs"
+     ]
+    },
+    {
+     "no": "4.7.3",
+     "title": "Publication of Journals, Magazines, Newsletters, etc. in the Department",
+     "max": 5,
+     "parts": [
+      {
+       "text": "A. Quality and relevance of the contents and print material / e-format",
+       "marks": 3
+      },
+      {
+       "text": "B. Student involvement in publication of journals, magazines, newsletters",
+       "marks": 2
+      }
+     ],
+     "kind": "a",
+     "src": "4.7.3",
+     "shared": true,
+     "p": [
+      "P.20"
+     ],
+     "records": [
+      "Copies of magazines / newsletters / journals"
+     ]
+    },
+    {
+     "no": "4.7.4",
+     "title": "Student Publications",
+     "max": 5,
+     "parts": [
+      {
+       "text": "A. No. of journal papers published by students during the assessment period",
+       "marks": 2
+      },
+      {
+       "text": "B. No. of conference papers published by students during the assessment period",
+       "marks": 2
+      },
+      {
+       "text": "C. No. of student publications that received prizes / awards during the assessment period",
+       "marks": 1
+      }
+     ],
+     "kind": "e",
+     "src": "4.7.4",
+     "shared": true,
+     "p": [
+      "P.20"
+     ],
+     "records": [
+      "First page of each student publication"
+     ]
+    }
+   ]
+  },
+  {
+   "crit": 5,
+   "title": "Faculty Information",
+   "max": 100,
+   "items": [
+    {
+     "no": "5.1",
+     "title": "Student-Faculty Ratio (SFR) (excluding first year faculty with 100% first-year teaching load)",
+     "max": 30,
+     "parts": [
+      {
+       "text": "Average SFR: < 15 (30), < 17 (27), < 19 (24), < 21 (21), < 23 (18), < 25 (15), > 25 (00)",
+       "marks": 30,
+       "p": [
+        "P.21"
+       ],
+       "records": [
+        "Student strength data (program and year-wise)",
+        "Faculty list (department and allied) for each year",
+        "SFR calculation sheet"
+       ]
+      }
+     ],
+     "kind": "e",
+     "src": "5.1",
+     "shared": false
+    },
+    {
+     "no": "5.2",
+     "title": "Faculty Qualification",
+     "max": 25,
+     "parts": [
+      {
+       "text": "FQI = 2.5 x [(10X + 4Y) / RF], X = faculty with Ph.D., Y = faculty with M.Tech / ME, RF = S/20",
+       "marks": 25,
+       "p": [
+        "P.21"
+       ],
+       "records": [
+        "Ph.D. and M.Tech / ME degree certificates",
+        "FQI calculation sheet"
+       ]
+      }
+     ],
+     "kind": "e",
+     "src": "5.2",
+     "shared": false
+    },
+    {
+     "no": "5.3",
+     "title": "Faculty Cadre Proportion",
+     "max": 25,
+     "parts": [
+      {
+       "text": "Cadre Proportion Marks = (AF1/RF1 + AF2x0.6/RF2 + AF3x0.4/RF3) x 12.5; zero if AF1 = AF2 = 0; limited to 25",
+       "marks": 25,
+       "p": [
+        "P.21"
+       ],
+       "records": [
+        "Appointment / promotion orders by cadre",
+        "Cadre-wise qualification and experience as per AICTE / UGC norms"
+       ]
+      }
+     ],
+     "kind": "e",
+     "src": "5.3",
+     "shared": false
+    },
+    {
+     "no": "5.4",
+     "title": "Visiting / Adjunct Faculty / Professor of Practice",
+     "max": 10,
+     "parts": [
+      {
+       "text": "A. Provision of visiting or adjunct faculty / emeritus professor / professor of practice, etc.",
+       "marks": 1
+      },
+      {
+       "text": "B. Minimum 50 cumulative hours per year interaction (3 marks per year, 3 x 3 = 09)",
+       "marks": 9
+      }
+     ],
+     "kind": "e",
+     "src": "5.4",
+     "shared": true,
+     "p": [
+      "P.21"
+     ],
+     "records": [
+      "Appointment letters of visiting / adjunct faculty",
+      "Hours handled records (timetable / attendance)"
+     ]
+    },
+    {
+     "no": "5.5",
+     "title": "Faculty Retention (only Department faculty)",
+     "max": 10,
+     "parts": [
+      {
+       "text": "FR = (((A x 0) + (B x 1) + (C x 2) + (D x 3) + (E x 4)) / RF) x 2.50, points limited to 10; RF = DS/20",
+       "marks": 10,
+       "p": [
+        "P.21"
+       ],
+       "records": [
+        "Faculty joining dates and experience list",
+        "Faculty resignation / leaving records"
+       ]
+      }
+     ],
+     "kind": "e",
+     "src": "5.5",
+     "shared": false
+    }
+   ]
+  },
+  {
+   "crit": 6,
+   "title": "Faculty Contributions",
+   "max": 120,
+   "items": [
+    {
+     "group": true,
+     "no": "6.1",
+     "title": "Professional Development Activities",
+     "max": 60
+    },
+    {
+     "no": "6.1.1",
+     "title": "Memberships in Profession Societies at National / International Levels",
+     "max": 5,
+     "parts": [
+      {
+       "text": "Faculty members who have active recognized professional memberships and their positions and contributions to professional societies during the assessment period",
+       "marks": 5,
+       "p": [
+        "P.22"
+       ],
+       "records": [
+        "Membership certificates / cards"
+       ]
+      }
+     ],
+     "kind": "a",
+     "src": "6.1.1",
+     "shared": false
+    },
+    {
+     "group": true,
+     "no": "6.1.2",
+     "title": "Faculty as Resource Persons or Participants in STTPs / FDPs",
+     "max": 10
+    },
+    {
+     "no": "6.1.2.1",
+     "title": "Faculty as Resource Persons in STTPs / FDPs",
+     "max": 5,
+     "parts": [
+      {
+       "text": "Average of more than 3 faculty members served as resource persons in STTPs / FDPs during the assessment period (05); more than 2 and less than 3 (02)",
+       "marks": 5,
+       "p": [
+        "P.22"
+       ],
+       "records": [
+        "Invitation letters / certificates as resource person"
+       ]
+      }
+     ],
+     "kind": "e",
+     "src": "6.1.2.1",
+     "shared": false
+    },
+    {
+     "no": "6.1.2.2",
+     "title": "Faculty Members' Participation in STTPs / FDPs",
+     "max": 5,
+     "parts": [
+      {
+       "text": "2 to 5 days FDP: 3 points; > 5 days: 5 points (max 5 per faculty). AP = sum of scores / (0.5 x RF), RF = DS/20; average of last three years from CAYm1 (limited to 05)",
+       "marks": 5,
+       "p": [
+        "P.22"
+       ],
+       "records": [
+        "Participation certificates of STTPs / FDPs / NPTEL training"
+       ]
+      }
+     ],
+     "kind": "e",
+     "src": "6.1.2.2",
+     "shared": false
+    },
+    {
+     "no": "6.1.3",
+     "title": "Faculty Contribution in Development of SWAYAM MOOCs and other E-Content",
+     "max": 7,
+     "parts": [
+      {
+       "text": "A. Faculty member(s) involvement in developing SWAYAM MOOCs",
+       "marks": 4
+      },
+      {
+       "text": "B. Involvement of faculty members in developing E-Content",
+       "marks": 3
+      }
+     ],
+     "kind": "a",
+     "src": "6.1.3",
+     "shared": true,
+     "p": [
+      "P.22"
+     ],
+     "records": [
+      "Course links and proof of development (SWAYAM / other platforms)"
+     ]
+    },
+    {
+     "no": "6.1.4",
+     "title": "Faculty Certification of MOOCs through SWAYAM, etc.",
+     "max": 8,
+     "parts": [
+      {
+       "text": "% of available faculty with MOOC certification during the assessment period: > 30% (06-08), > 20% and < 30% (03-05), < 20% (00-02)",
+       "marks": 8,
+       "p": [
+        "P.22"
+       ],
+       "records": [
+        "MOOC certificates of faculty"
+       ]
+      }
+     ],
+     "kind": "e",
+     "src": "6.1.4",
+     "shared": false
+    },
+    {
+     "no": "6.1.5",
+     "title": "FDP / STTP Organized by Department Faculty",
+     "max": 10,
+     "parts": [
+      {
+       "text": "Minimum duration 5 days. 2 points per FDP / STTP, maximum 4 marks per assessment year and a total maximum of 10 marks",
+       "marks": 10,
+       "p": [
+        "P.22"
+       ],
+       "records": [
+        "Brochures, attendance sheets and reports of FDPs / STTPs"
+       ]
+      }
+     ],
+     "kind": "e",
+     "src": "6.1.5",
+     "shared": false
+    },
+    {
+     "no": "6.1.6",
+     "title": "Faculty Support in Student Innovative Projects",
+     "max": 10,
+     "parts": [
+      {
+       "text": "% of faculty supporting as mentor / facilitator in student innovation projects (hackathons, codeathons, ideathons, open research etc.): > 30% (07-10), > 20% and < 30% (04-06), < 20% (00-03)",
+       "marks": 10,
+       "p": [
+        "P.23"
+       ],
+       "records": [
+        "Proof of faculty support (event certificates, guide letters)"
+       ]
+      }
+     ],
+     "kind": "e",
+     "src": "6.1.6",
+     "shared": false
+    },
+    {
+     "no": "6.1.7",
+     "title": "Faculty Internship / Training / Collaboration with Industry",
+     "max": 10,
+     "parts": [
+      {
+       "text": "% of faculty who have undergone internships / trainings / collaboration with industry during the assessment period: > 30% (07-10), > 20% and < 30% (04-06), < 20% (00-03)",
+       "marks": 10,
+       "p": [
+        "P.23"
+       ],
+       "records": [
+        "Certificates / letters of faculty internship or collaboration",
+        "Outcome report of each internship / collaboration"
+       ]
+      }
+     ],
+     "kind": "e",
+     "src": "6.1.7",
+     "shared": false
+    },
+    {
+     "group": true,
+     "no": "6.2",
+     "title": "Research and Development Activities",
+     "max": 60
+    },
+    {
+     "no": "6.2.1",
+     "title": "Academic Research",
+     "max": 10,
+     "parts": [
+      {
+       "text": "A. No. of Publications",
+       "marks": 4
+      },
+      {
+       "text": "B. Quality of publications",
+       "marks": 6
+      }
+     ],
+     "kind": "e",
+     "src": "6.2.1",
+     "shared": true,
+     "p": [
+      "P.24"
+     ],
+     "records": [
+      "List of publications with first page / DOI"
+     ]
+    },
+    {
+     "no": "6.2.2",
+     "title": "Ph.D. Student Details",
+     "max": 5,
+     "parts": [
+      {
+       "text": "A. No. of students enrolled for Ph.D. degree in the Department during the assessment period",
+       "marks": 2
+      },
+      {
+       "text": "B. No. of Ph.D. graduated in the Department during the assessment period",
+       "marks": 3
+      }
+     ],
+     "kind": "e",
+     "src": "6.2.2",
+     "shared": true,
+     "p": [
+      "P.24"
+     ],
+     "records": [
+      "Ph.D. enrolment and award letters"
+     ]
+    },
+    {
+     "no": "6.2.3",
+     "title": "Development Activities",
+     "max": 10,
+     "parts": [
+      {
+       "text": "A. Patents granted during the assessment period",
+       "marks": 4
+      },
+      {
+       "text": "B. Patents published during the assessment period",
+       "marks": 3
+      },
+      {
+       "text": "C. Working models and prototypes developed during the assessment period",
+       "marks": 3
+      }
+     ],
+     "kind": "e",
+     "src": "6.2.3",
+     "shared": true,
+     "p": [
+      "P.24"
+     ],
+     "records": [
+      "Working models / prototypes developed by faculty (photos, reports)",
+      "Patent proofs (filing / publication / grant)"
+     ]
+    },
+    {
+     "no": "6.2.4",
+     "title": "Sponsored Research Project",
+     "max": 15,
+     "parts": [
+      {
+       "text": "Funded research from external sources, cumulative CAYm1-CAYm3: > 20 Lacs (15), 16-20 (12), 12-16 (9), 8-12 (6), 4-8 (3), 1-4 (1), < 1 Lac (0)",
+       "marks": 15,
+       "p": [
+        "P.24"
+       ],
+       "records": [
+        "Sanction letters of sponsored projects",
+        "Utilization certificates / progress reports"
+       ]
+      }
+     ],
+     "kind": "e",
+     "src": "6.2.4",
+     "shared": false
+    },
+    {
+     "no": "6.2.5",
+     "title": "Consultancy Work",
+     "max": 15,
+     "parts": [
+      {
+       "text": "Consultancy from external sources, cumulative CAYm1-CAYm3: > 20 Lacs (15), 16-20 (12), 12-16 (9), 8-12 (6), 4-8 (3), 1-4 (1), < 1 Lac (0)",
+       "marks": 15,
+       "p": [
+        "P.24"
+       ],
+       "records": [
+        "Consultancy work orders and payment receipts"
+       ]
+      }
+     ],
+     "kind": "e",
+     "src": "6.2.5",
+     "shared": false
+    },
+    {
+     "no": "6.2.6",
+     "title": "Institution Seed Money or Internal Research Grant to its Faculty for Research Work",
+     "max": 5,
+     "parts": [
+      {
+       "text": "A. Amount received, cumulative CAYm1-CAYm3: > 6 Lacs (3), 4-6 (2), 2-4 (1), < 1 Lac (0)",
+       "marks": 3
+      },
+      {
+       "text": "B. Amount utilized",
+       "marks": 2
+      }
+     ],
+     "kind": "e",
+     "src": "6.2.6",
+     "shared": true,
+     "p": [
+      "P.24"
+     ],
+     "records": [
+      "Seed money sanction letters",
+      "Outcome reports of seed money projects"
+     ]
+    }
+   ]
+  },
+  {
+   "crit": 7,
+   "title": "Facilities & Technical Support",
+   "max": 100,
+   "items": [
+    {
+     "no": "7.1",
+     "title": "Adequate and Well-Equipped Laboratories, and Technical Manpower",
+     "max": 40,
+     "parts": [
+      {
+       "text": "A. Adequate and well-equipped laboratories to run the program",
+       "marks": 15
+      },
+      {
+       "text": "B. Quality of instruments",
+       "marks": 5
+      },
+      {
+       "text": "C. Utilization",
+       "marks": 10
+      },
+      {
+       "text": "D. Availability of adequate and qualified technical supporting staff",
+       "marks": 10
+      }
+     ],
+     "kind": "a",
+     "src": "7.1",
+     "shared": true,
+     "p": [
+      "P.25",
+      "P.27"
+     ],
+     "records": [
+      "Lab list with equipment stock register",
+      "Lab timetable / weekly utilization",
+      "Technical staff appointment letters, qualifications and skill upgrades"
+     ]
+    },
+    {
+     "no": "7.2",
+     "title": "Additional Facilities Created for Improving the Quality of Learning Experience in Laboratories",
+     "max": 20,
+     "parts": [
+      {
+       "text": "A. Availability and relevance of additional facilities",
+       "marks": 10
+      },
+      {
+       "text": "B. Utilization and effectiveness of facilities",
+       "marks": 5
+      },
+      {
+       "text": "C. Relevance to POs / PSOs",
+       "marks": 5
+      }
+     ],
+     "kind": "a",
+     "src": "7.2",
+     "shared": true,
+     "p": [
+      "P.25"
+     ],
+     "records": [
+      "Details and utilization logs of additional facilities",
+      "Relevance of additional facilities to POs / PSOs"
+     ]
+    },
+    {
+     "no": "7.3",
+     "title": "Maintenance of Laboratories and Overall Ambiance",
+     "max": 10,
+     "parts": [
+      {
+       "text": "A. Maintenance policy",
+       "marks": 2,
+       "p": [
+        "P.26"
+       ],
+       "records": [
+        "Lab maintenance policy"
+       ]
+      },
+      {
+       "text": "B. Corrective & preventive maintenance",
+       "marks": 3,
+       "p": [
+        "P.26"
+       ],
+       "records": [
+        "Preventive maintenance schedule and log",
+        "Breakdown / corrective maintenance register and AMC records"
+       ]
+      },
+      {
+       "text": "C. Overall ambience",
+       "marks": 5,
+       "p": [
+        "P.26"
+       ],
+       "records": [
+        "Photos of labs showing ambience (layout, cleanliness, lighting, ventilation)"
+       ]
+      }
+     ],
+     "kind": "a",
+     "src": "7.3",
+     "shared": false
+    },
+    {
+     "no": "7.4",
+     "title": "Safety Measures in Laboratories",
+     "max": 10,
+     "parts": [
+      {
+       "text": "A. Basic safety measures",
+       "marks": 4,
+       "p": [
+        "P.26"
+       ],
+       "records": [
+        "Dos and don'ts and dress code displayed in labs (photos)",
+        "Emergency protocols, first aid kits and safety drills records"
+       ]
+      },
+      {
+       "text": "B. Lab specific safety measure",
+       "marks": 6,
+       "p": [
+        "P.26"
+       ],
+       "records": [
+        "Lab-specific safety equipment list with photos",
+        "Fire extinguisher inspection and refilling records"
+       ]
+      }
+     ],
+     "kind": "a",
+     "src": "7.4",
+     "shared": false
+    },
+    {
+     "no": "7.5",
+     "title": "Project Laboratory / Research Laboratory / Centre of Excellence",
+     "max": 20,
+     "parts": [
+      {
+       "text": "A. Availability of project laboratories / research laboratories",
+       "marks": 5,
+       "p": [
+        "P.25"
+       ],
+       "records": [
+        "Project / research lab details (equipment, area, in-charge)"
+       ]
+      },
+      {
+       "text": "B. Availability of Centre of excellence",
+       "marks": 5,
+       "p": [
+        "P.25"
+       ],
+       "records": [
+        "Centre of Excellence details (partner, facilities, objectives)"
+       ]
+      },
+      {
+       "text": "C. Utilization of project laboratories / research laboratory / Centre of excellence",
+       "marks": 5,
+       "p": [
+        "P.25"
+       ],
+       "records": [
+        "Utilization logs (projects, research work, users)"
+       ]
+      },
+      {
+       "text": "D. Relevance to POs / PSOs",
+       "marks": 5,
+       "p": [
+        "P.25"
+       ],
+       "records": [
+        "Relevance of project labs / CoE to POs / PSOs"
+       ]
+      }
+     ],
+     "kind": "a",
+     "src": "7.5",
+     "shared": false
+    }
+   ]
+  },
+  {
+   "crit": 8,
+   "title": "Continuous Improvement",
+   "max": 80,
+   "items": [
+    {
+     "group": true,
+     "no": "8.1",
+     "title": "Actions Taken Based on the Results of Evaluation of the COs, POs, and PSOs",
+     "max": 40
+    },
+    {
+     "no": "8.1.1",
+     "title": "Actions Taken Based on the Results of Evaluation of the COs Attainment",
+     "max": 20,
+     "parts": [
+      {
+       "text": "A. Documentary evidences of identification of gaps in COs attainment",
+       "marks": 5
+      },
+      {
+       "text": "B. Plan of action to bridge the gaps / Improvement",
+       "marks": 5
+      },
+      {
+       "text": "C. Implementation",
+       "marks": 10
+      }
+     ],
+     "kind": "a",
+     "src": "8.1.1",
+     "shared": true,
+     "p": [
+      "P.15"
+     ],
+     "records": [
+      "CO gap analysis for core courses (CAY)",
+      "Actions taken for each CO gap with evidence"
+     ]
+    },
+    {
+     "no": "8.1.2",
+     "title": "Actions Taken Based on the Results of Evaluation of the POs / PSOs Attainment",
+     "max": 20,
+     "parts": [
+      {
+       "text": "A. Documentary evidences of identification of gaps in POs / PSOs attainment",
+       "marks": 5
+      },
+      {
+       "text": "B. Plan of action to bridge the gaps / Improvement",
+       "marks": 5
+      },
+      {
+       "text": "C. Implementation",
+       "marks": 10
+      }
+     ],
+     "kind": "a",
+     "src": "8.1.2",
+     "shared": true,
+     "p": [
+      "P.12"
+     ],
+     "records": [
+      "PO / PSO gap analysis (CAY)",
+      "Actions taken for each PO / PSO gap with evidence"
+     ]
+    },
+    {
+     "no": "8.2",
+     "title": "Academic Audit and Actions Taken thereof during the Period of Assessment",
+     "max": 15,
+     "parts": [
+      {
+       "text": "A. Availability of external academic audit process",
+       "marks": 2,
+       "p": [
+        "P.28"
+       ],
+       "records": [
+        "Academic audit policy / process document",
+        "External audit reports"
+       ]
+      },
+      {
+       "text": "B. Plan of action to address the recommendation",
+       "marks": 3,
+       "p": [
+        "P.28"
+       ],
+       "records": [
+        "Action plan for audit recommendations"
+       ]
+      },
+      {
+       "text": "C. Record of actions / corrective measures taken during the assessment period",
+       "marks": 10,
+       "p": [
+        "P.28"
+       ],
+       "records": [
+        "Action taken report with evidence and effectiveness"
+       ]
+      }
+     ],
+     "kind": "a",
+     "src": "8.2",
+     "shared": false
+    },
+    {
+     "no": "8.3",
+     "title": "Improvement in Faculty Qualification / Contribution",
+     "max": 15,
+     "parts": [
+      {
+       "text": "A. Improvement in the no. of faculty with Ph.D. (avg over 3 years vs required: > 60% (06), > 40% (04), > 20% (02))",
+       "marks": 6
+      },
+      {
+       "text": "B. Improvement in the no. of publications in peer reviewed journals",
+       "marks": 6
+      },
+      {
+       "text": "C. Improvement in the no. of publications in conferences",
+       "marks": 3
+      }
+     ],
+     "kind": "e",
+     "src": "8.3",
+     "shared": true,
+     "p": [
+      "P.28"
+     ],
+     "records": [
+      "Ph.D. certificates of faculty (new in CAY)",
+      "Publication list for CAY and CAYm1"
+     ]
+    },
+    {
+     "no": "8.4",
+     "title": "Improvement in Academic Performance",
+     "max": 10,
+     "parts": [
+      {
+       "text": "A. Academic Performance Index (API) of the First-Year Students in the Program",
+       "marks": 3
+      },
+      {
+       "text": "B. Academic Performance Index (API) of the Second-Year Students in the Program",
+       "marks": 3
+      },
+      {
+       "text": "C. Academic Performance Index (API) of the Third Year Students in the Program",
+       "marks": 4
+      }
+     ],
+     "kind": "e",
+     "src": "8.4",
+     "shared": true,
+     "p": [
+      "P.17"
+     ],
+     "records": [
+      "API comparison sheet (CAY vs CAYm1)",
+      "Initiatives taken to improve academic performance"
+     ]
+    }
+   ]
+  },
+  {
+   "crit": 9,
+   "title": "Student Support System & Governance",
+   "max": 20,
+   "items": [
+    {
+     "no": "9.1",
+     "title": "Mentoring System",
+     "max": 5,
+     "parts": [
+      {
+       "text": "Faculty members acting as mentors: > 90% (05), > 80% to < 90% (04), > 70% to < 80% (03), > 60% to < 70% (02), > 50% to < 60% (01), < 50% (00). Types of mentoring, number of mentors, students per mentor, frequency of meeting, implementation, effectiveness through impact studies, senior-junior mentoring.",
+       "marks": 5
+      }
+     ],
+     "kind": "e",
+     "src": "9.1",
+     "shared": true,
+     "p": [
+      "I.2"
+     ],
+     "records": [
+      "Mentoring policy / guidelines",
+      "Mentor-mentee allocation list",
+      "Sample mentor / proctor diaries and meeting records",
+      "Impact study of the mentoring system",
+      "Senior-junior mentoring records"
+     ]
+    },
+    {
+     "no": "9.2",
+     "title": "Feedback on Teaching and Learning Process and Corrective Measures Taken, if any",
+     "max": 5,
+     "parts": [
+      {
+       "text": "A. Mentoring system implementation (feedback questionnaire, collection process, analysis)",
+       "marks": 2
+      },
+      {
+       "text": "B. Effectiveness (actions taken and their effectiveness)",
+       "marks": 3
+      }
+     ],
+     "kind": "a",
+     "src": "9.2",
+     "shared": true,
+     "p": [
+      "I.3"
+     ],
+     "records": [
+      "Feedback questionnaire",
+      "Feedback collection and analysis report",
+      "Corrective measures taken and their effectiveness"
+     ]
+    },
+    {
+     "no": "9.3",
+     "title": "Program Specific Budget Allocation, Utilization",
+     "max": 5,
+     "parts": [
+      {
+       "text": "Total budget at program level (CFY, CFYm1): demanded, allocated, actual expenditure, % spent, expenditure per student; justification and process of budgeting",
+       "marks": 5,
+       "p": [
+        "I.7"
+       ],
+       "records": [
+        "Budget proposal (demanded) and allocation letter",
+        "Expenditure statements with bills / vouchers",
+        "Audited statement of accounts (CA)",
+        "Justification and process of budgeting"
+       ]
+      }
+     ],
+     "kind": "a",
+     "src": "9.3",
+     "shared": false
+    },
+    {
+     "no": "9.14",
+     "title": "Outreach Activities",
+     "max": 5,
+     "parts": [
+      {
+       "text": "A. Initiatives taken towards outreach activities, social internships",
+       "marks": 2,
+       "p": [
+        "I.10"
+       ],
+       "records": [
+        "List of outreach activities (NSS, Unnat Bharat Abhiyan, community programs)",
+        "Social internship records"
+       ]
+      },
+      {
+       "text": "B. Society connect activities undertaken by the students with achievements",
+       "marks": 3,
+       "p": [
+        "I.10"
+       ],
+       "records": [
+        "Society connect activities with achievements (reports, photos, awards)"
+       ]
+      }
+     ],
+     "kind": "a",
+     "src": "9.14",
+     "shared": false
+    }
+   ]
+  }
+ ]
+}

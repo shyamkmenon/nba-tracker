@@ -51,7 +51,7 @@ export function dueDatesFor(template, semester, academicYear) {
 
 /** The page a task opens: the semester QAR (T23), the faculty semester report (T32); none otherwise. */
 export function linkFor(template, semester, academicYear) {
-  const page = { T23: '/qar', T32: '/my-report' }[template.code];
+  const page = { T23: '/qar/report', T32: '/my-report' }[template.code];
   if (!page) return '';
   const term = String(semester.term || '').toLowerCase() === 'even' ? 'even' : 'odd';
   return `${page}?term=${term}${academicYear?.label ? `&cay=${encodeURIComponent(academicYear.label)}` : ''}`;

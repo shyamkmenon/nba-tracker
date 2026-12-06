@@ -269,3 +269,69 @@ td { padding: 12px 16px; border-top: 1px solid var(--line-2); vertical-align: to
 .rec-status.rec-no { background: #fde8e8; color: var(--bad); font-weight: 600; }
 .rec-why { font-size: 12px; color: var(--bad); font-weight: 600; display: flex; flex-direction: column; gap: 3px; }
 .rec-why textarea { width: 100%; border-color: var(--bad); }
+
+/* R4: QAR evaluation sheet (from the IQAC design) */
+.qe { --q-ink:#1d2433; --q-muted:#5b6475; --q-line:#b9c0cc; --q-head:#1f3a5f; --q-soft:#eef2f8; --q-ok:#1e7a46; --q-bad:#b3261e; color: var(--q-ink); }
+.qe .q-top { display:flex; justify-content:space-between; gap:16px; border-bottom:3px solid var(--q-head); padding-bottom:10px; flex-wrap:wrap; }
+.qe h1 { margin:0; font-size:21px; color:var(--q-head); }
+.qe .q-sub { margin:3px 0 0; color:var(--q-muted); font-size:13.5px; }
+.qe .q-note { font-size:12.5px; color:var(--q-muted); margin:6px 0 0; line-height:1.45; }
+.qe .q-tabs { display:flex; gap:4px; flex-wrap:wrap; margin:14px 0 0; border-bottom:2px solid var(--q-head); }
+.qe .q-tab { background:var(--q-soft); color:var(--q-head); border:1px solid var(--q-line); border-bottom:none; border-radius:6px 6px 0 0; padding:6px 11px; font-size:13px; cursor:pointer; text-align:left; }
+.qe .q-tab small { display:block; font-size:11px; color:var(--q-muted); }
+.qe .q-tab.on { background:var(--q-head); color:#fff; } .qe .q-tab.on small { color:#cfd9e8; }
+.qe h2 { font-size:17px; margin:14px 0 8px; color:var(--q-head); }
+.qe h3 { font-size:14px; margin:18px 0 8px; text-transform:uppercase; letter-spacing:.3px; }
+.qe table.sh { width:100%; border-collapse:collapse; table-layout:fixed; min-width:1150px; }
+.qe .sh th, .qe .sh td { border:1px solid var(--q-line); padding:7px; vertical-align:top; }
+.qe .sh thead th { background:var(--q-head); color:#fff; font-weight:600; font-size:13px; text-align:center; }
+.qe .sh thead tr.sub2 th { background:#2d4f7c; }
+.qe .grp td { background:var(--q-soft); font-weight:700; }
+.qe .c { text-align:center; } .qe .sn { font-weight:700; } .qe .pt { font-weight:600; }
+.qe .kind { display:inline-block; margin-top:6px; font-size:11.5px; font-weight:600; color:#8a5a00; background:#fff4e0; border-radius:10px; padding:1px 8px; }
+.qe .pfile { display:inline-block; background:#e6edf7; color:var(--q-head); border-radius:10px; padding:1px 8px; font-size:12px; font-weight:600; margin:0 4px 6px 0; }
+.qe .rec { border-bottom:1px dashed #dde2ea; padding:5px 0; } .qe .rec:last-of-type { border-bottom:none; }
+.qe .rec label { display:flex; flex-direction:row; gap:8px; align-items:flex-start; cursor:pointer; line-height:1.35; font-weight:400; font-size:13.5px; }
+.qe .rec input[type=checkbox] { width:17px; height:17px; margin-top:1px; flex:none; accent-color:var(--q-ok); }
+.qe .rec.yes label { color:var(--q-ok); }
+.qe .reason { margin:5px 0 2px 25px; }
+.qe .reason textarea { width:100%; min-height:34px; border:1px solid #e7b9b5; background:#fff8f7; border-radius:4px; padding:5px; font:inherit; font-size:13px; resize:vertical; }
+.qe .reason textarea.empty { border-color:var(--q-bad); }
+.qe .reason small { color:var(--q-bad); font-size:11.5px; }
+.qe .count { font-size:12px; color:var(--q-muted); margin-top:6px; }
+.qe .mk input { width:100%; max-width:72px; font-size:17px; font-weight:700; text-align:center; border:1px solid var(--q-line); border-radius:4px; padding:3px; }
+.qe .mk input.man { border-color:#c98a00; background:#fffaf0; }
+.qe .mk input.need { border-color:var(--q-bad); background:#fff8f7; }
+.qe .mk small { display:block; font-size:11.5px; color:var(--q-muted); margin-top:3px; }
+.qe .mk .rst { margin-top:3px; font-size:11px; color:var(--q-head); text-decoration:underline; cursor:pointer; background:none; border:0; padding:0; }
+.qe .total { font-size:22px; font-weight:800; color:var(--q-head); }
+.qe .auto { font-size:13px; line-height:1.4; background:#f7f9fc; border:1px solid #d5dbe5; border-left:3px solid var(--q-head); border-radius:4px; padding:6px 8px; margin-bottom:6px; }
+.qe .auto .hd { font-weight:600; margin-bottom:3px; } .qe .auto.ok { border-left-color:var(--q-ok); color:var(--q-ok); }
+.qe .auto ul { margin:0; padding-left:18px; } .qe .auto li { margin:2px 0; }
+.qe .auto .rs { color:var(--q-bad); } .qe .auto .nr { color:var(--q-bad); font-style:italic; }
+.qe .obs textarea { width:100%; min-height:54px; border:1px solid var(--q-line); border-radius:4px; padding:6px; font:inherit; font-size:13px; resize:vertical; }
+.qe tr.ctot td { background:#e3eaf4; font-weight:700; }
+.qe .sign { display:flex; justify-content:space-between; margin-top:40px; font-weight:600; }
+.qe .sign div { border-top:1px solid var(--q-ink); padding-top:6px; width:280px; text-align:center; }
+.qe table.sum { border-collapse:collapse; width:100%; margin-top:6px; }
+.qe .sum th, .qe .sum td { border:1px solid var(--q-line); padding:6px 8px; text-align:center; }
+.qe .sum th { background:var(--q-head); color:#fff; font-weight:600; }
+.qe .sum td:nth-child(2) { text-align:left; } .qe .sum tr.gt td { background:#e3eaf4; font-weight:800; }
+.qe .bad { color:var(--q-bad); font-weight:600; } .qe .good { color:var(--q-ok); font-weight:600; }
+.qe table.ad { width:100%; border-collapse:collapse; }
+.qe .ad td { border:1px solid var(--q-ink); padding:5px 8px; vertical-align:middle; }
+.qe .ad td.l { font-weight:600; width:16%; background:#f7f9fc; font-size:13px; }
+.qe .ad input { width:100%; border:none; font:inherit; font-size:14px; padding:3px; background:transparent; }
+.qe .ad .pr { display:flex; gap:8px; align-items:center; } .qe .ad .pr input { flex:1; min-width:0; }
+.qe table.ms { border-collapse:collapse; width:780px; max-width:100%; }
+.qe .ms th, .qe .ms td { border:1px solid var(--q-ink); padding:6px 9px; }
+.qe .ms th { background:#f0f2f5; font-weight:700; text-align:center; }
+.qe .ms td:nth-child(n+2) { text-align:center; }
+.qe .ms td:nth-child(3) { font-weight:700; color:var(--q-head); font-size:15px; }
+.qe .ms tr.gt td { font-weight:800; }
+.qe .ms button { background:none; border:0; padding:0; color:inherit; font:inherit; cursor:pointer; text-align:left; }
+.qe .ms button:hover { text-decoration:underline; }
+.qe .grade { display:inline-block; min-width:30px; text-align:center; font-size:16px; font-weight:800; border-radius:4px; padding:1px 8px; color:#fff; }
+.qe .grade.Y { background:#1e7a46; } .qe .grade.C { background:#b7791f; } .qe .grade.W { background:#c05621; } .qe .grade.D { background:#b3261e; }
+.qe .gtot { font-size:16px; font-weight:800; color:var(--q-head); }
+.qe .q-ro input, .qe .q-ro textarea, .qe .q-ro select { pointer-events:none; background:#f7f7f7; }

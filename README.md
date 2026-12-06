@@ -693,3 +693,18 @@ Database: new collections `coursetypes`, `coursecoversions`, `yearstatements`; n
   location; not available ones with the reason). Readiness: the evidence check needs every record's status set.
 - The data-entry tables of the design are the existing data forms of each workspace (kept as they were).
 - Database step 3: collections `nbarecords`, `nbarecordsettings`.
+
+## R4 — QAR evaluation (Dec 2026)
+- **NBA accreditation → QAR evaluation** (`/qar`) is now the IQAC auditor evaluation sheet (UG Engineering Tier-I,
+  `data/qar_evaluation.json`): Front Page (audit details, marks summary with grades, audit status) and Criterion 1–9 tabs.
+  - Tick each record that is available; an unticked record needs a reason. Document-based parts: marks = part maximum ×
+    records ticked ÷ records, rounded to 0.5. Formula / band parts: the evaluator types the marks. Any calculated mark can be
+    typed over ("use calculated" brings it back). Grade per criterion from % (Y ≥ 75, C 60–75, W 40–60, D < 40) or an override.
+  - "Observations of Evaluators" fill themselves from the records not available and their reasons; the evaluator adds remarks.
+  - Two evaluations per department, CAY and semester: **by the department** (HoD / PC / OBE coordinator / dept admin, IQAC)
+    and **external auditor** (new role `auditor`, IQAC). Same sheet, same calculation (`shared/qarEval.js`, used by the
+    server and the web page). Saved automatically; Finalise locks it (needs all marks, all reasons, audit date, auditor 1); Reopen.
+  - "Fill from Document status": ticks and reasons proposed from the department's records (R3); files and links are not shown.
+  - Downloads: **PDF** (made in the browser with jsPDF + AutoTable from `client/public/vendor`) and **Word** (`/api/qar-eval/word`).
+- The earlier QAR page (cover details, filled Word QAR, HoD sign-off) moved to **QAR document (Word)** (`/qar/report`).
+- Database step 4: collection `qarevaluations`.
