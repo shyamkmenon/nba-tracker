@@ -262,6 +262,12 @@ export default function Workspace() {
               <div style={{ marginTop: 6 }}><button type="button" className="btn small" onClick={fillFromProfiles}>Fill {d.suggest.year} from faculty profiles</button> <span className="muted" style={{ fontSize: 13 }}>Check the numbers, then Save.</span></div>
             </div>
           )}
+          {d.form.result.fill && !ro && (
+            <div className="howto">
+              <b>{d.form.result.fill.label}</b>{d.form.result.fill.note ? <span> {d.form.result.fill.note}</span> : null}
+              <div style={{ marginTop: 6 }}><button type="button" className="btn small" onClick={() => { const f = d.form.result.fill; Object.entries(f.values).forEach(([k, v]) => setVal(f.section, f.year || 'CAY', k, String(v))); }}>Fill the table</button> <span className="muted" style={{ fontSize: 13 }}>Check the numbers, then Save.</span></div>
+            </div>
+          )}
           {d.form.sections.map((sec) => <FormSection key={sec.key} sec={sec} rows={d.form.result.rows.filter((r) => r.section === sec.key)} values={form.values[sec.key]} ro={ro} setVal={(y, k, v) => setVal(sec.key, y, k, v)} shared={sharedStores.has(sec.store)} />)}
           {d.form.result.rows.some((r) => !r.section) && (() => {
             // numbers worked out from other sub-criteria (no section of their own here)

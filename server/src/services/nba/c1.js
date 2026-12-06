@@ -102,9 +102,19 @@ export function ltpcOf(s) {
   const m = String(s || '').match(/^\s*(\d+(?:\.\d+)?)\s*[-/ ]\s*(\d+(?:\.\d+)?)\s*[-/ ]\s*(\d+(?:\.\d+)?)\s*[-/ ]\s*(\d+(?:\.\d+)?)\s*$/);
   return m ? { L: Number(m[1]), T: Number(m[2]), P: Number(m[3]), C: Number(m[4]) } : null;
 }
-/** The hours of one course in a semester: L, T and P hours = per week × weeks; total = credits × 30; SL = the rest. */
-export function courseHours(ltpc, weeks) {
-  const x = ltpcOf(ltpc); if (!x) return null;
+/**
+ * The hours of one course in a semester. With the course's own fields (L, T, P, R a week, credits): L, T and P hours =
+ * per week × weeks (P includes the project hours R); total = credits × 30; SL (self-learning) = the rest. An old course
+ * with only "L-T-P-C" text is read from that text.
+ */
+export function courseHours(course, weeks) {
+  let x;
+  if (course && typeof course === 'object' && course.L !== null && course.L !== undefined && course.credits !== null && course.credits !== undefined) {
+    x = { L: course.L, T: course.T || 0, P: (course.P || 0) + (course.R || 0), C: course.credits };
+  } else {
+    x = ltpcOf(typeof course === 'object' ? course?.ltpc : course);
+  }
+  if (!x) return null;
   const L = x.L * weeks; const T = x.T * weeks; const P = x.P * weeks; const total = x.C * 30;
   return { L, T, P, SL: Math.max(0, total - L - T - P), total, C: x.C };
 }
@@ -116,7 +126,7 @@ const s122 = {
     const { list, weeks, scheme, bad } = s122.pick(v, ctx);
     return {
       rows: [{ section: 'set', label: 'Courses in the table', values: { CAY: list.length } }, { section: 'set', label: 'Total credits', values: { CAY: list.reduce((a, c) => a + (c.h?.C || 0), 0) } }],
-      steps: [`${list.length} courses of scheme "${scheme || '—'}" from the OBE module (Department set-up → Courses), ${weeks} weeks a semester; 1 credit = 30 learning hours, so self-learning (SL) = credits × 30 − (L + T + P) hours.${bad ? ` ${bad} course(s) have no L-T-P-C (e.g. 3-1-0-4) and are left out.` : ''}`, `Courses, credits and learning hours matched to the POs / PSOs (10). ${NOTE}`]
+      steps: [`${list.length} courses of scheme "${scheme || '—'}" from the OBE module (Department set-up → Courses), ${weeks} weeks a semester; 1 credit = 30 learning hours, so self-learning (SL) = credits × 30 − (L + T + P + R) hours; the P column includes the project hours (R).${bad ? ` ${bad} course(s) have no L-T-P-R and credits yet and are left out (Department set-up → Courses).` : ''}`, `Courses, credits and learning hours matched to the POs / PSOs (10). ${NOTE}`]
     };
   },
   pick(v, ctx) {
@@ -125,7 +135,7 @@ const s122 = {
     const count = new Map(); all.forEach((c) => count.set(c.scheme, (count.get(c.scheme) || 0) + 1));
     const asked = String(v.set.CAY?.scheme || '').trim().toLowerCase();
     const scheme = [...count.keys()].find((k) => k.toLowerCase() === asked) ?? [...count.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? '';
-    const mine = all.filter((c) => c.scheme === scheme).map((c) => ({ ...c, h: courseHours(c.ltpc, weeks) }));
+    const mine = all.filter((c) => c.scheme === scheme).map((c) => ({ ...c, h: courseHours(c, weeks) }));
     return { list: mine.filter((c) => c.h), weeks, scheme, bad: mine.filter((c) => !c.h).length };
   },
   qar(v, r, ctx) {
@@ -139,13 +149,36 @@ const s122 = {
 
 // ---------------------------------------------------------------- 1.2.3 Curriculum components (5)
 
+/**
+ * Credits and contact hours of each curriculum component, from the courses of the main scheme: each course counts
+ * towards the component of its course type. Contact hours = hours a week × weeks.
+ */
+export function componentsFromCourses(courses, weeks, schemeAsked = '') {
+  const count = new Map(); courses.forEach((c) => count.set(c.scheme, (count.get(c.scheme) || 0) + 1));
+  const asked = String(schemeAsked || '').trim().toLowerCase();
+  const scheme = [...count.keys()].find((k) => k.toLowerCase() === asked) ?? [...count.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? '';
+  const mine = courses.filter((c) => c.scheme === scheme);
+  const values = {}; let used = 0;
+  for (const c of mine) {
+    if (!c.component || c.credits === null || c.credits === undefined) continue;
+    const hw = c.hoursPerWeek ?? ((c.L || 0) + (c.T || 0) + (c.P || 0) + (c.R || 0));
+    values[`c_${c.component}`] = r2((values[`c_${c.component}`] || 0) + c.credits);
+    values[`h_${c.component}`] = (values[`h_${c.component}`] || 0) + Math.round(hw * weeks);
+    used++;
+  }
+  return { values, count: used, untyped: mine.filter((c) => !c.component).length, scheme };
+}
+
 export const COMPONENTS = [['bs', 'Basic Sciences'], ['be', 'Basic Engineering'], ['hss', 'Humanities and Social Sciences'], ['pc', 'Program Core'], ['pe', 'Program Electives'], ['oe', 'Open Electives'], ['proj', 'Project(s)'], ['intern', 'Internships / Seminars'], ['other', 'Any other']];
 const s123 = {
+  uses: ['1.2.2'],
   sections: [{ key: 'cc', title: 'Curriculum components (Table 1.2.3)', store: '1.2.3', years: ['CAY'],
     fields: COMPONENTS.flatMap(([k, label]) => [{ key: `c_${k}`, label: `${label}: credits`, type: 'number', min: 0 }, { key: `h_${k}`, label: `${label}: contact hours`, type: 'int', min: 0 }]) }],
-  compute(v) {
+  compute(v, ctx) {
     const x = v.cc.CAY || {}; const total = COMPONENTS.reduce((a, [k]) => a + (n(x[`c_${k}`]) || 0), 0);
+    const from = componentsFromCourses(ctx.extra?.courses || [], n(ctx.read?.('1.2.2', 'CAY')?.weeks) || 15, ctx.read?.('1.2.2', 'CAY')?.scheme);
     return {
+      fill: from.count ? { section: 'cc', label: `Fill from the ${from.count} courses (by course type)`, values: from.values, note: from.untyped ? `${from.untyped} course(s) have no course type and are not counted.` : '' } : null,
       rows: [{ section: 'cc', label: 'Total credits', values: { CAY: total || null } }],
       steps: [total ? COMPONENTS.filter(([k]) => n(x[`c_${k}`])).map(([k, l]) => `${l} ${r2((n(x[`c_${k}`]) / total) * 100)}%`).join('; ') : 'Enter the credits of each component; the % of the total is worked out.', `Curricular components for the attainment of the POs / PSOs (5). ${NOTE}`],
       total

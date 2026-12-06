@@ -28,6 +28,8 @@ import { letterSort } from '../../services/obe/offerings.js';
 import { DOC_TYPES, DIVISION_DOCS, pdfProblem, safeName, humanSize, currentDivision } from '../../services/obe/documents.js';
 import { saveFile, openFile } from '../../services/storage.js';
 import { syncObeTasks } from '../../services/obe/taskSync.js';
+import { applyFrozen, openVersion, versionsOf } from '../../services/obe/coVersions.js';
+import { outcomesFor } from '../../services/obe/deptOutcomes.js';
 import { LOCK_PAGES, LOCK_MESSAGE, lockedPages, isLocked, openRequests, requestProblem } from '../../services/obe/locks.js';
 import { notifyUser } from '../../services/notify.js';
 
@@ -47,7 +49,7 @@ export function roleIn(user, off) {
   if (off.divisions.some((d) => S(d.faculty) === uid)) return 'member';
   // point 9: the HoD, PC, department admin and super admin monitor the course files; they view, not edit
   if (canManageDepartment(user, off.department)) return 'viewer';
-  if (hasAnyRole(user, [ROLES.PRINCIPAL])) return 'viewer';
+  if (hasAnyRole(user, [ROLES.PRINCIPAL, ROLES.IQAC])) return 'viewer';
   if (hasAnyRole(user, [ROLES.HOD, ROLES.VIEWER, ROLES.COORDINATOR, ROLES.OBE_COORDINATOR, ROLES.DEPT_ADMIN]) && S(user.departmentRef) === S(off.department)) return 'viewer';
   return '';
 }
@@ -55,7 +57,7 @@ export function roleIn(user, off) {
 export async function load(req) {
   if (!isId(req.params.oid)) throw httpError(404, 'Course offering not found.');
   const off = await Offering.findById(req.params.oid)
-    .populate({ path: 'course', select: 'code name ltpc semesterNo scheme', populate: { path: 'scheme', select: 'name' } })
+    .populate({ path: 'course', select: 'code name ltpc semesterNo scheme courseType L T P R credits hoursPerWeek ciaMarks eseMarks', populate: [{ path: 'scheme', select: 'name' }, { path: 'courseType', select: 'code name component' }] })
     .populate('category', 'code name template').populate('academicYear', 'label')
     .populate('divisions.faculty', 'name designation').populate('coordinator', 'name designation').lean();
   if (!off) throw httpError(404, 'Course offering not found.');
@@ -63,12 +65,15 @@ export async function load(req) {
   if (!role) throw httpError(403, 'You are not assigned to this course.');
   const [set, deptOut, inst, cells] = await Promise.all([
     OutcomeSet.findById(off.outcomeSet).lean(),
-    DepartmentOutcomes.findOne({ department: off.department, outcomeSet: off.outcomeSet }).lean(),
+    outcomesFor(off.department, off.outcomeSet, off.academicYear?.label),
     Institution.findOne({ key: 'main' }).lean(),
     CoMapping.find({ offering: off._id }).lean()
   ]);
   off.checklist = off.checklist || []; off.divisionChecklist = off.divisionChecklist || [];
+  // COs frozen for this course from an earlier (or this) year come in here
+  const coLock = await applyFrozen(off);
   const ctx = {
+    coLock,
     off, role,
     canEdit: !off.isLocked && (role === 'admin' || role === 'coordinator'),
     canReview: canReviewDepartment(req.user, off.department),
@@ -165,6 +170,9 @@ router.get('/', asyncHandler(async (req, res) => {
   res.json({
     offering: {
       _id: off._id, code: off.course?.code, name: off.course?.name, ltpc: off.course?.ltpc || '', scheme: off.course?.scheme?.name || '',
+      L: off.course?.L ?? null, T: off.course?.T ?? null, P: off.course?.P ?? null, R: off.course?.R ?? null, credits: off.course?.credits ?? null,
+      hoursPerWeek: off.course?.hoursPerWeek ?? null, ciaMarks: off.course?.ciaMarks ?? null, eseMarks: off.course?.eseMarks ?? null,
+      courseType: off.course?.courseType ? { code: off.course.courseType.code, name: off.course.courseType.name } : null,
       category: off.category?.name, categoryCode: off.category?.code, semesterNo: off.semesterNo, term: off.term, year: off.academicYear?.label,
       batch: off.batch || '', isLocked: off.isLocked, divisions, coordinator: off.coordinator ? { _id: S(off.coordinator), name: off.coordinator.name } : null, department: off.department
     },
@@ -184,14 +192,29 @@ router.get('/', asyncHandler(async (req, res) => {
       wks: ctx.wks, poWk
     },
     rules: { map_levels: ctx.rules.map_levels, ignore_low_mapping: Boolean(ctx.rules.ignore_low_mapping) },
-    minWords: MIN_JUSTIFICATION_WORDS
+    minWords: MIN_JUSTIFICATION_WORDS,
+    coLock: { locked: Boolean(ctx.coLock?.locked), message: ctx.coLock?.message || '', fromYear: ctx.coLock?.version?.fromYear || '', status: ctx.coLock?.version?.status || '', reason: ctx.coLock?.version?.reason || '' },
+    coVersions: await versionsOf(off.course?._id),
+    canOpenCoVersion: ctx.canReview
   });
+}));
+
+/** The PC (HoD / OBE coordinator / department admin) opens a new version of the frozen COs from this year, with a reason. */
+router.post('/co-version', validate(z.object({ reason: z.string().default('') })), asyncHandler(async (req, res) => {
+  const ctx = await load(req);
+  if (!ctx.canReview) throw httpError(403, 'Only the PC, HoD, OBE coordinator or department admin can open a new CO version.');
+  const reason = req.body.reason.trim();
+  if (reason.split(/\s+/).filter(Boolean).length < 3) throw httpError(400, 'Write the reason for the new CO version (e.g. "syllabus revised by BoS on …").');
+  const year = await openVersion(ctx.off, req.user._id, reason);
+  logAction(ctx.off._id, req.user, 'cos:new-version', `from ${year}: ${reason}`);
+  res.json({ ok: true, message: `A new CO version is open from ${year}. The course coordinator can now change the COs; approving them freezes the new version. Earlier years keep their COs.` });
 }));
 
 // ------------------------------------------------------------------ details and COs (details.php)
 
 router.put('/cos', validate(z.object({ count: z.union([z.string(), z.number()]).default(4), mode: z.enum(['draft', 'complete']).default('draft'), cos: z.array(z.object({ statement: z.string().default(''), bloom: z.string().default(''), kLevel: z.string().default('') })).default([]) })), asyncHandler(async (req, res) => {
   const ctx = await load(req); mustEdit(ctx, 'details');
+  if (ctx.coLock?.locked) throw httpError(403, ctx.coLock.message);
   const complete = req.body.mode === 'complete';
   const { rows, errors } = checkCos(req.body, complete);
   if (errors.length) return res.status(400).json({ error: 'Not saved.', errors });
@@ -351,7 +374,7 @@ router.get('/final/download', asyncHandler(async (req, res) => {
   const d = new Date();
   const meta = {
     institution: ctx.institutionName, department: dept?.name || '', code: off.course?.code || '', name: off.course?.name || '',
-    category: off.category?.name || '', ltpc: off.course?.ltpc || '', semester: off.semesterNo, scheme: off.course?.scheme?.name || '',
+    category: off.category?.name || '', ltpc: off.course?.ltpc || '', credits: off.course?.credits ?? null, semester: off.semesterNo, scheme: off.course?.scheme?.name || '',
     year: off.academicYear?.label || '', batchDivision: `${off.batch || ''} / ${divisionList(off.divisions)}`, faculty,
     ignoreLow: Boolean(ctx.rules.ignore_low_mapping),
     date: `${String(d.getDate()).padStart(2, '0')}-${String(d.getMonth() + 1).padStart(2, '0')}-${d.getFullYear()}`
@@ -462,9 +485,9 @@ myCoursesRouter.get('/', asyncHandler(async (req, res) => {
   const uid = req.user._id;
   const q = { academicYear: yearId };
   if (term) q.term = term;
-  const all = req.query.all === '1' && (hasAnyRole(req.user, [ROLES.SUPERADMIN, ROLES.PRINCIPAL]) || req.user.departmentRef);
+  const all = req.query.all === '1' && (hasAnyRole(req.user, [ROLES.SUPERADMIN, ROLES.PRINCIPAL, ROLES.IQAC]) || req.user.departmentRef);
   if (all) {
-    if (!hasAnyRole(req.user, [ROLES.SUPERADMIN, ROLES.PRINCIPAL])) q.department = req.user.departmentRef;
+    if (!hasAnyRole(req.user, [ROLES.SUPERADMIN, ROLES.PRINCIPAL, ROLES.IQAC])) q.department = req.user.departmentRef;
   } else q.$or = [{ coordinator: uid }, { 'divisions.faculty': uid }];
   const list = await Offering.find(q).populate('course', 'code name').populate('category', 'name template')
     .populate('divisions.faculty', 'name').populate('coordinator', 'name').lean();
@@ -481,7 +504,7 @@ myCoursesRouter.get('/', asyncHandler(async (req, res) => {
       done: p.done, total: p.total, pct: p.pct
     };
   }).filter(Boolean).sort((a, b) => a.semesterNo - b.semesterNo || String(a.code).localeCompare(String(b.code)));
-  res.json({ years, year: String(yearId), courses, canSeeAll: Boolean(hasAnyRole(req.user, [ROLES.SUPERADMIN, ROLES.PRINCIPAL]) || hasAnyRole(req.user, [ROLES.DEPT_ADMIN, ROLES.HOD, ROLES.COORDINATOR, ROLES.OBE_COORDINATOR])) });
+  res.json({ years, year: String(yearId), courses, canSeeAll: Boolean(hasAnyRole(req.user, [ROLES.SUPERADMIN, ROLES.PRINCIPAL, ROLES.IQAC]) || hasAnyRole(req.user, [ROLES.DEPT_ADMIN, ROLES.HOD, ROLES.COORDINATOR, ROLES.OBE_COORDINATOR])) });
 }));
 
 export default router;

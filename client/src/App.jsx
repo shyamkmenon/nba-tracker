@@ -16,6 +16,7 @@ import Categories from './pages/obe/Categories.jsx';
 import Years from './pages/obe/Years.jsx';
 import Faculty from './pages/obe/Faculty.jsx';
 import Streams from './pages/obe/Streams.jsx';
+import CourseTypes from './pages/obe/CourseTypes.jsx';
 import Courses from './pages/obe/Courses.jsx';
 import Offerings from './pages/obe/Offerings.jsx';
 import ChangePassword from './pages/ChangePassword.jsx';
@@ -27,6 +28,7 @@ import NbaTables from './pages/obe/NbaTables.jsx';
 import NbaWorkspaces from './pages/nba/Workspaces.jsx';
 import NbaWorkspace from './pages/nba/Workspace.jsx';
 import Qar from './pages/nba/Qar.jsx';
+import YearStatements from './pages/nba/YearStatements.jsx';
 import MyReport from './pages/MyReport.jsx';
 import Readiness from './pages/nba/Readiness.jsx';
 import SystemCheck from './pages/SystemCheck.jsx';
@@ -66,6 +68,7 @@ export default function App() {
         <Route path="criteria" element={<Criteria />} />
         <Route path="nba" element={<NbaWorkspaces />} />
         <Route path="nba/readiness" element={<Readiness />} />
+        <Route path="nba/statements" element={<YearStatements />} />
         <Route path="nba/:code" element={<NbaWorkspace />} />
         <Route path="system-check" element={<SystemCheck />} />
         <Route path="qar" element={<Qar />} />
@@ -80,6 +83,7 @@ export default function App() {
         <Route path="obe/years" element={<Years />} />
         <Route path="obe/faculty" element={<Faculty />} />
         <Route path="obe/streams" element={<Streams />} />
+        <Route path="obe/course-types" element={<CourseTypes />} />
         <Route path="obe/courses" element={<Courses />} />
         <Route path="obe/offerings" element={<Offerings />} />
         <Route path="password" element={<ChangePassword />} />

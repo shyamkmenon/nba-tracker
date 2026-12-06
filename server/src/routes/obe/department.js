@@ -6,19 +6,21 @@ import multer from 'multer';
 import bcrypt from 'bcryptjs';
 import mongoose from 'mongoose';
 import { z } from 'zod';
-import { Department, User, Stream, Course, Offering, CourseCategory, Scheme, OutcomeSet, AcademicYear } from '../../models/index.js';
+import { COMPONENT_KEYS, Department, User, Stream, Course, CourseType, Offering, CourseCategory, Scheme, OutcomeSet, AcademicYear, YearStatements } from '../../models/index.js';
 import { asyncHandler, validate, httpError } from '../../middleware/common.js';
 import { ROLES, hasAnyRole, canManageDepartment } from '../../utils/roles.js';
 import { readSheetRows } from '../../services/obe/sheetFiles.js';
 import { ACTIVITY_KEYS } from '../../services/obe/activities.js';
 import { syncObeTasks } from '../../services/obe/taskSync.js';
 import {
-  checkCourse, checkStream, parseCourseCsv, parseFacultyCsv, tempPassword, designationOf,
+  checkCourse, checkCourseType, checkStream, parseCourseCsv, parseFacultyCsv, tempPassword, designationOf,
   postedDivisions, coordinatorFor, removedDivisions, syncChecklists, copiedDivisions, termOf, letterSort
 } from '../../services/obe/offerings.js';
 import { courseOfferingCount, offeringHasWork, divisionHasWork } from '../../services/obe/usage.js';
 
 const router = Router({ mergeParams: true });
+// the curriculum components of SAR Table 1.2.3 a course type can count towards
+export const COMPONENTS = [['bs', 'Basic Sciences'], ['be', 'Basic Engineering'], ['hss', 'Humanities and Social Sciences'], ['pc', 'Program Core'], ['pe', 'Program Electives'], ['oe', 'Open Electives'], ['proj', 'Project(s)'], ['intern', 'Internships / Seminars'], ['other', 'Any other']];
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 5 * 1024 * 1024 } });
 const isId = (x) => mongoose.isValidObjectId(x);
 const idOrNull = z.string().nullable().optional().transform((v) => (v ? v : null));
@@ -26,11 +28,11 @@ const idOrNull = z.string().nullable().optional().transform((v) => (v ? v : null
 // ------------------------------------------------------------------ access
 
 /** Loads the department; read = super admin, principal or a member; write = canManageDepartment. */
-router.use(['/faculty', '/faculty-options', '/streams', '/courses', '/offerings'], asyncHandler(async (req, _res, next) => {
+router.use(['/faculty', '/faculty-options', '/streams', '/courses', '/course-types', '/offerings'], asyncHandler(async (req, _res, next) => {
   if (!isId(req.params.deptId)) throw httpError(404, 'Department not found.');
   const dept = await Department.findById(req.params.deptId);
   if (!dept) throw httpError(404, 'Department not found.');
-  const all = hasAnyRole(req.user, [ROLES.SUPERADMIN, ROLES.PRINCIPAL]);
+  const all = hasAnyRole(req.user, [ROLES.SUPERADMIN, ROLES.PRINCIPAL, ROLES.IQAC]);
   if (!all && String(req.user.departmentRef) !== String(dept._id)) throw httpError(403, 'Not your department.');
   req.dept = dept;
   req.canEdit = canManageDepartment(req.user, dept._id);
@@ -219,15 +221,17 @@ router.get('/courses', asyncHandler(async (req, res) => {
   if (Number(req.query.sem)) q.semesterNo = Number(req.query.sem);
   if (req.query.stream === 'none') q.stream = null;
   else if (isId(req.query.stream)) q.stream = req.query.stream;
-  const courses = await Course.find(q).populate('category', 'code name').populate('scheme', 'name').populate('stream', 'code name').sort({ isActive: -1, semesterNo: 1, code: 1 }).lean();
+  const courses = await Course.find(q).populate('category', 'code name').populate('courseType', 'code name component').populate('scheme', 'name').populate('stream', 'code name').sort({ isActive: -1, semesterNo: 1, code: 1 }).lean();
   const counts = await Offering.aggregate([{ $match: { ...inDept(req), isDeleted: { $ne: true } } }, { $group: { _id: '$course', n: { $sum: 1 } } }]);
   const n = Object.fromEntries(counts.map((c) => [String(c._id), c.n]));
   res.json({ canEdit: req.canEdit, courses: courses.map((c) => ({ ...c, offerings: n[String(c._id)] || 0 })) });
 }));
 
+const num = z.union([z.string(), z.number()]).nullable().optional().transform((v) => (v === null || v === undefined ? '' : String(v)));
 const courseBody = z.object({
   code: z.string().default(''), name: z.string().default(''), category: z.string().default(''),
-  semesterNo: z.union([z.string(), z.number()]).default(''), ltpc: z.string().default(''),
+  semesterNo: z.union([z.string(), z.number()]).default(''), ltpc: z.string().default(''), courseType: idOrNull,
+  L: num, T: num, P: num, R: num, credits: num, hoursPerWeek: num, ciaMarks: num, eseMarks: num,
   scheme: idOrNull, newScheme: z.string().default(''), stream: idOrNull
 });
 
@@ -237,6 +241,7 @@ async function saveCourse(req, c) {
   const v = r.value;
   if (!isId(v.category) || !await CourseCategory.exists({ _id: v.category })) throw httpError(400, 'Choose a course category.');
   if (v.stream && !await Stream.exists({ _id: v.stream, ...inDept(req) })) throw httpError(400, 'That stream is not in this department.');
+  if (v.courseType && (!isId(v.courseType) || !await CourseType.exists({ _id: v.courseType }))) throw httpError(400, 'Choose a course type from the list.');
   v.scheme = req.body.newScheme.trim() ? await schemeId(req.body.newScheme) : (isId(v.scheme) ? v.scheme : null);
   if (await Course.exists({ ...inDept(req), code: v.code, scheme: v.scheme, _id: { $ne: c?._id } })) throw httpError(409, `${v.code} already exists in this scheme.`);
   const doc = c || new Course(inDept(req));
@@ -275,24 +280,68 @@ router.delete('/courses/:cid', write, asyncHandler(async (req, res) => {
   res.json({ ok: true, message: `${c.code} deleted.` });
 }));
 
-/** CSV or Excel: code, name, category_code, semester, ltpc, scheme, stream_code. */
+/** CSV or Excel: code, name, category_code, semester, type_code, L, T, P, R, credits, hours_per_week, cia, ese, scheme, stream_code
+ *  (the old layout code, name, category_code, semester, ltpc, scheme, stream_code is still read). */
 router.post('/courses/import', write, upload.single('file'), asyncHandler(async (req, res) => {
   if (!req.file) throw httpError(400, 'Choose a CSV or Excel file.');
   const cats = await CourseCategory.find({ isActive: true }).lean();
   const streams = await Stream.find(inDept(req)).lean();
+  const types = await CourseType.find({ isActive: true }).lean();
   const { rows, skipped } = parseCourseCsv(readSheetRows(req.file.buffer, req.file.originalname).map(([, cells]) => cells), {
     catByCode: Object.fromEntries(cats.map((c) => [c.code, c._id])),
-    streamByCode: Object.fromEntries(streams.map((s) => [s.code, s._id]))
+    streamByCode: Object.fromEntries(streams.map((s) => [s.code, s._id])),
+    typeByCode: Object.fromEntries(types.map((t) => [t.code, t._id]))
   });
   let added = 0;
   for (const r of rows) {
     const scheme = await schemeId(r.schemeName);
     if (await Course.exists({ ...inDept(req), code: r.code, scheme })) { skipped.push(`${r.code} (exists)`); continue; }
-    await Course.create({ ...inDept(req), code: r.code, name: r.name, category: r.category, semesterNo: r.semesterNo, ltpc: r.ltpc, scheme, stream: r.stream });
+    const { line, schemeName, ...fields } = r;
+    await Course.create({ ...inDept(req), ...fields, scheme });
     added++;
   }
   const message = `${added} course(s) added.` + (skipped.length ? ` Skipped: ${skipped.join(', ')}` : '');
   res.status(added ? 200 : 400).json({ ok: added > 0, message, error: added ? undefined : message });
+}));
+
+// ================================================================== course types (one list for the institution)
+// Like streams, the department admin can add types; the list is shared by all departments.
+
+router.get('/course-types', asyncHandler(async (req, res) => {
+  const [types, used] = await Promise.all([
+    CourseType.find().sort({ isActive: -1, sortOrder: 1, code: 1 }).lean(),
+    Course.aggregate([{ $match: { courseType: { $ne: null }, isDeleted: { $ne: true } } }, { $group: { _id: '$courseType', n: { $sum: 1 } } }])
+  ]);
+  const n = Object.fromEntries(used.map((u) => [String(u._id), u.n]));
+  res.json({ canEdit: req.canEdit, components: COMPONENTS, types: types.map((t) => ({ ...t, courses: n[String(t._id)] || 0 })) });
+}));
+
+const typeBody = validate(z.object({ code: z.string().default(''), name: z.string().default(''), component: z.string().default('other'), description: z.string().default('') }));
+router.post('/course-types', write, typeBody, asyncHandler(async (req, res) => {
+  const r = checkCourseType(req.body, COMPONENT_KEYS);
+  if (r.error) throw httpError(400, r.error);
+  if (await CourseType.exists({ code: r.value.code })) throw httpError(409, `${r.value.code} already exists.`);
+  await CourseType.create({ ...r.value, sortOrder: await CourseType.countDocuments() });
+  res.status(201).json({ ok: true, message: `${r.value.code} added.` });
+}));
+router.patch('/course-types/:tid', write, asyncHandler(async (req, res) => {
+  if (!isId(req.params.tid)) throw httpError(404, 'Course type not found.');
+  const t = await CourseType.findById(req.params.tid);
+  if (!t) throw httpError(404, 'Course type not found.');
+  if (Object.keys(req.body).length === 1 && typeof req.body.isActive === 'boolean') { t.isActive = req.body.isActive; await t.save(); return res.json({ ok: true, message: 'Updated.' }); }
+  const r = checkCourseType(req.body, COMPONENT_KEYS);
+  if (r.error) throw httpError(400, r.error);
+  if (await CourseType.exists({ code: r.value.code, _id: { $ne: t._id } })) throw httpError(409, `${r.value.code} already exists.`);
+  Object.assign(t, r.value); await t.save();
+  res.json({ ok: true, message: `${t.code} saved.` });
+}));
+router.delete('/course-types/:tid', write, asyncHandler(async (req, res) => {
+  if (!isId(req.params.tid)) throw httpError(404, 'Course type not found.');
+  const t = await CourseType.findById(req.params.tid);
+  if (!t) throw httpError(404, 'Course type not found.');
+  if (await Course.exists({ courseType: t._id })) throw httpError(400, `${t.code} is used by courses. Hide it instead.`);
+  await t.softDelete();
+  res.json({ ok: true, message: `${t.code} deleted.` });
 }));
 
 // ================================================================== course offerings
@@ -337,7 +386,12 @@ function applyDivisions(o, divs, coordinator, userId) {
   o.divisionChecklist = c.divisionChecklist;
 }
 
-async function activeSetId() {
+/** The PO set of a course offering: the one in the department's statements of that year, else the active set. */
+async function activeSetId(deptId = null, yearLabel = '') {
+  if (deptId && yearLabel) {
+    const ys = await YearStatements.findOne({ department: deptId, cay: yearLabel }).select('outcomeSet').lean();
+    if (ys?.outcomeSet) return ys.outcomeSet;
+  }
   const set = await OutcomeSet.findOne({ isActive: true }).select('_id');
   if (!set) throw httpError(400, 'No outcome set yet. Ask the super admin to run the OBE seed.');
   return set._id;
@@ -352,7 +406,7 @@ router.post('/offerings', write, validate(z.object({ course: z.string().default(
   const coord = coordinatorFor(divs, req.body.coordinator);
   await checkPeople(divs, coord);
   if (await Offering.exists({ course: course._id, academicYear: year._id })) throw httpError(409, `${course.code} already has a course file in this year. Add divisions to it with Divisions and faculty.`);
-  const o = new Offering({ ...inDept(req), course: course._id, academicYear: year._id, semesterNo: course.semesterNo, term: termOf(course.semesterNo), batch: req.body.batch, outcomeSet: await activeSetId(), category: course.category });
+  const o = new Offering({ ...inDept(req), course: course._id, academicYear: year._id, semesterNo: course.semesterNo, term: termOf(course.semesterNo), batch: req.body.batch, outcomeSet: await activeSetId(req.dept._id, year.label), category: course.category });
   applyDivisions(o, divs, coord, req.user._id);
   await o.save();
   res.status(201).json({ ok: true, message: `${course.code} added with ${divs.length} division(s).` });
@@ -392,8 +446,9 @@ router.delete('/offerings/:oid', write, asyncHandler(async (req, res) => {
 router.post('/offerings/copy', write, validate(z.object({ from: z.string().default(''), to: z.string().default(''), withFaculty: z.boolean().default(true) })), asyncHandler(async (req, res) => {
   const { from, to, withFaculty } = req.body;
   if (!isId(from) || !isId(to) || from === to) throw httpError(400, 'Choose a different year to copy from.');
-  if (!await AcademicYear.exists({ _id: to })) throw httpError(400, 'Choose the year to copy into.');
-  const setId = await activeSetId();
+  const toYear = await AcademicYear.findById(to).select('label').lean();
+  if (!toYear) throw httpError(400, 'Choose the year to copy into.');
+  const setId = await activeSetId(req.dept._id, toYear.label);
   const old = await Offering.find({ ...inDept(req), academicYear: from }).populate('course', 'isActive category');
   const active = new Set((await User.find({ isActive: true }).select('_id').lean()).map((u) => String(u._id)));
   let n = 0;

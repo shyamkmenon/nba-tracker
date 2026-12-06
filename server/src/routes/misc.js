@@ -86,7 +86,7 @@ router.get('/dashboard/summary', asyncHandler(async (req, res) => {
   });
 }));
 
-router.get('/audit', authorize(...MANAGERS, ROLES.PRINCIPAL), asyncHandler(async (req, res) => {
+router.get('/audit', authorize(...MANAGERS, ROLES.PRINCIPAL, ROLES.IQAC), asyncHandler(async (req, res) => {
   const q = {};
   if (req.query.collection) q.collectionName = req.query.collection;
   res.json(await AuditLog.find(q).populate('user', 'name').sort({ at: -1 }).limit(200));

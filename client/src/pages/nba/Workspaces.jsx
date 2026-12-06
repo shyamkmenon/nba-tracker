@@ -52,6 +52,7 @@ export default function Workspaces() {
   return (
     <>
       <Head cay={d.cay} />
+      {d.statementsVerified === false && <div className="notice info"><b>Year statements of {d.cay} not verified.</b> Criterion 1 and the QAR use the vision, mission, PEOs and PSOs of {d.cay}. Check them on <Link to={`/nba/statements?id=${d.department}`}>Year statements</Link>.</div>}
       {d.departments.length > 1 && (
         <label className="field" style={{ maxWidth: 360 }}>Department
           <select value={d.department} onChange={(e) => { const p = new URLSearchParams(params); p.set('id', e.target.value); setParams(p); }}>

@@ -26,11 +26,51 @@ const courseSchema = new mongoose.Schema({
   scheme: { type: ObjectId, ref: 'Scheme', default: null },
   stream: { type: ObjectId, ref: 'Stream', default: null },
   semesterNo: { type: Number, min: 1, max: 8, required: true },
-  ltpc: { type: String, default: '' },                                     // 3-1-0-4
+  courseType: { type: ObjectId, ref: 'CourseType', default: null },       // BSC, PCC, PCC-PBL, ESC, PCL …
+  L: { type: Number, default: null, min: 0 },                              // lecture hours a week
+  T: { type: Number, default: null, min: 0 },                              // tutorial
+  P: { type: Number, default: null, min: 0 },                              // practical
+  R: { type: Number, default: null, min: 0 },                              // project
+  credits: { type: Number, default: null, min: 0 },
+  hoursPerWeek: { type: Number, default: null, min: 0 },                   // contact hours a week
+  ciaMarks: { type: Number, default: null, min: 0 },                       // continuous internal assessment
+  eseMarks: { type: Number, default: null, min: 0 },                       // end semester examination
+  ltpc: { type: String, default: '' },                                     // shown as L-T-P-R, e.g. 3-1-0-0 (kept in step)
   isActive: { type: Boolean, default: true }
 }, { timestamps: true });
 courseSchema.index({ department: 1, code: 1, scheme: 1 }, { unique: true, ...live });
 courseSchema.plugin(tracked, { name: 'Course' });
+
+// ---------- Course types (the curriculum classification, kept for the whole institution) ----------
+// component = the curriculum component of SAR 1.2.3 the type counts towards.
+export const COMPONENT_KEYS = ['bs', 'be', 'hss', 'pc', 'pe', 'oe', 'proj', 'intern', 'other'];
+const courseTypeSchema = new mongoose.Schema({
+  code: { type: String, required: true, uppercase: true, trim: true },     // PCC-PBL
+  name: { type: String, required: true, trim: true },                      // Program Core Course with Project-Based Learning
+  component: { type: String, enum: COMPONENT_KEYS, default: 'other' },
+  description: { type: String, default: '' },
+  sortOrder: { type: Number, default: 0 },
+  isActive: { type: Boolean, default: true }
+}, { timestamps: true });
+courseTypeSchema.index({ code: 1 }, { unique: true, ...live });
+courseTypeSchema.plugin(tracked, { name: 'CourseType' });
+
+// ---------- CO versions: the approved COs of a course code, frozen from one academic year on ----------
+// The version in force for a year = the latest one whose fromYear <= that year. status 'open' = the PC has opened a new
+// version (with a reason); the course file of fromYear may then change its COs, and approving them freezes it.
+const coVersionSchema = new mongoose.Schema({
+  course: { type: ObjectId, ref: 'Course', required: true, index: true },
+  fromYear: { type: String, required: true },                              // '2026-27'
+  status: { type: String, enum: ['frozen', 'open'], default: 'frozen' },
+  cos: { type: [new mongoose.Schema({ coNo: Number, statement: String, bloom: String, kLevel: String, wks: [String] }, { _id: false })], default: [] },
+  sourceOffering: { type: ObjectId, ref: 'Offering', default: null },
+  approvedBy: { type: ObjectId, ref: 'User', default: null },
+  approvedAt: { type: Date, default: null },
+  reason: { type: String, default: '' },                                   // why a new version was opened
+  openedBy: { type: ObjectId, ref: 'User', default: null },
+  openedAt: { type: Date, default: null }
+}, { timestamps: true });
+coVersionSchema.index({ course: 1, fromYear: 1 }, { unique: true });
 
 // ---------- Course offerings ----------
 const divisionSchema = new mongoose.Schema({
@@ -236,6 +276,8 @@ obeLogSchema.index({ offering: 1, createdAt: -1 });
 
 export const Stream = mongoose.model('Stream', streamSchema, 'streams');
 export const Course = mongoose.model('Course', courseSchema, 'courses');
+export const CourseType = mongoose.model('CourseType', courseTypeSchema, 'coursetypes');
+export const CourseCoVersion = mongoose.model('CourseCoVersion', coVersionSchema, 'coursecoversions');
 export const Offering = mongoose.model('Offering', offeringSchema, 'offerings');
 export const CoMapping = mongoose.model('CoMapping', coMappingSchema, 'comappings');
 export const CourseDocument = mongoose.model('CourseDocument', courseDocumentSchema, 'coursedocuments');

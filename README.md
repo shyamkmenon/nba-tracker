@@ -628,3 +628,36 @@ past year use the joining date, the leaving date, the Ph.D. award date and the d
 ### E-mail reminders
 See `EMAIL_SETUP.md`: Brevo e-mail API (`BREVO_API_KEY`, works on Render's free plan) or SMTP (Gmail / Google
 Workspace app password). Go-live check → **Send me a test e-mail** and **Run the reminders now**.
+
+## R1 — General and course settings (rework, Dec 2026)
+
+What changed, in short:
+
+- **Course types** (Department set-up → Course types): one list for all departments — BSC, ESC, HMC, PCC, PCC-PBL, PCL,
+  PEC, OEC, PRJ, SEM, INT, MNC are added on first start. Add more like streams. Each type says which curriculum
+  component of SAR Table 1.2.3 it is counted in.
+- **Courses** now keep: course type, L, T, P, R (hours a week), credits, contact hours a week (empty = L+T+P+R),
+  CIA marks and ESE marks. Old courses with "3-1-0-4" are converted on first start (R = 0, credits = 4).
+  CSV import: `code, name, category_code, semester, type_code, L, T, P, R, credits, hours_per_week, cia, ese, scheme, stream_code`
+  (the old 7-column file still works).
+- **Frozen COs**: when the COs of a course file are approved, they are frozen for that course code from that year on.
+  Later years' course files take them automatically and cannot change them. The PC / HoD opens a new version (with a
+  reason) from the course file's Details page; approving the new COs freezes the new version. Earlier years keep theirs.
+- **Year statements** (NBA accreditation → Year statements): institute and department vision and mission, PEOs and PSOs
+  for each academic year. Copied from the year before; the department admin / HoD / IQAC checks and verifies them.
+  Verifying saves the PSOs / PEOs as the version in force from that year (CO–PSO mappings carry on), and updates the
+  OBE set-up's vision and mission when it is the latest year. The QAR cannot be signed off before the year's statements
+  are verified.
+- **SAR 1.2.2** uses L, T, P (+R) and credits; **SAR 1.2.3** has a "Fill the table" button that adds up credits and
+  contact hours by course type.
+- New role **IQAC coordinator** (`iqac`): sees all departments, edits year statements.
+
+Database: new collections `coursetypes`, `coursecoversions`, `yearstatements`; new fields on `courses`;
+`departmentoutcomes.fromYear`. All are added automatically when the server starts (services/migrate.js) — nothing to run by hand.
+
+### R1.1 — home PC, GitHub and database updates
+- `HOME_PC_AND_GITHUB.md`: set up a home PC with a copy of the data, work in a `dev` branch, update the server PC.
+- `windows/5-UPDATE-APP.bat` (`linux-mac/update.sh`): backup → git pull → npm install → `npm run db:update` → build.
+- `npm run db:status` / `npm run db:update` (in `server`): numbered database update steps (`services/migrate.js`,
+  version kept in the `appmeta` collection); they also run when the server starts. `/api/health` shows the code and database versions.
+- Restore puts a backup into this computer's database even when the backup came from a database with another name (e.g. Atlas).

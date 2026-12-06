@@ -210,9 +210,9 @@ async function reviewScope(req, src) {
   const id = isId(src.department) ? String(src.department) : (S(req.user.departmentRef) || S(depts[0]?._id));
   const dept = depts.find((d) => S(d._id) === id) || depts[0];
   if (!dept) throw httpError(400, 'No department is set up yet.');
-  if (!canReviewDepartment(req.user, dept._id) && !hasAnyRole(req.user, [ROLES.PRINCIPAL])) throw httpError(403, 'Only the HoD, programme coordinator, OBE coordinator or department admin sees the faculty reports.');
+  if (!canReviewDepartment(req.user, dept._id) && !hasAnyRole(req.user, [ROLES.PRINCIPAL, ROLES.IQAC])) throw httpError(403, 'Only the HoD, programme coordinator, OBE coordinator or department admin sees the faculty reports.');
   const { cay, term } = await pickSemester(src);
-  return { dept, depts: hasAnyRole(req.user, [ROLES.SUPERADMIN, ROLES.PRINCIPAL]) ? depts : [dept], cay, term, canReview: canReviewDepartment(req.user, dept._id) };
+  return { dept, depts: hasAnyRole(req.user, [ROLES.SUPERADMIN, ROLES.PRINCIPAL, ROLES.IQAC]) ? depts : [dept], cay, term, canReview: canReviewDepartment(req.user, dept._id) };
 }
 
 router.get('/', asyncHandler(async (req, res) => {

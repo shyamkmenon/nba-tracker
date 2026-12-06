@@ -25,6 +25,37 @@ export const divisionLetter = (s) => String(s ?? '').replace(/[^A-Za-z0-9]/g, ''
 
 export const termOf = (sem) => (sem % 2 ? 'odd' : 'even');
 
+/** "3-1-0-4" → [3, 1, 0, 4] (four numbers), else null. */
+export function fourNumbers(s) {
+  const m = String(s ?? '').match(/^\s*(\d+(?:\.\d+)?)\s*[-/ ]\s*(\d+(?:\.\d+)?)\s*[-/ ]\s*(\d+(?:\.\d+)?)\s*[-/ ]\s*(\d+(?:\.\d+)?)\s*$/);
+  return m ? m.slice(1, 5).map(Number) : null;
+}
+
+export const NUMBER_FIELDS = [['L', 'L (lecture)'], ['T', 'T (tutorial)'], ['P', 'P (practical)'], ['R', 'R (project)'], ['credits', 'Credits'], ['hoursPerWeek', 'Hours per week'], ['ciaMarks', 'CIA marks'], ['eseMarks', 'ESE marks']];
+
+/**
+ * The numbers of a course: L, T, P, R (hours a week), credits, hours per week, CIA and ESE marks. Blank = not given.
+ * Hours per week defaults to L + T + P + R. An old "ltpc" text (L-T-P-C) fills L, T, P and credits when the
+ * separate fields are blank. Returns { value, errors }.
+ */
+export function courseNumbers(input) {
+  const out = {}; const errors = [];
+  for (const [k, label] of NUMBER_FIELDS) {
+    const raw = String(input[k] ?? '').trim();
+    if (raw === '') { out[k] = null; continue; }
+    const n = Number(raw);
+    if (!Number.isFinite(n) || n < 0) { errors.push(`${label}: use a number (0 or more).`); out[k] = null; continue; }
+    out[k] = n;
+  }
+  const old = fourNumbers(input.ltpc);
+  if (old && ['L', 'T', 'P', 'credits'].every((k) => out[k] === null)) { [out.L, out.T, out.P, out.credits] = old; if (out.R === null) out.R = 0; }
+  const parts = ['L', 'T', 'P', 'R'];
+  if (parts.some((k) => out[k] !== null)) for (const k of parts) if (out[k] === null) out[k] = 0;
+  if (out.hoursPerWeek === null && parts.some((k) => out[k] !== null)) out.hoursPerWeek = parts.reduce((a, k) => a + (out[k] || 0), 0);
+  out.ltpc = parts.every((k) => out[k] !== null) ? parts.map((k) => out[k]).join('-') : '';
+  return { value: out, errors };
+}
+
 /** Checks one course form (courses.php "save"). Returns { value } or { error }. */
 export function checkCourse(input) {
   const code = courseCode(input.code);
@@ -33,7 +64,18 @@ export function checkCourse(input) {
   if (code === '' || name === '' || !input.category || sem < 1 || sem > 8) {
     return { error: 'Code, name, category and a semester from 1 to 8 are needed.' };
   }
-  return { value: { code, name, category: input.category, semesterNo: sem, ltpc: ptrim(String(input.ltpc ?? '')), stream: input.stream || null, scheme: input.scheme || null } };
+  const nums = courseNumbers(input);
+  if (nums.errors.length) return { error: nums.errors.join(' ') };
+  return { value: { code, name, category: input.category, semesterNo: sem, courseType: input.courseType || null, ...nums.value, stream: input.stream || null, scheme: input.scheme || null } };
+}
+
+/** Checks one course type form. component: the SAR 1.2.3 component the type counts towards. */
+export function checkCourseType(input, components) {
+  const code = ptrim(String(input.code ?? '')).toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+  const name = ptrim(String(input.name ?? ''));
+  if (code === '' || name === '') return { error: 'A short code (e.g. PCC-PBL) and a name are needed.' };
+  const component = components.includes(input.component) ? input.component : 'other';
+  return { value: { code, name, component, description: ptrim(String(input.description ?? '')) } };
 }
 
 /** Checks one stream form (streams.php "save"). */
@@ -57,10 +99,32 @@ const stripBom = (s) => s.replace(/^﻿/, '');
  * catByCode / streamByCode: { CODE: id }. Returns { rows: [{line, ...course, schemeName}], skipped: [] }.
  * Duplicates against the database are checked by the caller, in file order.
  */
-export function parseCourseCsv(rows, { catByCode, streamByCode }) {
+export function parseCourseCsv(rows, { catByCode, streamByCode, typeByCode = {} }) {
   const out = []; const skipped = [];
+  // the new layout (15 columns): code, name, category_code, semester, type_code, L, T, P, R, credits, hours_per_week,
+  // cia, ese, scheme, stream_code. The old one (7): code, name, category_code, semester, ltpc, scheme, stream_code.
+  const head = (rows[0] || []).map((x) => String(x ?? '').trim().toLowerCase());
+  const wide = head.includes('type_code') || head.includes('credits') || (rows.find((r) => (r || []).length >= 13) && !head.includes('ltpc'));
   rows.forEach((raw, i) => {
     const line = i + 1;
+    if (wide) {
+      const w = cells(raw, 15);
+      w[0] = stripBom(w[0]);
+      if (line === 1 && w[0].toLowerCase() === 'code') return;
+      const [code0, name, cc, sem, tc, L, T, P, R, credits, hoursPerWeek, ciaMarks, eseMarks, sch, stc] = w;
+      const stid = stc !== '' ? (streamByCode[stc.toUpperCase()] ?? null) : null;
+      if (stc !== '' && !stid) { skipped.push(`line ${line} (no stream ${stc})`); return; }
+      const tid = tc !== '' ? (typeByCode[tc.toUpperCase()] ?? null) : null;
+      if (tc !== '' && !tid) { skipped.push(`line ${line} (no course type ${tc})`); return; }
+      const code = code0.toUpperCase();
+      const cid = catByCode[cc.toUpperCase()] ?? null;
+      const s = phpInt(sem);
+      if (code === '' || name === '' || !cid || s < 1 || s > 8) { skipped.push(`line ${line}`); return; }
+      const nums = courseNumbers({ L, T, P, R, credits, hoursPerWeek, ciaMarks, eseMarks });
+      if (nums.errors.length) { skipped.push(`line ${line} (${nums.errors[0]})`); return; }
+      out.push({ line, code, name, category: cid, semesterNo: s, courseType: tid, ...nums.value, schemeName: sch, stream: stid });
+      return;
+    }
     const r = cells(raw, 7);
     r[0] = stripBom(r[0]);
     if (line === 1 && r[0].toLowerCase() === 'code') return;
@@ -71,7 +135,7 @@ export function parseCourseCsv(rows, { catByCode, streamByCode }) {
     const cid = catByCode[cc.toUpperCase()] ?? null;
     const s = phpInt(sem);
     if (code === '' || name === '' || !cid || s < 1 || s > 8) { skipped.push(`line ${line}`); return; }
-    out.push({ line, code, name, category: cid, semesterNo: s, ltpc, schemeName: sch, stream: stid });
+    out.push({ line, code, name, category: cid, semesterNo: s, courseType: null, ...courseNumbers({ ltpc }).value, schemeName: sch, stream: stid });
   });
   return { rows: out, skipped };
 }

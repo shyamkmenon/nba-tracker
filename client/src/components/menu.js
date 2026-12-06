@@ -2,7 +2,7 @@
 // (no roles = everyone). To add a new page later, add one line to the right section here — the sidebar,
 // the "Find a page" search and the breadcrumb at the top of every page all read this list.
 
-const ADMINS = ['superadmin', 'dept_admin', 'principal', 'hod'];
+const ADMINS = ['superadmin', 'dept_admin', 'principal', 'iqac', 'hod'];
 const REVIEWERS = [...ADMINS, 'coordinator', 'obe_coordinator', 'viewer'];
 
 export const MENU = [
@@ -23,6 +23,7 @@ export const MENU = [
   {
     key: 'nba', label: 'NBA accreditation', icon: 'award',
     items: [
+      { to: '/nba/statements', label: 'Year statements', hint: 'Vision, mission, PEOs, PSOs of the year — check and verify at the start of every year' },
       { to: '/nba', label: 'Criterion workspaces', hint: 'Every sub-criterion for the CAY: owner, data, expected marks, answer, evidence', also: ['/nba/'] },
       { to: '/nba/readiness', label: 'Visit readiness and SAR', hint: 'What is done and still to do in every sub-criterion; download the SAR (Word)' },
       { to: '/qar', label: 'Semester QAR', hint: 'Fill, download and sign off the QAR of a semester (Word)' },
@@ -45,6 +46,7 @@ export const MENU = [
       { to: '/obe/department', label: 'My department', hint: 'Vision, mission, PEOs, PSOs, indicators', roles: ['dept_admin', 'hod'] },
       { to: '/obe/faculty', label: 'Faculty', hint: 'Faculty accounts and passwords', roles: ADMINS },
       { to: '/obe/streams', label: 'Streams', hint: 'Streams and minors of the programme', roles: ADMINS },
+      { to: '/obe/course-types', label: 'Course types', hint: 'BSC, PCC, PCC-PBL, ESC … (all departments)', roles: ADMINS },
       { to: '/obe/courses', label: 'Courses', hint: 'Course list, import from CSV', roles: ADMINS },
       { to: '/obe/offerings', label: 'Course offerings', hint: 'Courses of a year, divisions, faculty, coordinator', roles: ADMINS }
     ]
@@ -53,9 +55,9 @@ export const MENU = [
     key: 'inst', label: 'Institution set-up', icon: 'bank',
     items: [
       { to: '/obe/institution', label: 'Institution and rules', hint: 'College details, attainment levels and targets', roles: ['superadmin'] },
-      { to: '/obe/departments', label: 'Departments', hint: 'Departments and their admins', roles: ['superadmin', 'principal'] },
-      { to: '/obe/outcomes', label: 'POs and WKs', hint: 'NBA programme outcomes and knowledge profiles', roles: ['superadmin', 'principal'] },
-      { to: '/obe/categories', label: 'Course categories', hint: 'Assessment tools and weights per category', roles: ['superadmin', 'principal'] },
+      { to: '/obe/departments', label: 'Departments', hint: 'Departments and their admins', roles: ['superadmin', 'principal', 'iqac'] },
+      { to: '/obe/outcomes', label: 'POs and WKs', hint: 'NBA programme outcomes and knowledge profiles', roles: ['superadmin', 'principal', 'iqac'] },
+      { to: '/obe/categories', label: 'Course categories', hint: 'Assessment tools and weights per category', roles: ['superadmin', 'principal', 'iqac'] },
       { to: '/obe/years', label: 'Years and schemes', hint: 'Academic years and curriculum schemes', roles: ['superadmin', 'hod', 'coordinator'] }
     ]
   },
@@ -64,7 +66,7 @@ export const MENU = [
     items: [
       { to: '/settings', label: 'Tracker settings', hint: 'Semesters, calendars, task templates, reminders', roles: ['superadmin', 'hod', 'coordinator'] },
       { to: '/users', label: 'Users and roles', hint: 'Accounts, roles and duties', roles: ['superadmin', 'hod', 'coordinator'] },
-      { to: '/system-check', label: 'Go-live check', hint: 'Settings, structure, people and data needed before real use', roles: ['superadmin', 'principal', 'hod', 'dept_admin'] }
+      { to: '/system-check', label: 'Go-live check', hint: 'Settings, structure, people and data needed before real use', roles: ['superadmin', 'principal', 'iqac', 'hod', 'dept_admin'] }
     ]
   },
   {

@@ -37,7 +37,7 @@ async function collect(sc, { withObe = false } = {}) {
     NbaWorkspace.find({ department: sc.dept._id, cay: sc.cay }).populate('owner', 'name').lean()
   ]);
   const data = await yearData(sc.dept._id, [...new Set(Object.values(SPECS).flatMap(storesOf))]);
-  const extra = await loadExtra(sc.dept._id);
+  const extra = await loadExtra(sc.dept._id, sc.cay);
   const evIds = wss.flatMap((w) => w.evidence || []);
   const evs = new Map((evIds.length ? await Evidence.find({ _id: { $in: evIds } }).select('title fileNo status').lean() : []).map((e) => [S(e._id), e]));
   const wsOf = new Map(wss.map((w) => [w.code, w]));
@@ -108,7 +108,7 @@ router.get('/download', asyncHandler(async (req, res) => {
     Institution.findOne({ key: 'main' }).lean(),
     Program.find().lean().catch(() => []),
     User.find({ departmentRef: sc.dept._id, roles: ROLES.FACULTY, isActive: { $ne: false } }).select('designation').lean(),
-    loadExtra(sc.dept._id)
+    loadExtra(sc.dept._id, sc.cay)
   ]);
   const prog = (programs || []).find((p) => String(p.department || '').toUpperCase() === sc.dept.code || String(p.code || '').toUpperCase().startsWith(sc.dept.code)) || null;
   const cadre = (d) => faculty.filter((u) => u.designation === d).length;
@@ -135,13 +135,13 @@ router.get('/download', asyncHandler(async (req, res) => {
 // ------------------------------------------------------------------ go-live checklist
 
 router.get('/system-check', asyncHandler(async (req, res) => {
-  if (!hasAnyRole(req.user, [ROLES.SUPERADMIN, ROLES.PRINCIPAL, ROLES.HOD, ROLES.DEPT_ADMIN])) throw httpError(403, 'Only the super admin, principal, HoD or department admin sees the system check.');
+  if (!hasAnyRole(req.user, [ROLES.SUPERADMIN, ROLES.PRINCIPAL, ROLES.IQAC, ROLES.HOD, ROLES.DEPT_ADMIN])) throw httpError(403, 'Only the super admin, principal, HoD or department admin sees the system check.');
   const [subs, rubric, tpls, inst, sets, depts, outs, users, courses, year, wss] = await Promise.all([
     Criterion.countDocuments({ level: 'sub' }), RubricItem.countDocuments(), TaskTemplate.find().select('code').lean(),
     Institution.findOne({ key: 'main' }).lean(), OutcomeSet.countDocuments({ isActive: true }),
     Department.find({ isActive: true }).select('code vision mission').lean(), DepartmentOutcomes.find().select('department outcomes.type').lean(),
     User.find({ isActive: { $ne: false } }).select('roles departmentRef').lean(),
-    Course.find({ isActive: { $ne: false }, isDeleted: { $ne: true } }).select('ltpc').lean(),
+    Course.find({ isActive: { $ne: false }, isDeleted: { $ne: true } }).select('ltpc credits L').lean(),
     AcademicYear.findOne({ isCurrent: true }).lean(), NbaWorkspace.find().select('owner cay').lean()
   ]);
   const sems = year ? await Semester.find({ academicYear: year._id }).lean() : [];
@@ -160,7 +160,7 @@ router.get('/system-check', asyncHandler(async (req, res) => {
     qarTemplate: fs.existsSync(QAR_TEMPLATE), subCriteria: subs, rubric, templates: tpls.map((t) => t.code),
     institutionName: Boolean(inst?.name && inst?.vision && inst?.mission), outcomeSet: sets > 0, departments: depts.length, deptsWithoutPeos,
     faculty: users.filter((u) => has(u, ROLES.FACULTY)).length, facultyNoDept: users.filter((u) => has(u, ROLES.FACULTY) && !u.departmentRef).length,
-    coursesNoLtpc: courses.filter((c) => !/^\s*\d/.test(c.ltpc || '')).length, currentYear: year?.label || '',
+    coursesNoLtpc: courses.filter((c) => c.credits === null || c.credits === undefined || c.L === null || c.L === undefined).length, currentYear: year?.label || '',
     semesterDates: Boolean(running?.startDate && running?.lastWorkingDay), tasksGenerated: Boolean(running?.tasksGeneratedAt),
     reviewers: depts.length && depts.every((d) => users.some((u) => S(u.departmentRef) === S(d._id) && [ROLES.HOD, ROLES.COORDINATOR, ROLES.DEPT_ADMIN].some((r) => has(u, r)))) ? 1 : 0,
     superadmins: users.filter((u) => has(u, ROLES.SUPERADMIN)).length,
@@ -173,7 +173,7 @@ router.get('/system-check', asyncHandler(async (req, res) => {
 // ------------------------------------------------------------------ test e-mail
 
 router.post('/test-mail', asyncHandler(async (req, res) => {
-  if (!hasAnyRole(req.user, [ROLES.SUPERADMIN, ROLES.PRINCIPAL, ROLES.HOD, ROLES.DEPT_ADMIN])) throw httpError(403, 'Only the super admin, principal, HoD or department admin can send a test e-mail.');
+  if (!hasAnyRole(req.user, [ROLES.SUPERADMIN, ROLES.PRINCIPAL, ROLES.IQAC, ROLES.HOD, ROLES.DEPT_ADMIN])) throw httpError(403, 'Only the super admin, principal, HoD or department admin can send a test e-mail.');
   const mode = mailMode();
   if (mode === 'console') return res.json({ ok: false, mode, message: 'E-mail is not set up yet: the server only prints e-mails in its window. Fill BREVO_API_KEY or the SMTP_ settings (see EMAIL_SETUP.md) and restart.' });
   try {

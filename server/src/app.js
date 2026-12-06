@@ -24,6 +24,9 @@ import { deptReviewRouter, offeringReviewRouter } from './routes/obe/review.js';
 import nbaWorkRoutes from './routes/nbaWork.js';
 import qarRoutes from './routes/qar.js';
 import sarRoutes from './routes/sar.js';
+import { DB_VERSION } from './services/migrate.js';
+import { APP_VERSION } from './config/version.js';
+import yearStatementRoutes from './routes/yearStatements.js';
 import facultyReportRoutes from './routes/facultyReports.js';
 import obeNbaRoutes from './routes/obe/nba.js';
 
@@ -35,7 +38,7 @@ export function createApp() {
   app.use(express.json({ limit: '1mb' }));
   if (env.nodeEnv !== 'test') app.use(morgan('dev'));
 
-  app.get('/api/health', (_req, res) => res.json({ ok: true }));
+  app.get('/api/health', (_req, res) => res.json({ ok: true, app: APP_VERSION, db: DB_VERSION }));
   app.use('/api/auth', authRoutes);
 
   // Everything below needs a signed-in user.
@@ -54,7 +57,8 @@ export function createApp() {
   app.use('/api/obe/my-courses', myCoursesRouter);
   app.use('/api/nba-work', nbaWorkRoutes);
   app.use('/api/qar', qarRoutes);
-  app.use('/api/sar', sarRoutes);                                  // SAR and visit readiness (N9)
+  app.use('/api/sar', sarRoutes);
+  app.use('/api/year-statements', yearStatementRoutes);                // statements of each academic year (R1)
   app.use('/api/faculty-reports', facultyReportRoutes);            // faculty semester reports (N4)                                 // semester QAR (N2)                        // NBA criterion workspaces (N1)
   app.use('/api/obe/nba', obeNbaRoutes);                          // OBE tables for the QAR / SAR, evidence
   app.use('/api/obe/departments/:deptId', obeDepartmentRoutes); // OBE, one department: faculty, streams, courses, offerings

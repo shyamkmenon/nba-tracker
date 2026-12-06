@@ -2,6 +2,8 @@
 //   /api/obe/departments/:deptId/overview | progress | reports (+ CSV)
 //   /api/obe/offerings/:oid/review        (GET: the steps; POST: approve / return / approve all / lock / unlock)
 // Read: super admin, principal and the department's HoD / viewers; change: super admin and the department admin.
+import { freezeIfApproved } from '../../services/obe/coVersions.js';
+import { outcomesFor } from '../../services/obe/deptOutcomes.js';
 import { Router } from 'express';
 import mongoose from 'mongoose';
 import { z } from 'zod';
@@ -29,7 +31,7 @@ export const offeringReviewRouter = Router({ mergeParams: true });
 const isId = (x) => mongoose.isValidObjectId(x);
 const S = (x) => String(x?._id ?? x ?? '');
 
-const canSeeDept = (user, deptId) => hasAnyRole(user, [ROLES.SUPERADMIN, ROLES.PRINCIPAL]) || canManageDepartment(user, deptId)
+const canSeeDept = (user, deptId) => hasAnyRole(user, [ROLES.SUPERADMIN, ROLES.PRINCIPAL, ROLES.IQAC]) || canManageDepartment(user, deptId)
   || (hasAnyRole(user, [ROLES.HOD, ROLES.VIEWER, ROLES.COORDINATOR, ROLES.OBE_COORDINATOR]) && S(user.departmentRef) === S(deptId));
 
 deptReviewRouter.use(['/overview', '/progress', '/reports'], asyncHandler(async (req, _res, next) => {
@@ -55,7 +57,7 @@ deptReviewRouter.get('/overview', asyncHandler(async (req, res) => {
   const year = await AcademicYear.findOne({ isCurrent: true }).select('label').lean();
   const offs = year ? await Offering.find({ department: d._id, academicYear: year._id }).select('checklist unlockRequests').lean() : [];
   const set = await OutcomeSet.findOne({ isActive: true }).lean();
-  const dout = set ? await DepartmentOutcomes.findOne({ department: d._id, outcomeSet: set._id }).lean() : null;
+  const dout = set ? await outcomesFor(d._id, set._id, year?.label) : null;
   const tree = set ? outcomeTree(set, dout) : [];
   const inst = await Institution.findOne({ key: 'main' }).lean();
   const missing = [['Institution name', inst?.name], ['College vision', inst?.vision], ['College mission', inst?.mission], ['Department vision', d.vision], ['Department mission', d.mission]]
@@ -146,7 +148,7 @@ deptReviewRouter.get('/reports', asyncHandler(async (req, res) => {
   // the outcome codes: POs then PSOs of the set used by the first course with a final run
   const setId = withRun.length ? offs.find((o) => S(o._id) === S(withRun[0]._id)).outcomeSet : (await OutcomeSet.findOne({ isActive: true }).select('_id').lean())?._id;
   const set = setId ? await OutcomeSet.findById(setId).lean() : null;
-  const dout = set ? await DepartmentOutcomes.findOne({ department: d._id, outcomeSet: set._id }).lean() : null;
+  const dout = set ? await outcomesFor(d._id, set._id, yearLabel) : null;
   const codes = set ? plainTree(outcomeTree(set, dout)).map((o) => o.code) : [];
   const avg = departmentAverages(withRun, codes);
   const cos = Array.from({ length: Math.max(1, maxCo) }, (_, i) => i + 1);
@@ -179,7 +181,7 @@ async function loadForReview(req) {
     .populate({ path: 'course', select: 'code name' }).populate('category', 'name template').populate('academicYear', 'label')
     .populate('coordinator', 'name').populate('divisions.faculty', 'name').select('-students').lean();
   if (!off) throw httpError(404, 'Course offering not found.');
-  if (!canSeeDept(req.user, off.department) && !hasAnyRole(req.user, [ROLES.PRINCIPAL])) throw httpError(403, 'Only the HoD, programme coordinator or department admin reviews course files.');
+  if (!canSeeDept(req.user, off.department) && !hasAnyRole(req.user, [ROLES.PRINCIPAL, ROLES.IQAC])) throw httpError(403, 'Only the HoD, programme coordinator or department admin reviews course files.');
   off.checklist = off.checklist || []; off.divisionChecklist = off.divisionChecklist || [];
   return off;
 }
@@ -245,6 +247,8 @@ offeringReviewRouter.post('/review', validate(z.object({ action: z.enum(['approv
   else r = reviewStep(off, action, akey, div || null, remarks, letters, ACTIVITY_KEYS, req.user._id);
   if (!r.ok) throw httpError(400, r.message);
   await Offering.updateOne({ _id: off._id }, { $set: { checklist: off.checklist, divisionChecklist: off.divisionChecklist } });
+  const frozen = await freezeIfApproved(off, req.user._id);
+  if (frozen) r.message = `${r.message} The COs of ${off.course?.code} are now frozen from ${frozen} for this and later years.`;
   syncObeTasks(off, req.user._id);
   logAction(off._id, req.user, `review:${action}`, `${akey}${div ? ` (division ${div})` : ''}${action === 'return' ? `: ${remarks}` : ''}`);
   res.json({ ok: true, message: r.message });
