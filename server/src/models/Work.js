@@ -42,6 +42,10 @@ const taskSchema = new mongoose.Schema({
   quiet: { type: Boolean, default: false },
   originalDue: { type: Date, default: null },
   link: { type: String, default: '' },                          // page to open, e.g. a course-file step
+  description: { type: String, default: '' },                   // tasks made by hand (HoD / PC / OBE coordinator)
+  category: { type: String, default: '' },                      // 'NBA' | 'OBE' for tasks made by hand
+  createdBy: { type: ObjectId, ref: 'User', default: null },
+  department: { type: ObjectId, ref: 'Department', default: null }, // tasks made by hand: the department
   source: {                                                     // set for course-file (OBE) tasks
     kind: { type: String, default: null },                      // 'obe'
     offering: { type: ObjectId, ref: 'Offering', default: null },

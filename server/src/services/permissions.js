@@ -18,6 +18,8 @@ export const SECTIONS = [
   { key: 'teams', label: 'Criterion teams', actions: [{ key: 'edit', label: 'Choose coordinators and members', roles: ['iqac', 'dept_admin', 'hod', 'coordinator'] }] },
   { key: 'deadlines', label: 'Criterion deadlines', actions: [{ key: 'edit', label: 'Set criterion deadlines', roles: ['iqac', 'dept_admin', 'hod', 'coordinator', 'obe_coordinator'] }] },
   { key: 'ws_view', label: 'Criterion workspace sections', actions: [{ key: 'edit', label: 'Show or hide "What NBA looks at", "Data" and "Expected marks"', roles: ['dept_admin', 'coordinator'] }] },
+  { key: 'ws_answer', label: 'Answer for the SAR / QAR (in each workspace)', actions: [{ key: 'edit', label: 'See and write the answer', roles: ['iqac', 'principal', 'dept_admin', 'hod', 'coordinator', 'obe_coordinator'] }] },
+  { key: 'tasks', label: 'Tasks made by hand', actions: [{ key: 'assign', label: 'Create OBE / NBA tasks and give them to faculty of the department', roles: ['hod', 'coordinator', 'obe_coordinator'] }] },
   { key: 'records', label: 'Record settings (upload / template / link)', actions: [{ key: 'edit', label: 'Change switches and templates', roles: ['iqac', 'dept_admin', 'hod', 'coordinator', 'obe_coordinator'] }] },
   { key: 'eval_department', label: 'QAR evaluation by the department', actions: [{ key: 'edit', label: 'Fill and finalise', roles: ['iqac', 'dept_admin', 'hod', 'coordinator', 'obe_coordinator'] }] },
   { key: 'eval_external', label: 'QAR evaluation by an external auditor', actions: [{ key: 'edit', label: 'Fill and finalise (auditors: only on the audit date)', roles: ['iqac', 'auditor'] }] },

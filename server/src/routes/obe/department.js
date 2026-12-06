@@ -11,7 +11,7 @@ import { asyncHandler, validate, httpError } from '../../middleware/common.js';
 import { ROLES, hasAnyRole, canManageDepartment } from '../../utils/roles.js';
 import { readSheetRows } from '../../services/obe/sheetFiles.js';
 import { ACTIVITY_KEYS } from '../../services/obe/activities.js';
-import { syncObeTasks } from '../../services/obe/taskSync.js';
+import { syncObeTasks, ensureObeTasks } from '../../services/obe/taskSync.js';
 import {
   checkCourse, checkCourseType, checkStream, parseCourseCsv, parseFacultyCsv, tempPassword, designationOf,
   postedDivisions, coordinatorFor, removedDivisions, syncChecklists, copiedDivisions, termOf, letterSort
@@ -409,7 +409,8 @@ router.post('/offerings', write, validate(z.object({ course: z.string().default(
   const o = new Offering({ ...inDept(req), course: course._id, academicYear: year._id, semesterNo: course.semesterNo, term: termOf(course.semesterNo), batch: req.body.batch, outcomeSet: await activeSetId(req.dept._id, year.label), category: course.category });
   applyDivisions(o, divs, coord, req.user._id);
   await o.save();
-  res.status(201).json({ ok: true, message: `${course.code} added with ${divs.length} division(s).` });
+  const t = await ensureObeTasks(o._id, req.user._id);       // R8: the course-file tasks appear in the faculty's My tasks
+  res.status(201).json({ ok: true, message: `${course.code} added with ${divs.length} division(s).${t.created ? ` ${t.created} course-file task(s) given to the faculty.` : ''}` });
 }));
 
 async function ownOffering(req) {
@@ -431,6 +432,7 @@ router.put('/offerings/:oid', write, validate(z.object(divisionsBody)), asyncHan
   applyDivisions(o, divs, coord, req.user._id);
   o.batch = req.body.batch;
   await o.save();
+  await ensureObeTasks(o._id, req.user._id);                 // R8: hand the tasks to the new faculty
   syncObeTasks(o, req.user._id);
   res.json({ ok: true, message: 'Divisions and faculty saved.' });
 }));
@@ -460,6 +462,7 @@ router.post('/offerings/copy', write, validate(z.object({ from: z.string().defau
     const nw = new Offering({ ...inDept(req), course: o.course._id, academicYear: to, semesterNo: o.semesterNo, term: o.term, batch: '', outcomeSet: setId, category: o.course.category });
     applyDivisions(nw, divs, coord, req.user._id);
     await nw.save();
+    await ensureObeTasks(nw._id, req.user._id);
     n++;
   }
   res.json({ ok: true, message: `${n} offering(s) copied with their divisions.` + (withFaculty ? ' Check the faculty, as they may have changed.' : ' Now assign faculty to each division.') });
