@@ -11,7 +11,7 @@ import { Router } from 'express';
 import mongoose from 'mongoose';
 import { z } from 'zod';
 import {
-  Criterion, RubricItem, Department, AcademicYear, User, Evidence, NbaWorkspace, NbaYearData, FacultyActivity, YearStatements, CriterionTeam
+  Criterion, RubricItem, Department, AcademicYear, User, Evidence, NbaWorkspace, NbaYearData, FacultyActivity, YearStatements, CriterionTeam, AppSetting
 } from '../models/index.js';
 import { asyncHandler, validate, httpError } from '../middleware/common.js';
 import { ROLES, hasAnyRole, canReviewDepartment } from '../utils/roles.js';
@@ -19,9 +19,10 @@ import { pickCay, yearsBack } from '../services/nba/years.js';
 import { SPECS, OBE_LINKS, specFor, storesOf, yearCols, cleanSection, runSpec, expectedMarks, isInstituteStore } from '../services/nba/specs.js';
 import { yearData, ownerOf } from '../services/nba/yearData.js';
 import { loadExtra } from '../services/nba/extra.js';
-import { STATUS_TEXT, MIN_NARRATIVE_WORDS, isEditor, canEdit, submitProblems, nextStatus, words } from '../services/nba/workspace.js';
+import { STATUS_TEXT, MIN_NARRATIVE_WORDS, isEditor, canEdit, submitProblems, nextStatus, words, VIEW_DEFAULT, cleanView } from '../services/nba/workspace.js';
 import { notifyUser } from '../services/notify.js';
 import { recordIssues, recordCountsFor } from '../services/nba/recordStore.js';
+import { can } from '../services/permissions.js';
 import { VIEW_ALL, criterionOf, teamRole, canOpenWorkspace, effectiveDeadline, canSetTeams, canSetCriterionDeadlines } from '../services/nba/teams.js';
 import { diffDays, todayInZone, isoDay } from '../utils/dates.js';
 import { env } from '../config/env.js';
@@ -86,6 +87,20 @@ async function subCriterion(code) {
 
 // ---------------------------------------------------------------- overview (all sub-criteria)
 
+/** R7: which optional sections the department's workspaces show ("What NBA looks at", "Data", "Expected marks"). */
+async function viewOf(deptId) {
+  const doc = await AppSetting.findOne({ key: `ws-view:${S(deptId)}` }).lean();
+  return cleanView(doc?.value || VIEW_DEFAULT);
+}
+
+router.put('/view', validate(z.object({ department: z.string().optional(), nba: z.boolean(), data: z.boolean(), marks: z.boolean() })), asyncHandler(async (req, res) => {
+  const sc = await scope(req, req.body);
+  if (!can(req.user, 'ws_view', 'edit', sc.dept._id)) throw httpError(403, 'Only the department admin or PC shows or hides these sections.');
+  const value = cleanView(req.body);
+  await AppSetting.updateOne({ key: `ws-view:${S(sc.dept._id)}` }, { $set: { value, updatedBy: req.user._id } }, { upsert: true });
+  res.json({ ok: true, message: `Workspace sections: ${[['nba', 'What NBA looks at'], ['data', 'Data'], ['marks', 'Expected marks']].map(([k, l]) => `${l} ${value[k] ? 'shown' : 'hidden'}`).join(', ')}.` });
+}));
+
 router.get('/', asyncHandler(async (req, res) => {
   const sc = await scope(req);
   const [all, items, wss, people] = await Promise.all([
@@ -142,6 +157,7 @@ router.get('/', asyncHandler(async (req, res) => {
     total: { max, expected: Math.round(expected * 100) / 100, verified: Math.round(verified * 100) / 100 },
     criteria: shown, limited: !seeAll, people: people.map(person),
     can: { teams: canSetTeams(req.user, sc.dept._id), deadlines: canSetCriterionDeadlines(req.user, sc.dept._id), coordinates: criteria.filter((c) => c.myRole === 'coordinator').map((c) => c.code) },
+    view: await viewOf(sc.dept._id), canSetView: can(req.user, 'ws_view', 'edit', sc.dept._id),
     statementsVerified: (await YearStatements.findOne({ department: sc.dept._id, cay: sc.cay }).select('status').lean())?.status === 'verified'
   });
 }));
@@ -259,7 +275,8 @@ router.get('/:code', asyncHandler(async (req, res) => {
     can: { edit: canEdit(ws, req.user._id, sc.isReviewer, isCoord), fill: isEditor(ws, req.user._id, sc.isReviewer, isCoord), review: sc.isReviewer, assign: sc.isReviewer || isCoord },
     // whom the owner can be: anyone in the department (reviewers), the criterion's members (its coordinator)
     people: (sc.isReviewer || !team ? people : people.filter((p) => S(p._id) === S(team.coordinator) || (team.members || []).some((m) => S(m) === S(p._id)))).map(person),
-    statusText: STATUS_TEXT
+    statusText: STATUS_TEXT,
+    view: await viewOf(sc.dept._id)
   });
 }));
 
@@ -309,7 +326,8 @@ router.put('/:code', validate(saveBody), asyncHandler(async (req, res) => {
 
   if (req.body.mode === 'submit') {
     const run = spec ? runSpec(spec, sc.cay, await yearData(sc.dept._id, storesOf(spec)), await loadExtra(sc.dept._id, sc.cay)) : null;
-    const problems = [...submitProblems({ parts, partMarks: ws.partMarks, computedParts: run?.parts || {}, bands: run?.bands || {}, narrative: ws.narrative }),
+    const view = await viewOf(sc.dept._id);
+    const problems = [...submitProblems({ parts, partMarks: ws.partMarks, computedParts: run?.parts || {}, bands: run?.bands || {}, narrative: ws.narrative, checkMarks: view.marks, checkData: view.data }),
       ...(await recordIssues(sc.dept._id, sc.cay, code))];
     if (problems.length) {
       ws.status = nextStatus(ws.status, 'save').status;

@@ -11,14 +11,15 @@ import { fileURLToPath } from 'node:url';
 import { Router } from 'express';
 import mongoose from 'mongoose';
 import { z } from 'zod';
-import { Department, AcademicYear, QarEvaluation, Institution, Program, Semester, AuditSchedule } from '../models/index.js';
+import { Department, AcademicYear, QarEvaluation, Institution, Program, Semester, AuditSchedule, NbaWorkspace } from '../models/index.js';
 import { asyncHandler, validate, httpError } from '../middleware/common.js';
 import { ROLES, hasAnyRole, canReviewDepartment } from '../utils/roles.js';
 import { pickCay } from '../services/nba/years.js';
 import { catalog } from '../services/nba/records.js';
 import { statesOf } from '../services/nba/recordStore.js';
 import { buildEvaluationDocx } from '../services/qar/evalDocx.js';
-import { prepare, evaluate, cleanState, finaliseProblems, proposeFromRecords, fmt } from '../../../shared/qarEval.js';
+import { prepare, evaluate, cleanState, finaliseProblems, proposeFromRecords, departmentStatus, applyDepartment, fmt } from '../../../shared/qarEval.js';
+import { STATUS_TEXT } from '../services/nba/workspace.js';
 import { can } from '../services/permissions.js';
 import { auditWindow } from '../services/nba/audit.js';
 import { todayInZone } from '../utils/dates.js';
@@ -95,6 +96,30 @@ async function defaults(sc) {
   };
 }
 
+/**
+ * What the criterion workspaces say (R3 records): the status and remark of each record of the sheet, and the status
+ * and owner of the workspace that holds each sub-criterion.
+ */
+async function departmentView(sc) {
+  const states = Object.fromEntries((await statesOf(sc.dept._id, sc.cay)).entries());
+  const recs = departmentStatus(sheet().prepared, catalog().sections, states);
+  const wsOfSec = new Map(catalog().sections.map((x) => [x.no, x.ws]));
+  const wss = await NbaWorkspace.find({ department: sc.dept._id, cay: sc.cay }).select('code status owner').populate('owner', 'name').lean();
+  const items = {};
+  for (const c of sheet().prepared) {
+    for (const it of c.items) {
+      if (it.group) continue;
+      const code = wsOfSec.get(it.src) || it.no;
+      const w = wss.find((x) => x.code === code);
+      items[it.no] = { ws: code, status: w?.status || 'not_started', statusText: STATUS_TEXT[w?.status || 'not_started'], owner: w?.owner?.name || '' };
+    }
+  }
+  return { recs, items };
+}
+
+/** The state to show / print: a draft takes the department's status for every record the evaluator has not decided. */
+const reflect = (state, status, dv) => (status === 'final' ? state : applyDepartment(state, dv.recs));
+
 const summaryOf = (result) => ({ got: Math.round(result.got * 100) / 100, max: result.max, pct: Math.round(result.pct * 10) / 10, grades: result.criteria.map((c) => c.grade).join('') });
 
 router.get('/', asyncHandler(async (req, res) => {
@@ -103,9 +128,11 @@ router.get('/', asyncHandler(async (req, res) => {
     QarEvaluation.findOne({ department: sc.dept._id, cay: sc.cay, term: sc.term, kind: sc.kind }).populate('finalisedBy', 'name').populate('updatedBy', 'name').lean(),
     QarEvaluation.find({ department: sc.dept._id, cay: sc.cay, term: sc.term }).select('kind status summary updatedAt').lean()
   ]);
-  const state = doc ? parse(doc.state) : await defaults(sc);
+  const dv = await departmentView(sc);
+  const state = reflect(doc ? parse(doc.state) : await defaults(sc), doc?.status, dv);
   const result = evaluate(sheet().prepared, state);
   res.json({
+    dept: { recs: Object.fromEntries(dv.recs), items: dv.items },
     department: S(sc.dept._id), departments: sc.depts, cay: sc.cay, term: sc.term, kind: sc.kind, kinds: KIND_LABEL,
     sheet: sheet().raw, state, saved: Boolean(doc), status: doc?.status || 'draft',
     finalisedBy: doc?.finalisedBy?.name || '', finalisedAt: doc?.finalisedAt || null, updatedBy: doc?.updatedBy?.name || '', updatedAt: doc?.updatedAt || null,
@@ -146,10 +173,13 @@ router.post('/finalise', validate(body.partial({ state: true }).extend({ confirm
   if (!sc.canEdit) throw httpError(403, 'You cannot finalise this evaluation.');
   const doc = await QarEvaluation.findOne({ department: sc.dept._id, cay: sc.cay, term: sc.term, kind: sc.kind });
   if (!doc) throw httpError(400, 'Nothing saved yet.');
-  const state = parse(doc.state);
-  const problems = finaliseProblems(evaluate(sheet().prepared, state), state);
+  // what the evaluator has not decided takes the department's status before it is fixed
+  const state = cleanState(sheet().prepared, reflect(parse(doc.state), 'draft', await departmentView(sc)));
+  const result = evaluate(sheet().prepared, state);
+  const problems = finaliseProblems(result, state);
   if (problems.length) return res.status(400).json({ error: 'Not finalised yet.', errors: problems });
   if (!sc.viaRole && !req.body.confirm) throw httpError(400, 'Confirm that the audit is complete.');
+  doc.state = JSON.stringify(state); doc.summary = summaryOf(result);
   doc.status = 'final'; doc.finalisedBy = req.user._id; doc.finalisedAt = new Date();
   doc.history.push({ by: req.user._id, action: 'finalised', note: `${fmt(doc.summary.got)} / ${doc.summary.max}` });
   await doc.save();
@@ -174,7 +204,7 @@ router.post('/reopen', validate(body.partial({ state: true }).extend({ note: z.s
 router.get('/word', asyncHandler(async (req, res) => {
   const sc = await scope(req, req.query);
   const doc = await QarEvaluation.findOne({ department: sc.dept._id, cay: sc.cay, term: sc.term, kind: sc.kind }).lean();
-  const state = doc ? parse(doc.state) : await defaults(sc);
+  const state = reflect(doc ? parse(doc.state) : await defaults(sc), doc?.status, await departmentView(sc));
   const result = evaluate(sheet().prepared, state);
   const institute = (await Institution.findOne({ key: 'main' }).select('name').lean())?.name || '';
   const buf = await buildEvaluationDocx({ result, state, institute, kindLabel: KIND_LABEL[sc.kind], status: doc?.status || 'draft' });

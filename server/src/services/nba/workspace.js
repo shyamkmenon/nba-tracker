@@ -24,19 +24,24 @@ export function canEdit(ws, userId, isReviewer, isCoordinator = false) {
 }
 
 /** Problems that stop a submission (empty list = may submit). */
-export function submitProblems({ parts, partMarks, computedParts, narrative, needsNarrative = true, bands = {} }) {
+export function submitProblems({ parts, partMarks, computedParts, narrative, needsNarrative = true, bands = {}, checkMarks = true, checkData = true }) {
   const out = [];
+  if (!checkMarks) parts = checkData ? parts.filter((p) => Object.prototype.hasOwnProperty.call(computedParts || {}, p.part)) : [];
   const self = Object.fromEntries((partMarks || []).map((p) => [p.part, p.marks]));
   const byFormula = (p) => Object.prototype.hasOwnProperty.call(computedParts || {}, p.part);
   const missing = parts.filter((p) => !byFormula(p) && (self[p.part] === null || self[p.part] === undefined));
-  if (missing.length) out.push(`Give the expected marks for part${missing.length > 1 ? 's' : ''} ${missing.map((p) => p.part).join(', ')}.`);
+  if (checkMarks && missing.length) out.push(`Give the expected marks for part${missing.length > 1 ? 's' : ''} ${missing.map((p) => p.part).join(', ')}.`);
   const outside = parts.filter((p) => bands[p.part] && self[p.part] !== null && self[p.part] !== undefined && (self[p.part] < bands[p.part][0] || self[p.part] > bands[p.part][1]));
-  for (const p of outside) out.push(`Part ${p.part}: the data puts the marks between ${bands[p.part][0]} and ${bands[p.part][1]}; you gave ${self[p.part]}.`);
+  if (checkMarks) for (const p of outside) out.push(`Part ${p.part}: the data puts the marks between ${bands[p.part][0]} and ${bands[p.part][1]}; you gave ${self[p.part]}.`);
   const waiting = parts.filter((p) => byFormula(p) && (computedParts[p.part] === null || computedParts[p.part] === undefined));
-  if (waiting.length) out.push('Complete the data form, so that the marks can be worked out.');
+  if (checkData && waiting.length) out.push('Complete the data form, so that the marks can be worked out.');
   if (needsNarrative && words(narrative) < MIN_NARRATIVE_WORDS) out.push(`Write the answer for the SAR / QAR (at least ${MIN_NARRATIVE_WORDS} words; now ${words(narrative)}).`);
   return out;
 }
+
+/** Which optional sections of a workspace the department shows (R7): default all hidden. */
+export const VIEW_DEFAULT = { nba: false, data: false, marks: false };
+export const cleanView = (v) => ({ nba: Boolean(v?.nba), data: Boolean(v?.data), marks: Boolean(v?.marks) });
 
 /** The next status after an action, or an error message. */
 export function nextStatus(current, action, { remark = '' } = {}) {

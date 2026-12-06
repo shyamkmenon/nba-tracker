@@ -113,31 +113,70 @@ export function finaliseProblems(result, state) {
 const norm = (s) => String(s || '').toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, ' ').trim();
 
 /**
- * Ticks and reasons proposed from the department's Document status (R3): a record of the sheet is matched by name to a
- * record of the Document Tracker section of the item (src). Available → ticked; Not available → its reason.
- * trackerSections: [{ no, rows: [{ records: [{ key, name }] }] }]; states: key → { status, reason }.
- * Returns { set: { 'c:…': true, 'r:…': '…' }, matched, total }.
+ * Which Document Tracker record (data/nba_records.json) each record of the sheet is: matched by name within the
+ * Document Tracker section of the item (src). Returns Map "<block>|<j>" → tracker key.
  */
-export function proposeFromRecords(prepared, trackerSections, states) {
+export function matchRecordKeys(prepared, trackerSections) {
   const bySec = new Map(trackerSections.map((s) => [s.no, s.rows.flatMap((r) => r.records)]));
-  const set = {}; let matched = 0; let total = 0;
+  const out = new Map();
   for (const c of prepared) {
     for (const it of c.items) {
       if (it.group) continue;
       const pool = bySec.get(it.src) || [];
       for (const b of it.blocks) {
         b.records.forEach((name, j) => {
-          total++;
           const hit = pool.find((x) => norm(x.name) === norm(name));
-          if (!hit) return;
-          const st = states[hit.key];
-          if (!st?.status) return;
-          matched++;
-          if (st.status === 'available') set[`c:${b.id}|${j}`] = true;
-          else { set[`c:${b.id}|${j}`] = false; if (st.reason) set[`r:${b.id}|${j}`] = `As per department: ${st.reason}`; }
+          if (hit) out.set(`${b.id}|${j}`, hit.key);
         });
       }
     }
+  }
+  return out;
+}
+
+/**
+ * The department's status of each record of the sheet (from the criterion workspaces, R3):
+ * Map "<block>|<j>" → { status: 'available' | 'not_available' | '', reason }.
+ */
+export function departmentStatus(prepared, trackerSections, states) {
+  const out = new Map();
+  for (const [k, key] of matchRecordKeys(prepared, trackerSections)) {
+    const st = states[key];
+    out.set(k, { status: st?.status || '', reason: st?.reason || '' });
+  }
+  return out;
+}
+
+/**
+ * The evaluation as a reflection of the workspaces: every record the evaluator has not decided yet (no tick and no
+ * untick saved) takes the department's status — Available → ticked; Not available → unticked, with the department's
+ * remark as the reason. What the evaluator decided is kept.
+ */
+export function applyDepartment(state, deptStatus) {
+  const out = { ...state };
+  for (const [k, d] of deptStatus) {
+    if (Object.prototype.hasOwnProperty.call(out, `c:${k}`)) continue;
+    if (d.status === 'available') out[`c:${k}`] = true;
+    else if (d.status === 'not_available') {
+      out[`c:${k}`] = false;
+      if (!String(out[`r:${k}`] || '').trim() && d.reason) out[`r:${k}`] = `As per department: ${d.reason}`;
+    }
+  }
+  return out;
+}
+
+/**
+ * Ticks and reasons proposed from the department's Document status, for every record (replacing the evaluator's
+ * ticks): Available → ticked; Not available → its reason. Returns { set, matched, total }.
+ */
+export function proposeFromRecords(prepared, trackerSections, states) {
+  const set = {}; let matched = 0; let total = 0;
+  for (const c of prepared) for (const it of c.items) if (!it.group) for (const b of it.blocks) total += b.records.length;
+  for (const [k, d] of departmentStatus(prepared, trackerSections, states)) {
+    if (!d.status) continue;
+    matched++;
+    if (d.status === 'available') set[`c:${k}`] = true;
+    else { set[`c:${k}`] = false; if (d.reason) set[`r:${k}`] = `As per department: ${d.reason}`; }
   }
   return { set, matched, total };
 }

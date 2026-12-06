@@ -17,6 +17,7 @@ export const SECTIONS = [
   { key: 'statements', label: 'Year statements (vision, mission, PEOs, PSOs)', actions: [{ key: 'edit', label: 'Edit and verify', roles: ['iqac', 'dept_admin', 'hod'] }] },
   { key: 'teams', label: 'Criterion teams', actions: [{ key: 'edit', label: 'Choose coordinators and members', roles: ['iqac', 'dept_admin', 'hod', 'coordinator'] }] },
   { key: 'deadlines', label: 'Criterion deadlines', actions: [{ key: 'edit', label: 'Set criterion deadlines', roles: ['iqac', 'dept_admin', 'hod', 'coordinator', 'obe_coordinator'] }] },
+  { key: 'ws_view', label: 'Criterion workspace sections', actions: [{ key: 'edit', label: 'Show or hide "What NBA looks at", "Data" and "Expected marks"', roles: ['dept_admin', 'coordinator'] }] },
   { key: 'records', label: 'Record settings (upload / template / link)', actions: [{ key: 'edit', label: 'Change switches and templates', roles: ['iqac', 'dept_admin', 'hod', 'coordinator', 'obe_coordinator'] }] },
   { key: 'eval_department', label: 'QAR evaluation by the department', actions: [{ key: 'edit', label: 'Fill and finalise', roles: ['iqac', 'dept_admin', 'hod', 'coordinator', 'obe_coordinator'] }] },
   { key: 'eval_external', label: 'QAR evaluation by an external auditor', actions: [{ key: 'edit', label: 'Fill and finalise (auditors: only on the audit date)', roles: ['iqac', 'auditor'] }] },

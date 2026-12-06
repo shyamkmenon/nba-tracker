@@ -741,3 +741,17 @@ Database: new collections `coursetypes`, `coursecoversions`, `yearstatements`; n
   IQAC, principal), audit schedule, and the marks overview. Defaults = the earlier rules. Department roles act only in their
   own department. Stored in `appsettings` (key "permissions"), applied at once.
 - Database step 6: collections `auditschedules`, `appsettings`.
+
+## R7 — corrections (Dec 2026)
+- **Criterion workspaces** now has one tab per criterion (as the QAR evaluation page) instead of the accordion.
+- "Expected score" is replaced by **Completion %**: every record marked Available or Not available counts; a
+  sub-criterion without records counts when it is submitted. Expected marks columns are gone (marks are given in the QAR evaluation).
+- **"What NBA looks at", "Data" and "Expected marks"** are hidden in every workspace by default. The department admin / PC
+  shows them with the tick boxes on the Criterion workspaces page (action control matrix: "Criterion workspace sections").
+  When hidden, submitting a workspace does not ask for expected marks or data.
+- **The QAR evaluation reflects the workspaces**: each record shows the department's status ("Dept: available / not
+  available — remark / not marked") and the workspace status and owner of each sub-criterion. Every record the evaluator
+  has not decided takes the department's status (available → ticked; not available → the faculty's remark becomes the
+  reason, so it appears in the Observations). The evaluator's own ticks and reasons are kept; unticking is saved as a decision.
+  On finalising, the undecided records are fixed with the department's status.
+- No database change (settings use the `appsettings` collection, key `ws-view:<department>`).
