@@ -73,7 +73,14 @@ export default function QarEval() {
   });
   const pdf = () => act(async () => { await makePdf({ result: R, state: st, institute: d.institute, kindLabel: d.kinds[d.kind], draft: d.status !== 'final' }); return null; });
   const word = () => act(async () => { await downloadFile(`/qar-eval/word?${q}`); return null; });
-  const finalise = () => act(async () => { const r = await api('/qar-eval/finalise', { method: 'POST', body }); await load(); return r; });
+  const finalise = () => {
+    let extra = {};
+    if (d.asAuditor) {
+      if (!window.confirm('Complete the audit? The evaluation will be finalised and your access to it ends. The department then writes the action taken report.')) return;
+      extra = { confirm: true, confirmation: `Audit completed by the auditor on ${new Date().toLocaleDateString('en-IN')}.` };
+    }
+    act(async () => { const r = await api('/qar-eval/finalise', { method: 'POST', body: { ...body, ...extra } }); await load(); return r; });
+  };
   const reopen = () => { const note = window.prompt('Why is it opened again?'); if (note !== null) act(async () => { const r = await api('/qar-eval/reopen', { method: 'POST', body: { ...body, note } }); await load(); return r; }); };
   const other = d.others.find((o) => o.kind !== d.kind);
 
@@ -100,11 +107,13 @@ export default function QarEval() {
         {!ro && <button type="button" className="btn" disabled={busy} onClick={propose} title="Tick the records the department marked Available; copy the reasons of those marked Not available">Fill from Document status</button>}
         <button type="button" className="btn primary" disabled={busy} onClick={pdf}>⇩ PDF</button>
         <button type="button" className="btn" disabled={busy} onClick={word}>⇩ Word</button>
-        {d.can.finalise && d.status !== 'final' && <button type="button" className="btn" disabled={busy} onClick={finalise}>Finalise</button>}
+        {d.can.finalise && d.status !== 'final' && <button type="button" className="btn" disabled={busy} onClick={finalise}>{d.asAuditor ? 'Complete audit' : 'Finalise'}</button>}
         {d.status === 'final' && d.can.reopen && <button type="button" className="btn" disabled={busy} onClick={reopen}>Reopen</button>}
         {d.status === 'final' && <Link className="btn" to={`/qar/atr?term=${term}&kind=${kind}${dept ? `&id=${dept}` : ''}`}>Action taken report →</Link>}
-        <Link className="btn link small" to={`/qar/report?term=${term}${dept ? `&id=${dept}` : ''}`}>QAR document (Word) →</Link>
+        {!d.asAuditor && <Link className="btn link small" to={`/qar/report?term=${term}${dept ? `&id=${dept}` : ''}`}>QAR document (Word) →</Link>}
       </div>
+      {d.window && !d.window.open && <div className="notice info" style={{ marginTop: 8 }}>{d.window.reason} You can look at the sheet now; ticking and marks open on the audit date.</div>}
+      {d.schedule && !d.asAuditor && <p className="q-note">Audit {d.schedule.status === 'completed' ? 'completed' : 'scheduled'}{d.schedule.date ? ` on ${fmtDate(d.schedule.date)}` : ' (date not set)'} · {d.schedule.auditors} auditor(s){d.schedule.atrDue ? ` · ATR due ${fmtDate(d.schedule.atrDue)}` : ''} · <Link to={`/qar/schedule`}>Audit schedule</Link></p>}
       {msg && <div className={`notice ${msg.t}`} role="status" style={{ marginTop: 8 }}>{msg.m}{msg.list?.length > 0 && <ul style={{ margin: '4px 0 0' }}>{msg.list.map((x) => <li key={x}>{x}</li>)}</ul>}</div>}
       <p className="q-note">Tick each record that is available. An unticked record counts as <b>not available</b> and needs a reason; the reasons are gathered automatically into the Observations column. For document-based parts, marks are calculated in proportion to the records ticked (full marks when all are available, rounded to 0.5). Parts marked <b>Formula / band</b> need the marks typed. You can type over any calculated mark; your remarks are added to the observations.</p>
 

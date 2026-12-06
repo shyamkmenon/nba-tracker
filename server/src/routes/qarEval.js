@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 import { Router } from 'express';
 import mongoose from 'mongoose';
 import { z } from 'zod';
-import { Department, AcademicYear, QarEvaluation, Institution, Program, Semester } from '../models/index.js';
+import { Department, AcademicYear, QarEvaluation, Institution, Program, Semester, AuditSchedule } from '../models/index.js';
 import { asyncHandler, validate, httpError } from '../middleware/common.js';
 import { ROLES, hasAnyRole, canReviewDepartment } from '../utils/roles.js';
 import { pickCay } from '../services/nba/years.js';
@@ -19,6 +19,10 @@ import { catalog } from '../services/nba/records.js';
 import { statesOf } from '../services/nba/recordStore.js';
 import { buildEvaluationDocx } from '../services/qar/evalDocx.js';
 import { prepare, evaluate, cleanState, finaliseProblems, proposeFromRecords, fmt } from '../../../shared/qarEval.js';
+import { can } from '../services/permissions.js';
+import { auditWindow } from '../services/nba/audit.js';
+import { todayInZone } from '../utils/dates.js';
+import { env } from '../config/env.js';
 
 const router = Router();
 const S = (x) => String(x?._id ?? x ?? '');
@@ -35,29 +39,44 @@ export function sheet() {
 }
 
 export const KIND_LABEL = { department: 'Department evaluation (internal audit)', external: 'External audit / evaluation' };
-const VIEW_ALL = [ROLES.SUPERADMIN, ROLES.PRINCIPAL, ROLES.IQAC, ROLES.AUDITOR, ROLES.VIEWER];
+const VIEW_ALL = [ROLES.SUPERADMIN, ROLES.PRINCIPAL, ROLES.IQAC, ROLES.VIEWER];
+const SECTION = { department: 'eval_department', external: 'eval_external' };
+const withoutAuditor = (user) => ({ ...user, roles: (user.roles || []).filter((r) => r !== ROLES.AUDITOR) });
 
-/** Who may fill an evaluation of this department: department → its HoD / PC / OBE coordinator / admin, IQAC, super admin; external → auditors, IQAC, super admin. */
-export function canEvaluate(user, deptId, kind) {
-  if (hasAnyRole(user, [ROLES.SUPERADMIN, ROLES.IQAC])) return true;
-  if (kind === 'external') return hasAnyRole(user, [ROLES.AUDITOR]);
-  return canReviewDepartment(user, deptId);
+/**
+ * Who may fill an evaluation (action control matrix, R6): the roles allowed for its section; and the auditors assigned
+ * in the audit schedule, on the audit date only, until they complete it. (An "auditor" role alone gives no access.)
+ */
+export function canEvaluate(user, deptId, kind, window = null) {
+  if (can(withoutAuditor(user), SECTION[kind], 'edit', deptId)) return true;
+  return Boolean(window?.open);
 }
-/** Who may open them: the evaluators, the principal, viewers, and the department's reviewers. */
-const canView = (user, deptId) => hasAnyRole(user, VIEW_ALL) || canReviewDepartment(user, deptId);
+
+async function scheduleOf(deptId, cay, term, kind) {
+  return AuditSchedule.findOne({ department: deptId, cay, term, kind }).lean();
+}
 
 async function scope(req, src) {
   const depts = await Department.find({ isActive: true }).select('code name').sort({ code: 1 }).lean();
   if (!depts.length) throw httpError(400, 'No department is set up yet.');
-  const all = hasAnyRole(req.user, VIEW_ALL);
-  const id = isId(src.department) ? String(src.department) : (S(req.user.departmentRef) || S(depts[0]._id));
-  const dept = depts.find((d) => S(d._id) === id) || depts[0];
-  if (!canView(req.user, dept._id)) throw httpError(403, 'QAR evaluations are open to the HoD, PC, OBE coordinator, department admin, IQAC, principal and auditors.');
   const yearDocs = await AcademicYear.find().select('label isCurrent').sort({ label: -1 }).lean();
   const cay = pickCay(src.cay, yearDocs);
   const term = src.term === 'even' ? 'even' : 'odd';
   const kind = src.kind === 'external' ? 'external' : 'department';
-  return { dept, cay, term, kind, yearDocs, depts: all ? depts : depts.filter((d) => S(d._id) === S(dept._id)), canEdit: canEvaluate(req.user, dept._id, kind) };
+  const all = hasAnyRole(req.user, VIEW_ALL);
+  // the audits this user is assigned to (any department)
+  const mine = await AuditSchedule.find({ auditors: req.user._id, cay, term, kind, status: { $ne: 'cancelled' } }).lean();
+  const mineDepts = new Set(mine.map((m) => S(m.department)));
+  const visible = depts.filter((d) => all || canReviewDepartment(req.user, d._id) || mineDepts.has(S(d._id)));
+  if (!visible.length) throw httpError(403, 'QAR evaluations are open to the HoD, PC, OBE coordinator, department admin, IQAC, principal and the auditors of a scheduled audit.');
+  const id = isId(src.department) ? String(src.department) : (S(req.user.departmentRef) || S(visible[0]._id));
+  const dept = visible.find((d) => S(d._id) === id) || visible[0];
+  const schedule = await scheduleOf(dept._id, cay, term, kind);
+  const window = auditWindow(schedule, req.user._id, todayInZone(env.timezone));
+  const viaRole = all || canReviewDepartment(req.user, dept._id);
+  if (!viaRole && window.revoked) throw httpError(403, window.reason);
+  if (!viaRole && !window.assigned) throw httpError(403, 'You are not an auditor of this audit.');
+  return { dept, cay, term, kind, yearDocs, depts: visible, schedule, window, viaRole, canEdit: canEvaluate(req.user, dept._id, kind, window) };
 }
 
 const parse = (s) => { try { return JSON.parse(s || '{}'); } catch { return {}; } };
@@ -92,7 +111,10 @@ router.get('/', asyncHandler(async (req, res) => {
     finalisedBy: doc?.finalisedBy?.name || '', finalisedAt: doc?.finalisedAt || null, updatedBy: doc?.updatedBy?.name || '', updatedAt: doc?.updatedAt || null,
     summary: summaryOf(result),
     others: others.map((o) => ({ kind: o.kind, status: o.status, summary: o.summary, updatedAt: o.updatedAt })),
-    can: { edit: sc.canEdit && doc?.status !== 'final', finalise: sc.canEdit, reopen: sc.canEdit || hasAnyRole(req.user, [ROLES.SUPERADMIN, ROLES.IQAC]) },
+    can: { edit: sc.canEdit && doc?.status !== 'final', finalise: sc.canEdit, reopen: can(withoutAuditor(req.user), SECTION[sc.kind], 'edit', sc.dept._id) },
+    schedule: sc.schedule ? { date: sc.schedule.date, status: sc.schedule.status, atrDue: sc.schedule.atrDue, auditors: (sc.schedule.auditors || []).length } : null,
+    window: sc.viaRole ? null : { open: sc.window.open, reason: sc.window.reason },
+    asAuditor: !sc.viaRole,
     institute: (await Institution.findOne({ key: 'main' }).select('name').lean())?.name || ''
   });
 }));
@@ -101,7 +123,7 @@ const body = z.object({ department: z.string().optional(), cay: z.string().optio
 
 router.put('/', validate(body), asyncHandler(async (req, res) => {
   const sc = await scope(req, req.body);
-  if (!sc.canEdit) throw httpError(403, sc.kind === 'external' ? 'Only an auditor (or IQAC) fills the external evaluation.' : 'Only the HoD, PC, OBE coordinator, department admin or IQAC fills the department evaluation.');
+  if (!sc.canEdit) throw httpError(403, !sc.viaRole && sc.window.reason ? sc.window.reason : sc.kind === 'external' ? 'Only an assigned auditor (on the audit date) or IQAC fills the external evaluation.' : 'Only the HoD, PC, OBE coordinator, department admin, IQAC or an assigned internal auditor fills the department evaluation.');
   const doc = await QarEvaluation.findOne({ department: sc.dept._id, cay: sc.cay, term: sc.term, kind: sc.kind }) || new QarEvaluation({ department: sc.dept._id, cay: sc.cay, term: sc.term, kind: sc.kind });
   if (doc.status === 'final') throw httpError(400, 'This evaluation is finalised. Reopen it to change it.');
   const state = cleanState(sheet().prepared, req.body.state);
@@ -119,7 +141,7 @@ router.post('/propose', validate(body.partial({ state: true })), asyncHandler(as
   res.json({ ...r, message: r.matched ? `${r.matched} of ${r.total} records filled from the department's Document status (Available → ticked; Not available → its reason). Check them; you can change any tick.` : 'The department has not marked any record yet (Document status).' });
 }));
 
-router.post('/finalise', validate(body.partial({ state: true })), asyncHandler(async (req, res) => {
+router.post('/finalise', validate(body.partial({ state: true }).extend({ confirm: z.boolean().optional(), confirmation: z.string().max(500).optional() })), asyncHandler(async (req, res) => {
   const sc = await scope(req, req.body);
   if (!sc.canEdit) throw httpError(403, 'You cannot finalise this evaluation.');
   const doc = await QarEvaluation.findOne({ department: sc.dept._id, cay: sc.cay, term: sc.term, kind: sc.kind });
@@ -127,9 +149,12 @@ router.post('/finalise', validate(body.partial({ state: true })), asyncHandler(a
   const state = parse(doc.state);
   const problems = finaliseProblems(evaluate(sheet().prepared, state), state);
   if (problems.length) return res.status(400).json({ error: 'Not finalised yet.', errors: problems });
+  if (!sc.viaRole && !req.body.confirm) throw httpError(400, 'Confirm that the audit is complete.');
   doc.status = 'final'; doc.finalisedBy = req.user._id; doc.finalisedAt = new Date();
   doc.history.push({ by: req.user._id, action: 'finalised', note: `${fmt(doc.summary.got)} / ${doc.summary.max}` });
   await doc.save();
+  // R6: the audit is complete (an assigned auditor's access ends here)
+  await AuditSchedule.updateOne({ department: sc.dept._id, cay: sc.cay, term: sc.term, kind: sc.kind, status: 'scheduled' }, { $set: { status: 'completed', completedBy: req.user._id, completedAt: new Date(), confirmation: String(req.body.confirmation || 'Audit completed and evaluation finalised.').slice(0, 500) }, $push: { history: { at: new Date(), by: req.user._id, action: 'completed' } } });
   // R5: open (or bring up to date) the action taken report, and tell the criterion coordinators
   const { ensureAtr } = await import('./atr.js');
   const r = await ensureAtr(sc, req.user).catch((e) => { console.error('[atr]', e); return {}; });
@@ -139,7 +164,8 @@ router.post('/finalise', validate(body.partial({ state: true })), asyncHandler(a
 
 router.post('/reopen', validate(body.partial({ state: true }).extend({ note: z.string().default('') })), asyncHandler(async (req, res) => {
   const sc = await scope(req, req.body);
-  if (!sc.canEdit && !hasAnyRole(req.user, [ROLES.SUPERADMIN, ROLES.IQAC])) throw httpError(403, 'You cannot reopen this evaluation.');
+  if (!can(withoutAuditor(req.user), SECTION[sc.kind], 'edit', sc.dept._id)) throw httpError(403, 'You cannot reopen this evaluation.');
+  await AuditSchedule.updateOne({ department: sc.dept._id, cay: sc.cay, term: sc.term, kind: sc.kind, status: 'completed' }, { $set: { status: 'scheduled', completedBy: null, completedAt: null }, $push: { history: { at: new Date(), by: req.user._id, action: 'reopened', note: req.body.note } } });
   const r = await QarEvaluation.updateOne({ department: sc.dept._id, cay: sc.cay, term: sc.term, kind: sc.kind }, { $set: { status: 'draft', finalisedBy: null, finalisedAt: null }, $push: { history: { at: new Date(), by: req.user._id, action: 'reopened', note: req.body.note } } });
   if (!r.matchedCount) throw httpError(404, 'Nothing saved yet.');
   res.json({ ok: true, message: 'The evaluation is open for changes again.' });

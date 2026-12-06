@@ -20,7 +20,7 @@ import { NbaRecord, NbaRecordSetting, NbaWorkspace, CriterionTeam, Evidence, Ins
 import { asyncHandler, validate, httpError } from '../middleware/common.js';
 import { scope, loadWorkspace } from './nbaWork.js';
 import { canEdit, isLockedStatus } from '../services/nba/workspace.js';
-import { canSetCriterionDeadlines, teamRole } from '../services/nba/teams.js';
+import { canManageRecords, teamRole } from '../services/nba/teams.js';
 import { catalog, sectionsOf, recordOf, keysOf, switchesOf, cleanStatus, countStates, templateDoc, templateName, TEMPLATE_DIR, STATUS_LABEL } from '../services/nba/records.js';
 import { saveFile, openFile } from '../services/storage.js';
 import { settingsOf, statesOf } from '../services/nba/recordStore.js';
@@ -73,7 +73,7 @@ router.get('/ws/:code', asyncHandler(async (req, res) => {
       }))
     })),
     counts: countStates(keys, (k) => states.get(k)),
-    can: { edit: canEdit(ws, req.user._id, sc.isReviewer, isCoord), manage: canSetCriterionDeadlines(req.user, sc.dept._id) },
+    can: { edit: canEdit(ws, req.user._id, sc.isReviewer, isCoord), manage: canManageRecords(req.user, sc.dept._id) },
     locked: isLockedStatus(ws?.status || 'not_started'),
     statusLabel: STATUS_LABEL
   });
@@ -230,7 +230,7 @@ router.get('/settings', asyncHandler(async (req, res) => {
   const settings = await settingsOf(sc.dept._id);
   const def = settings.get('*');
   res.json({
-    department: S(sc.dept._id), departments: sc.depts, can: { manage: canSetCriterionDeadlines(req.user, sc.dept._id) },
+    department: S(sc.dept._id), departments: sc.depts, can: { manage: canManageRecords(req.user, sc.dept._id) },
     defaults: { upload: def?.upload ?? true, template: def?.template ?? true, link: def?.link ?? true },
     sections: catalog().sections.map((s) => ({
       no: s.no, ws: s.ws, crit: s.crit, title: s.title,
@@ -245,7 +245,7 @@ router.get('/settings', asyncHandler(async (req, res) => {
 const tri = z.union([z.boolean(), z.null()]).optional();
 router.put('/settings', validate(z.object({ department: z.string().optional(), items: z.array(z.object({ key: z.string(), upload: tri, template: tri, link: tri })).min(1).max(300) })), asyncHandler(async (req, res) => {
   const sc = await scope(req, req.body);
-  if (!canSetCriterionDeadlines(req.user, sc.dept._id)) throw httpError(403, 'Only the PC / OBE coordinator (or the HoD, department admin, IQAC) changes these settings.');
+  if (!canManageRecords(req.user, sc.dept._id)) throw httpError(403, 'Only the PC / OBE coordinator (or the HoD, department admin, IQAC) changes these settings.');
   let n = 0;
   for (const it of req.body.items) {
     if (it.key !== '*' && !recordOf(it.key)) continue;
@@ -259,7 +259,7 @@ router.put('/settings', validate(z.object({ department: z.string().optional(), i
 
 router.post('/settings/template/:key', tplUpload.single('file'), asyncHandler(async (req, res) => {
   const sc = await scope(req, req.body);
-  if (!canSetCriterionDeadlines(req.user, sc.dept._id)) throw httpError(403, 'Only the PC / OBE coordinator (or the HoD, department admin, IQAC) changes templates.');
+  if (!canManageRecords(req.user, sc.dept._id)) throw httpError(403, 'Only the PC / OBE coordinator (or the HoD, department admin, IQAC) changes templates.');
   const rec = recordOf(String(req.params.key));
   if (!rec) throw httpError(404, 'Unknown record.');
   if (!req.file) throw httpError(400, 'Choose a Word file.');
@@ -270,7 +270,7 @@ router.post('/settings/template/:key', tplUpload.single('file'), asyncHandler(as
 
 router.delete('/settings/template/:key', asyncHandler(async (req, res) => {
   const sc = await scope(req, req.query);
-  if (!canSetCriterionDeadlines(req.user, sc.dept._id)) throw httpError(403, 'Only the PC / OBE coordinator (or the HoD, department admin, IQAC) changes templates.');
+  if (!canManageRecords(req.user, sc.dept._id)) throw httpError(403, 'Only the PC / OBE coordinator (or the HoD, department admin, IQAC) changes templates.');
   const rec = recordOf(String(req.params.key));
   if (!rec) throw httpError(404, 'Unknown record.');
   await NbaRecordSetting.updateOne({ department: sc.dept._id, key: rec.key }, { $set: { customTemplate: { storageId: null, filename: '', contentType: '', by: null, at: null } } });

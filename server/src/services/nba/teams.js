@@ -8,6 +8,7 @@
 //   sub-criterion of the criterion; a member sees only the sub-criteria given to them.
 import { ROLES, hasAnyRole } from '../../utils/roles.js';
 import { diffDays, toDateOnly, isoDay } from '../../utils/dates.js';
+import { can } from '../permissions.js';
 
 const S = (x) => String(x?._id ?? x ?? '');
 
@@ -16,14 +17,17 @@ export const VIEW_ALL = [ROLES.SUPERADMIN, ROLES.PRINCIPAL, ROLES.IQAC, ROLES.VI
 
 /** May this user choose criterion coordinators and members for this department? */
 export function canSetTeams(user, deptId) {
-  if (hasAnyRole(user, [ROLES.SUPERADMIN, ROLES.IQAC])) return true;
-  return hasAnyRole(user, [ROLES.DEPT_ADMIN, ROLES.HOD, ROLES.COORDINATOR]) && S(user.departmentRef) === S(deptId);
+  return can(user, 'teams', 'edit', deptId);         // action control matrix (R6)
 }
 
 /** May this user set the criterion deadlines for this department? (PC / OBE coordinator, and the admins) */
 export function canSetCriterionDeadlines(user, deptId) {
-  if (hasAnyRole(user, [ROLES.SUPERADMIN, ROLES.IQAC])) return true;
-  return hasAnyRole(user, [ROLES.DEPT_ADMIN, ROLES.HOD, ROLES.COORDINATOR, ROLES.OBE_COORDINATOR]) && S(user.departmentRef) === S(deptId);
+  return can(user, 'deadlines', 'edit', deptId);     // action control matrix (R6)
+}
+
+/** May this user change the record settings (upload / template / link switches, own templates)? */
+export function canManageRecords(user, deptId) {
+  return can(user, 'records', 'edit', deptId);
 }
 
 /** The criterion code of a sub-criterion: "4.1.2" → "C4". */

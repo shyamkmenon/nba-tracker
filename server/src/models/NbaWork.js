@@ -138,6 +138,32 @@ const atrSchema = new mongoose.Schema({
 }, { timestamps: true });
 atrSchema.index({ department: 1, cay: 1, term: 1, kind: 1 }, { unique: true });
 
+// R6: an audit on the calendar: which department, CAY and semester, by the department or an external auditor, on which
+// date, by whom. The auditors can fill the evaluation only on the audit date; their access ends when they complete it.
+const scheduleSchema = new mongoose.Schema({
+  department: { type: ObjectId, ref: 'Department', required: true },
+  cay: { type: String, required: true },
+  term: { type: String, enum: ['odd', 'even'], required: true },
+  kind: { type: String, enum: ['department', 'external'], required: true },
+  date: { type: Date, default: null },
+  auditors: { type: [ObjectId], ref: 'User', default: [] },
+  atrDue: { type: Date, default: null },           // by when the action taken report should be closed
+  note: { type: String, default: '' },
+  status: { type: String, enum: ['scheduled', 'completed', 'cancelled'], default: 'scheduled' },
+  completedBy: { type: ObjectId, ref: 'User', default: null }, completedAt: { type: Date, default: null }, confirmation: { type: String, default: '' },
+  sentKeys: { type: [String], default: [] },
+  createdBy: { type: ObjectId, ref: 'User', default: null },
+  history: [{ at: { type: Date, default: Date.now }, by: { type: ObjectId, ref: 'User' }, action: String, note: String }]
+}, { timestamps: true });
+scheduleSchema.index({ department: 1, cay: 1, term: 1, kind: 1 }, { unique: true });
+
+// R6: app settings kept in the database (e.g. key "permissions" = the action control matrix).
+const settingSchema = new mongoose.Schema({
+  key: { type: String, required: true, unique: true },
+  value: { type: mongoose.Schema.Types.Mixed, default: {} },
+  updatedBy: { type: ObjectId, ref: 'User', default: null }
+}, { timestamps: true, minimize: false });
+
 const yearDataSchema = new mongoose.Schema({
   department: { type: ObjectId, ref: 'Department', required: true },
   code: { type: String, required: true },          // sub-criterion
@@ -154,4 +180,6 @@ export const NbaRecord = mongoose.model('NbaRecord', recordSchema, 'nbarecords')
 export const NbaRecordSetting = mongoose.model('NbaRecordSetting', recordSettingSchema, 'nbarecordsettings');
 export const QarEvaluation = mongoose.model('QarEvaluation', evaluationSchema, 'qarevaluations');
 export const ActionReport = mongoose.model('ActionReport', atrSchema, 'actionreports');
+export const AuditSchedule = mongoose.model('AuditSchedule', scheduleSchema, 'auditschedules');
+export const AppSetting = mongoose.model('AppSetting', settingSchema, 'appsettings');
 export const NbaYearData = mongoose.model('NbaYearData', yearDataSchema, 'nbayeardata');

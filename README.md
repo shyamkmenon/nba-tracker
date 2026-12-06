@@ -723,3 +723,21 @@ Database: new collections `coursetypes`, `coursecoversions`, `yearstatements`; n
   back to its coordinator (actions already written are kept).
 - Downloads: **Word** (`/api/atr/word`, with the sign-off names and dates from the flow) and **PDF** (browser).
 - Database step 5: collection `actionreports`.
+
+## R6 — views, audit schedule and permissions (Dec 2026)
+- **Audit schedule** (`/qar/schedule`): for each department, CAY and semester, an external audit and/or a department
+  (internal) audit with its date, auditors, ATR due date. IQAC / principal schedule audits and assign auditors for any
+  department; the HoD / PC / department admin set the date of their department's audits and schedule the internal audit.
+  Auditors and the HoD / PC are told when it is scheduled or changed, the day before, and on the day.
+- **Auditor access**: an assigned auditor can open the evaluation only from the schedule (My audits), can fill it **only on
+  the audit date**, and clicks **Complete audit** (confirmation) — the evaluation is finalised, the schedule is completed,
+  the action taken report opens, and the auditor's access ends. The "auditor" role alone gives no access.
+- **My audits** (`/my-audits`): an auditor's audits — today's opens the evaluation; completed ones stay as history with the result.
+- **Criteria marks of departments** (`/qar/overview`): marks and grade of every criterion per department and semester
+  (external or department evaluation), with the ATR progress. IQAC / principal / viewer: all departments; HoD / PC /
+  OBE coordinator / department admin: own department. View only.
+- **Action control matrix** (`/permissions`, super admin edits; IQAC / principal see it): roles × sections × actions for
+  year statements, criterion teams, deadlines, record settings, department / external evaluation, ATR steps (PC, HoD,
+  IQAC, principal), audit schedule, and the marks overview. Defaults = the earlier rules. Department roles act only in their
+  own department. Stored in `appsettings` (key "permissions"), applied at once.
+- Database step 6: collections `auditschedules`, `appsettings`.
