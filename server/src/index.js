@@ -3,10 +3,12 @@ import { connectDb } from './config/db.js';
 import { createApp } from './app.js';
 import { scheduleReminders } from './services/reminderJob.js';
 import { migrate } from './services/migrate.js';
+import { loadPermissions } from './services/permissionStore.js';
 
 async function main() {
   await connectDb();
   await migrate().catch((e) => console.error('[migrate] failed (the app still starts):', e));
+  await loadPermissions().catch((e) => console.error('[permissions] using the defaults:', e.message));
   const app = createApp();
   app.listen(env.port, () => console.log(`[server] NBA Tracker API on http://localhost:${env.port}`));
   scheduleReminders();

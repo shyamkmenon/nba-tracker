@@ -343,3 +343,10 @@ td { padding: 12px 16px; border-top: 1px solid var(--line-2); vertical-align: to
 .atr-step.now { background: var(--accent); color: #fff; font-weight: 600; }
 .atr-table td { vertical-align: top; }
 .atr-table { min-width: 1000px; }
+
+/* R6 */
+.perm td, .perm th { padding: 6px 8px; }
+.perm .c { text-align: center; }
+.perm tr.perm-sec td { background: var(--line-2); }
+.grade-chip { display: inline-block; min-width: 18px; text-align: center; font-size: 11px; font-weight: 800; color: #fff; border-radius: 3px; padding: 0 4px; }
+.grade-chip.g-Y { background: #1e7a46; } .grade-chip.g-C { background: #b7791f; } .grade-chip.g-W { background: #c05621; } .grade-chip.g-D { background: #b3261e; }

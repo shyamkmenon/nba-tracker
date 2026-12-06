@@ -26,6 +26,7 @@ import qarRoutes from './routes/qar.js';
 import sarRoutes from './routes/sar.js';
 import { DB_VERSION } from './services/migrate.js';
 import { APP_VERSION } from './config/version.js';
+import auditRoutes from './routes/audits.js';
 import atrRoutes from './routes/atr.js';
 import qarEvalRoutes from './routes/qarEval.js';
 import nbaRecordRoutes from './routes/nbaRecords.js';
@@ -62,7 +63,8 @@ export function createApp() {
   app.use('/api/nba-teams', nbaTeamRoutes);
   app.use('/api/nba-records', nbaRecordRoutes);
   app.use('/api/qar-eval', qarEvalRoutes);
-  app.use('/api/atr', atrRoutes);                                    // R5: action taken report                           // R4: QAR evaluation (department / external)                     // R3: documents and records of each sub-criterion                         // R2: criterion teams and deadlines
+  app.use('/api/atr', atrRoutes);
+  app.use('/api/audits', auditRoutes);                               // R6: audit schedule, overview, action control matrix                                    // R5: action taken report                           // R4: QAR evaluation (department / external)                     // R3: documents and records of each sub-criterion                         // R2: criterion teams and deadlines
   app.use('/api/nba-work', nbaWorkRoutes);
   app.use('/api/qar', qarRoutes);
   app.use('/api/sar', sarRoutes);

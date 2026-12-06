@@ -8,6 +8,7 @@
 //   →  hod (HoD verifies)  →  iqac (IQAC adds remarks, verifies)  →  principal (principal responds)  →  closed
 // At any verifying step the rows can be returned to the criterion coordinator with a note.
 import { ROLES, hasAnyRole } from '../../utils/roles.js';
+import { can } from '../permissions.js';
 
 export const STAGES = ['action', 'pc', 'hod', 'iqac', 'principal', 'closed'];
 export const STAGE_LABEL = { action: 'Criterion coordinator: action taken', pc: 'PC: verify', hod: 'HoD: verify', iqac: 'IQAC: remarks', principal: 'Principal: response', closed: 'Closed' };
@@ -26,10 +27,7 @@ export function canActAt(user, stage, { deptId, isCoordinator = false, hasCoordi
   if (!user || stage === 'closed') return false;
   if (hasAnyRole(user, [ROLES.SUPERADMIN])) return true;
   if (stage === 'action') return isCoordinator || (!hasCoordinator && ownDept(user, deptId) && hasAnyRole(user, [ROLES.HOD, ROLES.COORDINATOR, ROLES.DEPT_ADMIN]));
-  if (stage === 'pc') return ownDept(user, deptId) && hasAnyRole(user, [ROLES.COORDINATOR]);
-  if (stage === 'hod') return ownDept(user, deptId) && hasAnyRole(user, [ROLES.HOD]);
-  if (stage === 'iqac') return hasAnyRole(user, [ROLES.IQAC]);
-  if (stage === 'principal') return hasAnyRole(user, [ROLES.PRINCIPAL]);
+  if (['pc', 'hod', 'iqac', 'principal'].includes(stage)) return can(user, 'atr', stage, deptId);   // action control matrix (R6)
   return false;
 }
 

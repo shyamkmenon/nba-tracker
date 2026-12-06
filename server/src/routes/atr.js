@@ -26,7 +26,7 @@ import { env } from '../config/env.js';
 const router = Router();
 const S = (x) => String(x?._id ?? x ?? '');
 const isId = (x) => mongoose.isValidObjectId(x);
-const VIEW_ALL = [ROLES.SUPERADMIN, ROLES.PRINCIPAL, ROLES.IQAC, ROLES.AUDITOR, ROLES.VIEWER];
+const VIEW_ALL = [ROLES.SUPERADMIN, ROLES.PRINCIPAL, ROLES.IQAC, ROLES.VIEWER];
 const parse = (s) => { try { return JSON.parse(s || '{}'); } catch { return {}; } };
 
 async function scope(req, src) {

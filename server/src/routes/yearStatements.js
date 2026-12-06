@@ -14,6 +14,7 @@ import { ROLES, hasAnyRole } from '../utils/roles.js';
 import { pickCay, shift } from '../services/nba/years.js';
 import { liveStatements } from '../services/nba/extra.js';
 import { writeYearVersion } from '../services/obe/deptOutcomes.js';
+import { can } from '../services/permissions.js';
 import { statementProblems } from '../services/obe/versionRules.js';
 
 const router = Router();
@@ -23,8 +24,7 @@ const ALL = [ROLES.SUPERADMIN, ROLES.PRINCIPAL, ROLES.IQAC];
 
 /** Who may change and verify a department's statements: super admin, IQAC, and the department admin / HoD of it. */
 export function canEditStatements(user, deptId) {
-  if (hasAnyRole(user, [ROLES.SUPERADMIN, ROLES.IQAC])) return true;
-  return hasAnyRole(user, [ROLES.DEPT_ADMIN, ROLES.HOD]) && S(user.departmentRef) === S(deptId);
+  return can(user, 'statements', 'edit', deptId);    // action control matrix (R6)
 }
 
 async function scope(req, src) {

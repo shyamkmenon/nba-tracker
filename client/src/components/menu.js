@@ -11,6 +11,7 @@ export const MENU = [
     items: [
       { to: '/', label: 'Dashboard', hint: 'Summary of tasks, evidence and course files', end: true },
       { to: '/tasks', label: 'My tasks', hint: 'Tasks assigned to me, due dates, submissions' },
+      { to: '/my-audits', label: 'My audits', hint: 'QAR audits assigned to me: open on the audit date; history', roles: ['auditor', 'superadmin', 'iqac', 'hod', 'coordinator', 'faculty', 'obe_coordinator', 'dept_admin', 'principal'] },
       { to: '/my-report', label: 'My semester report', hint: 'FDPs, MOOCs, publications, memberships … with documents, or confirm nothing to report' }
     ]
   },
@@ -29,6 +30,8 @@ export const MENU = [
       { to: '/nba', label: 'Criterion workspaces', hint: 'Every sub-criterion for the CAY: owner, data, expected marks, answer, evidence', also: ['/nba/'] },
       { to: '/nba/readiness', label: 'Visit readiness and SAR', hint: 'What is done and still to do in every sub-criterion; download the SAR (Word)' },
       { to: '/qar', label: 'QAR evaluation', hint: 'Auditor evaluation sheet: tick records, marks, observations; PDF and Word (department or external auditor)', roles: [...REVIEWERS, 'auditor'] },
+      { to: '/qar/schedule', label: 'Audit schedule', hint: 'Audit dates and auditors of each department and semester', roles: REVIEWERS },
+      { to: '/qar/overview', label: 'Criteria marks of departments', hint: 'QAR evaluation marks and grades of every department (IQAC / principal) or your department', roles: REVIEWERS },
       { to: '/qar/atr', label: 'Action taken report', hint: 'Auditor remarks → actions and deadlines → PC → HoD → IQAC → principal' },
       { to: '/qar/report', label: 'QAR document (Word)', hint: 'Fill, download and sign off the department\'s QAR document of a semester', roles: REVIEWERS },
       { to: '/criteria', label: 'NBA structure', hint: 'Criteria C1–C9, rubric parts and marks (from the master sheet)' },
@@ -69,6 +72,7 @@ export const MENU = [
     key: 'admin', label: 'Administration', icon: 'gear',
     items: [
       { to: '/settings', label: 'Tracker settings', hint: 'Semesters, calendars, task templates, reminders', roles: ['superadmin', 'hod', 'coordinator'] },
+      { to: '/permissions', label: 'Action control matrix', hint: 'Which role may do which action in each NBA / QAR section', roles: ['superadmin', 'iqac', 'principal'] },
       { to: '/users', label: 'Users and roles', hint: 'Accounts, roles and duties', roles: ['superadmin', 'hod', 'coordinator'] },
       { to: '/system-check', label: 'Go-live check', hint: 'Settings, structure, people and data needed before real use', roles: ['superadmin', 'principal', 'iqac', 'hod', 'dept_admin'] }
     ]
