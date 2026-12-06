@@ -4,6 +4,10 @@ import { BrowserRouter } from 'react-router-dom';
 import { AuthProvider } from './auth.jsx';
 import App from './App.jsx';
 import './styles.css';
+import './themes.css';
+import { applyTheme } from './theme.js';
+
+applyTheme();   // R8.1: the colour theme this browser chose
 
 createRoot(document.getElementById('root')).render(
   <React.StrictMode>

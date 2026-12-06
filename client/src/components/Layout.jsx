@@ -4,6 +4,7 @@ import { useAuth } from '../auth.jsx';
 import { menuFor, whereIs } from './menu.js';
 import { CayProvider, CaySelect } from './nba/Cay.jsx';
 import { api, fmtDate } from '../api.js';
+import { THEMES, getTheme, applyTheme } from '../theme.js';
 
 function Bell() {
   const [data, setData] = useState({ items: [], unread: 0 });
@@ -130,6 +131,7 @@ function Sidebar({ menu, here, collapsed, setCollapsed, mobileOpen, closeMobile 
             <>
               <span className="me-name">{user?.name}</span>
               <span>{user?.roles?.join(', ')}</span>
+              <ThemePick />
               <button type="button" className="btn small" onClick={logout}>Sign out</button>
             </>
           )}
@@ -179,5 +181,19 @@ export default function Layout() {
         </main>
       </div>
     </CayProvider>
+  );
+}
+
+/** R8.1: colour theme choice (kept in this browser). */
+function ThemePick() {
+  const [t, setT] = useState(getTheme());
+  return (
+    <div className="theme-pick" role="radiogroup" aria-label="Colour theme">
+      <span style={{ width: '100%' }}>Colour theme: {THEMES.find((x) => x.key === t)?.name}</span>
+      {THEMES.map((x) => (
+        <button key={x.key} type="button" role="radio" aria-checked={t === x.key} title={x.name} aria-label={x.name}
+          className={t === x.key ? 'on' : ''} style={{ background: x.swatch }} onClick={() => { applyTheme(x.key); setT(x.key); }} />
+      ))}
+    </div>
   );
 }

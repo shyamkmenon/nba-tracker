@@ -1,0 +1,79 @@
+/* R8.1 — colour themes. Each theme only sets colours (CSS variables); the layout stays the same.
+   The theme is chosen by each user (menu → "Colour theme") and kept in this browser.
+   --nav-bg   menu background (a soft gradient)     --hl     highlight colour (active menu bar, focus, top strips)
+   --navy     dark brand colour (headings of tables, chosen pills)   --accent  buttons and links */
+
+:root, [data-theme="indigo"] {
+  --navy: #1E1B4B; --navy-2: #3B3486; --nav-bg: linear-gradient(180deg, #1E1B4B 0%, #2E2A78 100%);
+  --nav-text: #D4D2F5; --nav-muted: #A9A5E0; --nav-line: rgba(255,255,255,.12); --hl: #F5B942;
+  --bg: #F6F6FB; --card: #FFFFFF; --line: #E4E3F0; --line-2: #EFEEF7; --input: #CBCADC; --th: #F3F2FA;
+  --text: #1C1B33; --muted: #5E5C78; --accent: #4F46E5; --accent-dark: #3730A3; --accent-soft: #ECEBFD;
+}
+[data-theme="teal"] {
+  --navy: #0B3B3C; --navy-2: #13605E; --nav-bg: linear-gradient(180deg, #0B3B3C 0%, #11514F 100%);
+  --nav-text: #CDEAE6; --nav-muted: #93C7C0; --nav-line: rgba(255,255,255,.12); --hl: #F2785C;
+  --bg: #F4F8F7; --line: #DDE9E6; --line-2: #EBF3F1; --input: #C3D6D2; --th: #EEF6F4;
+  --text: #15302E; --muted: #536A67; --accent: #0F766E; --accent-dark: #115E59; --accent-soft: #E2F3F0;
+}
+[data-theme="maroon"] {
+  --navy: #4A0D1E; --navy-2: #7A1B32; --nav-bg: linear-gradient(180deg, #4A0D1E 0%, #6B1529 100%);
+  --nav-text: #F3D9DF; --nav-muted: #D9A9B4; --nav-line: rgba(255,255,255,.13); --hl: #E3B23C;
+  --bg: #FAF7F4; --line: #ECE2DD; --line-2: #F5EEEA; --input: #D7C8C2; --th: #F8F1EE;
+  --text: #2B1A1E; --muted: #6E5A5F; --accent: #9F1239; --accent-dark: #7F0E2D; --accent-soft: #FBE9EE;
+}
+[data-theme="forest"] {
+  --navy: #163A2E; --navy-2: #25594A; --nav-bg: linear-gradient(180deg, #163A2E 0%, #1F4D3D 100%);
+  --nav-text: #D5EADF; --nav-muted: #9FC5B3; --nav-line: rgba(255,255,255,.12); --hl: #E0A83B;
+  --bg: #F7F6F1; --line: #E3E2D8; --line-2: #EFEEE6; --input: #CDCBBE; --th: #F2F1EA;
+  --text: #1E2A24; --muted: #5C6660; --accent: #2F7D5B; --accent-dark: #22603F; --accent-soft: #E5F2EA;
+}
+[data-theme="navy"] {          /* the look the app had before R8.1 */
+  --navy: #14213D; --navy-2: #24365C; --nav-bg: #14213D;
+  --nav-text: #C9D3E6; --nav-muted: #AFC0DD; --nav-line: #2C3F66; --hl: #7FA6EA;
+  --bg: #F5F6F8; --line: #E3E6EB; --line-2: #EEF0F4; --input: #C9CED6; --th: #F8F9FB;
+  --text: #1B2230; --muted: #5B6474; --accent: #1F4E9E; --accent-dark: #163A77; --accent-soft: #E6EEFA;
+}
+
+/* ---- the menu takes the theme ---- */
+.nav { background: var(--nav-bg); }
+.nav .brand span, .nav-icon-btn, .nav-search, .nav-none, .nav .me { color: var(--nav-muted); }
+.nav .brand b { letter-spacing: .2px; }
+.nav .brand b::after { content: ''; display: block; width: 28px; height: 3px; border-radius: 2px; background: var(--hl); margin-top: 6px; }
+.nav.mini .brand b::after { display: none; }
+.nav-search input::placeholder, .nav .nsec-items a small { color: var(--nav-muted); }
+.nav-search:focus-within { box-shadow: 0 0 0 2px var(--hl); }
+.nav-scroll { scrollbar-color: var(--nav-line) transparent; }
+.nsec-items { border-left-color: var(--nav-line); }
+.nav .me { border-top-color: var(--nav-line); }
+.nav .nsec-items a.active { background: rgba(255,255,255,.12); box-shadow: inset 3px 0 0 var(--hl); }
+.nsec-icon.active { background: rgba(255,255,255,.12); box-shadow: inset 3px 0 0 var(--hl); }
+.nav-icon-btn:hover { background: rgba(255,255,255,.1); }
+.nav .me .btn.small { background: rgba(255,255,255,.1); color: #fff; border-color: var(--nav-line); }
+.nav .me .btn.small:hover { background: rgba(255,255,255,.18); }
+
+/* ---- theme picker (in the menu, above Sign out) ---- */
+.theme-pick { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.theme-pick button { width: 22px; height: 22px; border-radius: 50%; border: 2px solid rgba(255,255,255,.35); cursor: pointer; padding: 0; }
+.theme-pick button.on { border-color: #fff; box-shadow: 0 0 0 2px var(--hl); }
+.theme-pick button:focus-visible { outline: 2px solid var(--hl); outline-offset: 2px; }
+
+/* ---- softer, calmer surfaces ---- */
+.card, .kpi, .table-wrap { box-shadow: 0 1px 2px rgba(16,24,40,.04), 0 2px 8px rgba(16,24,40,.04); }
+.kpi { border-top: 3px solid var(--accent); }
+th { background: var(--th); }
+.btn { transition: background .12s, border-color .12s, box-shadow .12s; }
+.btn:hover:not(:disabled) { border-color: var(--accent); }
+.btn.primary { box-shadow: 0 1px 2px rgba(16,24,40,.12); }
+.btn:focus-visible, .pill:focus-visible, input:focus, select:focus, textarea:focus { outline: none; box-shadow: 0 0 0 3px var(--accent-soft); border-color: var(--accent); }
+.pill:hover { border-color: var(--accent); }
+.pill.on { background: var(--accent); border-color: var(--accent); }
+.howto { background: var(--accent-soft); }
+.topbar { border-bottom: 2px solid var(--line); }
+.page-head h1 { color: var(--navy); }
+.login .side { background: var(--nav-bg); }
+.login .side h1::after { content: ''; display: block; width: 56px; height: 4px; border-radius: 2px; background: var(--hl); margin-top: 14px; }
+.divbar button.on { background: var(--accent); border-color: var(--accent); }
+.qe { --q-head: var(--navy); --q-soft: var(--accent-soft); }
+.qe .sh thead tr.sub2 th { background: var(--navy-2); }
+.rec-code { background: var(--navy); }
+.rec-table tbody.rec-group + tbody.rec-group tr:first-child td { border-top-color: var(--navy); }
