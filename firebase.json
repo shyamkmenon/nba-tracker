@@ -1,0 +1,10 @@
+{
+  "hosting": {
+    "site": "sahrdaya-newapp",
+    "public": "hosting-public",
+    "ignore": ["**/.*"],
+    "rewrites": [
+      { "source": "**", "run": { "serviceId": "college-app", "region": "asia-south1" } }
+    ]
+  }
+}

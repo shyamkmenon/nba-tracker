@@ -1,0 +1,14 @@
+**/node_modules
+**/.env
+**/.env.*
+!server/.env.example
+.git
+server key.txt
+*.md
+*.pdf
+windows
+linux-mac
+backups
+server/uploads
+server/test
+client/dist

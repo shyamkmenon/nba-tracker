@@ -34,17 +34,24 @@ import nbaTeamRoutes from './routes/nbaTeams.js';
 import yearStatementRoutes from './routes/yearStatements.js';
 import facultyReportRoutes from './routes/facultyReports.js';
 import obeNbaRoutes from './routes/obe/nba.js';
+import cronRoutes from './routes/cron.js';
 
 export function createApp() {
   const app = express();
+  // On Cloud Run / Firebase Hosting the request passes through Google's proxies; this lets req.ip be the user's address.
+  app.set('trust proxy', true);
   // no https upgrade: on a college network the app is often opened as http://<computer-ip>:5000
   app.use(helmet({ contentSecurityPolicy: { directives: { upgradeInsecureRequests: null } } }));
   app.use(cors({ origin: env.clientUrl, credentials: false }));
   app.use(express.json({ limit: '1mb' }));
   if (env.nodeEnv !== 'test') app.use(morgan('dev'));
 
+  // API answers must never be stored by Firebase Hosting's cache (each user sees their own data).
+  app.use('/api', (_req, res, next) => { res.set('Cache-Control', 'private, no-store'); next(); });
+
   app.get('/api/health', (_req, res) => res.json({ ok: true, app: APP_VERSION, db: DB_VERSION }));
   app.use('/api/auth', authRoutes);
+  app.use('/api/cron', cronRoutes);   // daily reminders, started by Cloud Scheduler (needs CRON_SECRET)
 
   // Everything below needs a signed-in user.
   app.use('/api', authenticate);
