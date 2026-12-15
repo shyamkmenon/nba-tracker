@@ -8,8 +8,14 @@ import { asyncHandler, validate, httpError } from '../middleware/common.js';
 
 const router = Router();
 
-// At most 10 login attempts per 15 minutes from one address.
-const loginLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 10, standardHeaders: true, legacyHeaders: false });
+// At most 10 login attempts per 15 minutes for one account from one address.
+// (Counting by address alone would make a whole college network share 10 tries, because many people
+//  reach the app through the same public address.)
+const loginLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, limit: 10, standardHeaders: true, legacyHeaders: false,
+  keyGenerator: (req) => `${req.ip}|${String(req.body?.email || '').toLowerCase()}`,
+  validate: { trustProxy: false }
+});
 
 router.post('/login', loginLimiter, validate(z.object({ email: z.string().email(), password: z.string().min(1) })), asyncHandler(async (req, res) => {
   const user = await User.findOne({ email: req.body.email.toLowerCase() }).select('+passwordHash');

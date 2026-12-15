@@ -8,3 +8,6 @@ backups/
 server/uploads/
 *.gz
 *.zip
+# passwords and keys never go to GitHub
+server key.txt
+*key*.txt

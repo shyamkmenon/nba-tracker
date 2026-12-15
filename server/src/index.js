@@ -11,7 +11,10 @@ async function main() {
   await loadPermissions().catch((e) => console.error('[permissions] using the defaults:', e.message));
   const app = createApp();
   app.listen(env.port, () => console.log(`[server] NBA Tracker API on http://localhost:${env.port}`));
-  scheduleReminders();
+  // On Cloud Run the server sleeps when nobody uses it, so a timer inside it is not reliable.
+  // There, Cloud Scheduler calls POST /api/cron/reminders every morning instead (see routes/cron.js).
+  // K_SERVICE is set automatically by Cloud Run.
+  if (!process.env.K_SERVICE) scheduleReminders();
 }
 
 main().catch((err) => {
