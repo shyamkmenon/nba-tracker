@@ -1,5 +1,5 @@
 // The main menu, in one place. Each section has sub-items; each item lists the roles that see it
-// (no roles = everyone). To add a new page later, add one line to the right section here — the sidebar,
+// (no roles = everyone). To add a new page later, add one line to the right section here — the top menu bar,
 // the "Find a page" search and the breadcrumb at the top of every page all read this list.
 
 const ADMINS = ['superadmin', 'dept_admin', 'principal', 'iqac', 'hod'];
@@ -16,13 +16,13 @@ export const MENU = [
     ]
   },
   {
-    key: 'teaching', label: 'Teaching (OBE)', icon: 'book',
+    key: 'teaching', label: 'Teaching (OBE)', short: 'Teaching', icon: 'book',
     items: [
       { to: '/courses', label: 'My courses', hint: 'Course files: COs, mappings, plans, marks, attainment', also: ['/course/'] }
     ]
   },
   {
-    key: 'nba', label: 'NBA accreditation', icon: 'award',
+    key: 'nba', label: 'NBA accreditation', short: 'NBA', icon: 'award',
     items: [
       { to: '/nba/statements', label: 'Year statements', hint: 'Vision, mission, PEOs, PSOs of the year — check and verify at the start of every year' },
       { to: '/nba/teams', label: 'Criterion teams and deadlines', hint: 'Criterion coordinators, members, who has which sub-criterion, deadlines' },
@@ -40,7 +40,7 @@ export const MENU = [
     ]
   },
   {
-    key: 'monitor', label: 'Monitoring and review', icon: 'chart',
+    key: 'monitor', label: 'Monitoring and review', short: 'Monitoring', icon: 'chart',
     items: [
       { to: '/obe/progress', label: 'Progress board', hint: 'Every course file × every step; review and correction requests', roles: REVIEWERS, also: ['/obe/review/'] },
       { to: '/obe/reports', label: 'Attainment reports', hint: 'Department CO / PO / PSO attainment', roles: REVIEWERS },
@@ -48,7 +48,7 @@ export const MENU = [
     ]
   },
   {
-    key: 'dept', label: 'Department set-up', icon: 'building',
+    key: 'dept', label: 'Department set-up', short: 'Department', icon: 'building',
     items: [
       { to: '/obe/department', label: 'My department', hint: 'Vision, mission, PEOs, PSOs, indicators', roles: ['dept_admin', 'hod'] },
       { to: '/obe/faculty', label: 'Faculty', hint: 'Faculty accounts and passwords', roles: ADMINS },
@@ -59,7 +59,7 @@ export const MENU = [
     ]
   },
   {
-    key: 'inst', label: 'Institution set-up', icon: 'bank',
+    key: 'inst', label: 'Institution set-up', short: 'Institution', icon: 'bank',
     items: [
       { to: '/obe/institution', label: 'Institution and rules', hint: 'College details, attainment levels and targets', roles: ['superadmin'] },
       { to: '/obe/departments', label: 'Departments', hint: 'Departments and their admins', roles: ['superadmin', 'principal', 'iqac'] },
@@ -69,7 +69,7 @@ export const MENU = [
     ]
   },
   {
-    key: 'admin', label: 'Administration', icon: 'gear',
+    key: 'admin', label: 'Administration', short: 'Admin', icon: 'gear',
     items: [
       { to: '/settings', label: 'Tracker settings', hint: 'Semesters, calendars, task templates, reminders', roles: ['superadmin', 'hod', 'coordinator'] },
       { to: '/permissions', label: 'Action control matrix', hint: 'Which role may do which action in each NBA / QAR section', roles: ['superadmin', 'iqac', 'principal'] },

@@ -1,10 +1,10 @@
 {
   "hosting": {
-    "site": "sahrdaya-newapp",
+    "site": "sahrdaya-obe",
     "public": "hosting-public",
     "ignore": ["**/.*"],
     "rewrites": [
-      { "source": "**", "run": { "serviceId": "college-app", "region": "asia-south1" } }
+      { "source": "**", "run": { "serviceId": "nba-tracker", "region": "us-central1" } }
     ]
   }
 }

@@ -110,7 +110,7 @@ export default function Workspaces() {
       </div>
 
       {d.canReview && sel.length > 0 && (
-        <div className="card" style={{ flexDirection: 'row', alignItems: 'end', flexWrap: 'wrap', gap: 10, position: 'sticky', top: 8, zIndex: 3 }}>
+        <div className="card" style={{ flexDirection: 'row', alignItems: 'end', flexWrap: 'wrap', gap: 10, position: 'sticky', top: 'calc(var(--hdr-h) + 8px)', zIndex: 3 }}>
           <b style={{ alignSelf: 'center' }}>{sel.length} selected</b>
           <label className="field">Give them to<select value={to} onChange={(e) => setTo(e.target.value)}><option value="">— nobody (remove owner) —</option>{d.people.map((p) => <option key={p._id} value={p._id}>{p.name}{p.designation ? `, ${p.designation}` : ''}</option>)}</select></label>
           <button type="button" className="btn primary" onClick={assign}>Assign</button>

@@ -1,6 +1,6 @@
 /* R8.1 — colour themes. Each theme only sets colours (CSS variables); the layout stays the same.
-   The theme is chosen by each user (menu → "Colour theme") and kept in this browser.
-   --nav-bg   menu background (a soft gradient)     --hl     highlight colour (active menu bar, focus, top strips)
+   The theme is chosen by each user (their name at the top right → "Colour theme") and kept in this browser.
+   --nav-bg   login side panel (a soft gradient)    --hl     highlight colour (current section, avatar, top strips)
    --navy     dark brand colour (headings of tables, chosen pills)   --accent  buttons and links */
 
 :root, [data-theme="indigo"] {
@@ -34,28 +34,19 @@
   --text: #1B2230; --muted: #5B6474; --accent: #1F4E9E; --accent-dark: #163A77; --accent-soft: #E6EEFA;
 }
 
-/* ---- the menu takes the theme ---- */
-.nav { background: var(--nav-bg); }
-.nav .brand span, .nav-icon-btn, .nav-search, .nav-none, .nav .me { color: var(--nav-muted); }
-.nav .brand b { letter-spacing: .2px; }
-.nav .brand b::after { content: ''; display: block; width: 28px; height: 3px; border-radius: 2px; background: var(--hl); margin-top: 6px; }
-.nav.mini .brand b::after { display: none; }
-.nav-search input::placeholder, .nav .nsec-items a small { color: var(--nav-muted); }
-.nav-search:focus-within { box-shadow: 0 0 0 2px var(--hl); }
-.nav-scroll { scrollbar-color: var(--nav-line) transparent; }
-.nsec-items { border-left-color: var(--nav-line); }
-.nav .me { border-top-color: var(--nav-line); }
-.nav .nsec-items a.active { background: rgba(255,255,255,.12); box-shadow: inset 3px 0 0 var(--hl); }
-.nsec-icon.active { background: rgba(255,255,255,.12); box-shadow: inset 3px 0 0 var(--hl); }
-.nav-icon-btn:hover { background: rgba(255,255,255,.1); }
-.nav .me .btn.small { background: rgba(255,255,255,.1); color: #fff; border-color: var(--nav-line); }
-.nav .me .btn.small:hover { background: rgba(255,255,255,.18); }
+/* ---- the menu bar takes the theme ---- */
+.tnav { background: linear-gradient(90deg, var(--navy) 0%, var(--navy-2) 130%); }
+.tnav-brand b::after { content: ''; display: block; width: 26px; height: 3px; border-radius: 2px; background: var(--hl); margin-top: 3px; }
 
-/* ---- theme picker (in the menu, above Sign out) ---- */
-.theme-pick { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-.theme-pick button { width: 22px; height: 22px; border-radius: 50%; border: 2px solid rgba(255,255,255,.35); cursor: pointer; padding: 0; }
-.theme-pick button.on { border-color: #fff; box-shadow: 0 0 0 2px var(--hl); }
-.theme-pick button:focus-visible { outline: 2px solid var(--hl); outline-offset: 2px; }
+/* ---- theme picker (in the person's panel at the top right) ---- */
+.theme-pick { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.theme-pick-label { width: 100%; font-size: 12px; font-weight: 600; color: var(--muted); }
+.theme-pick-label em { font-style: normal; font-weight: 500; margin-left: 4px; }
+.theme-pick-label em::before { content: '· '; }
+.theme-pick button { width: 26px; height: 26px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px var(--line); cursor: pointer; padding: 0; }
+.theme-pick button:hover { box-shadow: 0 0 0 1px var(--muted); }
+.theme-pick button.on { box-shadow: 0 0 0 2px var(--accent); }
+.theme-pick button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 /* ---- softer, calmer surfaces ---- */
 .card, .kpi, .table-wrap { box-shadow: 0 1px 2px rgba(16,24,40,.04), 0 2px 8px rgba(16,24,40,.04); }

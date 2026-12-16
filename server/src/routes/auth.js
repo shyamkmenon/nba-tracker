@@ -14,6 +14,7 @@ const router = Router();
 const loginLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, limit: 10, standardHeaders: true, legacyHeaders: false,
   keyGenerator: (req) => `${req.ip}|${String(req.body?.email || '').toLowerCase()}`,
+  message: { error: 'Too many sign-in attempts for this email. Wait 15 minutes and try again, or ask the NBA coordinator to reset your password.' },
   validate: { trustProxy: false }
 });
 
