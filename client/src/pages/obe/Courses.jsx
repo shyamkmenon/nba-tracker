@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { api } from '../../api.js';
 import { useDepartment, Msg } from '../../components/obe/DeptPicker.jsx';
+import TemplateButton from '../../components/TemplateButton.jsx';
 
 const NUMS = ['L', 'T', 'P', 'R', 'credits', 'hoursPerWeek', 'ciaMarks', 'eseMarks'];
 const blank = { code: '', name: '', category: '', courseType: '', semesterNo: '1', L: '', T: '', P: '', R: '0', credits: '', hoursPerWeek: '', ciaMarks: '', eseMarks: '', scheme: '', newScheme: '', stream: '' };
@@ -111,7 +112,7 @@ export default function Courses() {
         <form className="card" onSubmit={importFile}>
           <h2>Add many courses from a CSV or Excel file</h2>
           <p className="muted">Columns (in this order): <code>code, name, category_code, semester, type_code, L, T, P, R, credits, hours_per_week, cia, ese, scheme, stream_code</code>. Leave a cell empty if you do not know it; hours a week is L+T+P+R when empty. Old files with <code>code, name, category_code, semester, ltpc, scheme, stream_code</code> (ltpc like 3-1-0-4) still work. Category codes: {cats.map((c) => c.code).join(', ')}.{types.length > 0 && ` Type codes: ${types.map((t) => t.code).join(', ')}.`}{streams.length > 0 && ` Stream codes: ${streams.map((s) => s.code).join(', ')}.`}</p>
-          <div className="pills"><input type="file" accept=".csv,.xlsx" required onChange={(e) => setFile(e.target.files[0])} /><button type="submit" className="btn primary">Import</button></div>
+          <div className="pills"><input type="file" accept=".csv,.xlsx" required onChange={(e) => setFile(e.target.files[0])} /><button type="submit" className="btn primary">Import</button><TemplateButton name="courses" query={`dept=${deptId}`} /></div>
         </form>
       )}
     </>

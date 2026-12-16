@@ -19,6 +19,8 @@ import obeSetupRoutes from './routes/obe/setup.js';
 import obeDepartmentRoutes from './routes/obe/department.js';
 import obeCourseRoutes, { myCoursesRouter } from './routes/obe/course.js';
 import obeAssessRoutes from './routes/obe/assess.js';
+import obeRubricRoutes from './routes/obe/rubric.js';
+import templateRoutes from './routes/templates.js';
 import obeResultsRoutes from './routes/obe/results.js';
 import { deptReviewRouter, offeringReviewRouter } from './routes/obe/review.js';
 import nbaWorkRoutes from './routes/nbaWork.js';
@@ -56,6 +58,7 @@ export function createApp() {
   // Everything below needs a signed-in user.
   app.use('/api', authenticate);
   app.use('/api/users', userRoutes);
+  app.use('/api/templates', templateRoutes);                       // downloadable templates of every data upload
   app.use('/api', nbaRoutes);          // /criteria, /rubric, /evidence-files, /task-templates
   app.use('/api', academicRoutes);     // /programs, /academic-years, /semesters
   app.use('/api/tasks', taskRoutes);
@@ -63,6 +66,7 @@ export function createApp() {
   app.use('/api', miscRoutes);         // /notifications, /dashboard, /audit, /admin
   app.use('/api/obe/offerings/:oid', obeCourseRoutes);            // OBE, one course file
   app.use('/api/obe/offerings/:oid', obeAssessRoutes);            // … its tools, assessments and marks
+  app.use('/api/obe/offerings/:oid', obeRubricRoutes);            // … rubric-marked experiments, internal marks sheet
   app.use('/api/obe/offerings/:oid', obeResultsRoutes);           // … results, survey, attainment, gaps
   app.use('/api/obe/offerings/:oid', offeringReviewRouter);       // … the admin's review
   app.use('/api/obe/departments/:deptId', deptReviewRouter);      // progress board, reports, overview

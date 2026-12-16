@@ -53,6 +53,7 @@ import CourseDocs from './pages/obe/course/Docs.jsx';
 import CourseTools from './pages/obe/course/Tools.jsx';
 import CourseAssess from './pages/obe/course/Assess.jsx';
 import CourseAssessment from './pages/obe/course/Assessment.jsx';
+import CourseInternal from './pages/obe/course/Internal.jsx';
 import CourseResults from './pages/obe/course/Results.jsx';
 import CourseAttainment from './pages/obe/course/Attainment.jsx';
 import CourseGaps from './pages/obe/course/Gaps.jsx';
@@ -121,6 +122,7 @@ export default function App() {
           <Route path="docs" element={<CourseDocs />} />
           <Route path="tools" element={<CourseTools />} />
           <Route path="assess" element={<CourseAssess />} />
+          <Route path="assess/internal" element={<CourseInternal />} />
           <Route path="assess/:aid" element={<CourseAssessment />} />
           <Route path="results" element={<CourseResults />} />
           <Route path="attainment" element={<CourseAttainment />} />
