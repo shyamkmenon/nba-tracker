@@ -7,13 +7,17 @@ import { useCourse, useSave, Messages } from './CourseShell.jsx';
 export const MODE_TEXT = { common: 'Common paper', division: 'Questions per division' };
 
 function AddForm({ leaf, count, onAdd, multi }) {
-  const [name, setName] = useState(''); const [heldOn, setHeldOn] = useState(''); const [mode, setMode] = useState(leaf.mode);
+  const [name, setName] = useState(''); const [heldOn, setHeldOn] = useState(''); const [mode, setMode] = useState(leaf.mode); const [kind, setKind] = useState(leaf.kind);
   const ph = leaf.multiple ? `${leaf.label.replace(/s$/, '')} ${count + 1}` : leaf.label;
   return (
-    <form className="pills" style={{ alignItems: 'center' }} onSubmit={(e) => { e.preventDefault(); onAdd(leaf.key, name, heldOn, mode); }}>
+    <form className="pills" style={{ alignItems: 'center' }} onSubmit={(e) => { e.preventDefault(); onAdd(leaf.key, name, heldOn, mode, kind); }}>
       <input aria-label={`Name of the new ${leaf.label}`} placeholder={ph} value={name} onChange={(e) => setName(e.target.value)} style={{ minWidth: 220, height: 40 }} />
       <input type="date" aria-label="Date held (optional)" title="Date held (optional)" value={heldOn} onChange={(e) => setHeldOn(e.target.value)} style={{ height: 40 }} />
-      {multi && (
+      <select aria-label="How it is marked" title="Question paper: questions with COs and maximum marks, usually from the LMS file. Experiments with rubrics: lab experiments or lab tests, each with a CO, marked on rubric criteria." value={kind} onChange={(e) => setKind(e.target.value)} style={{ height: 40 }}>
+        <option value="questions">Question paper</option>
+        <option value="rubric">Experiments / tests marked on rubrics</option>
+      </select>
+      {multi && kind === 'questions' && (
         <select aria-label="How the questions are set" title="Common paper: you set one question paper for all divisions. Questions per division: you fix the COs; each division's faculty sets its own questions on them." value={mode} onChange={(e) => setMode(e.target.value)} style={{ height: 40 }}>
           <option value="common">Common paper (I set the questions)</option>
           <option value="division">Each division sets its own questions</option>
@@ -36,7 +40,7 @@ export default function Assess() {
   if (!d) return <div className="empty">Loading…</div>;
   const L = shell.statusLabels;
   const q = d.div ? `?div=${encodeURIComponent(d.div)}` : '';
-  const add = (component, name, heldOn, mode) => save(() => api(`/obe/offerings/${oid}/assess`, { method: 'POST', body: { component, name, heldOn, mode: d.multi ? mode : 'common' } }), (r) => navigate(`/course/${oid}/assess/${r.aid}${q}`));
+  const add = (component, name, heldOn, mode, kind) => save(() => api(`/obe/offerings/${oid}/assess`, { method: 'POST', body: { component, name, heldOn, kind, mode: d.multi ? mode : 'common' } }), (r) => navigate(`/course/${oid}/assess/${r.aid}${q}`));
   const del = (a) => { if (window.confirm(`Delete ${a.name} with all its questions and marks?`)) save(() => api(`/obe/offerings/${oid}/assess/${a._id}`, { method: 'DELETE' }), load); };
   const complete = () => save(() => api(`/obe/offerings/${oid}/assess/complete`, { method: 'POST', body: { div: d.div || '' } }), load);
   return (
@@ -72,7 +76,7 @@ export default function Assess() {
                 <tbody>
                   {rows.map((a) => (
                     <tr key={a._id}>
-                      <td><b>{a.name}</b>{d.multi && <div className="muted" style={{ fontSize: 12 }}>{MODE_TEXT[a.mode]}{a.mode === 'division' ? `: ${a.cos.length ? a.cos.map((c) => `CO${c}`).join(', ') : 'COs not fixed yet'}` : ''}{a.weight !== null ? ` · weight ${a.weight}` : ''}</div>}</td><td>{a.heldOn ? fmtDate(a.heldOn) : ''}</td><td>{a.mode === 'division' && d.multi ? d.divisions.map((x) => `${x}: ${a.questionsBy[x] || 0}`).join(', ') : a.items}</td><td>{a.students}</td>
+                      <td><b>{a.name}</b>{a.kind === 'rubric' && <div className="muted" style={{ fontSize: 12 }}>Marked on rubrics{a.outOf ? ` · internal mark out of ${a.outOf}` : ''}</div>}{d.multi && a.kind !== 'rubric' && <div className="muted" style={{ fontSize: 12 }}>{MODE_TEXT[a.mode]}{a.mode === 'division' ? `: ${a.cos.length ? a.cos.map((c) => `CO${c}`).join(', ') : 'COs not fixed yet'}` : ''}{a.weight !== null ? ` · weight ${a.weight}` : ''}</div>}</td><td>{a.heldOn ? fmtDate(a.heldOn) : ''}</td><td>{a.kind === 'rubric' ? `${a.items} ${(a.taskWord || 'experiment').toLowerCase()}${a.items === 1 ? '' : 's'}` : a.mode === 'division' && d.multi ? d.divisions.map((x) => `${x}: ${a.questionsBy[x] || 0}`).join(', ') : a.items}</td><td>{a.students}</td>
                       <td>{d.multi ? d.divisions.map((x) => { const has = a.uploads[x] !== undefined; return <span key={x} className={`st st-${has ? 'submitted' : (a.items ? 'in_progress' : 'not_started')}`} style={{ marginRight: 4 }} title={`Division ${x}: ${has ? `${a.uploads[x]} students` : 'no marks yet'}`}>{x} {has ? '✓' : '–'}</span>; }) : <span className={`st st-${a.statusClass}`}>{a.statusLabel}</span>}</td>
                       <td style={{ whiteSpace: 'nowrap' }}>
                         <Link className="btn small" to={`/course/${oid}/assess/${a._id}${q}`}>Open</Link>{' '}
@@ -87,6 +91,13 @@ export default function Assess() {
           </div>
         );
       })}
+      {d.assessments.length > 0 && (
+        <div className="card" style={{ padding: '12px 16px' }}><div className="pills" style={{ alignItems: 'center' }}>
+          <b>Internal marks</b>
+          <span className="muted" style={{ fontSize: 13 }}>Attendance, each assessment converted to its internal mark (experiments by their method, lab test, papers), grace and the total.</span>
+          <Link className="btn small" to={`/course/${oid}/assess/internal${q}`}>Open the internal marks sheet</Link>
+        </div></div>
+      )}
       {!d.leaves.length && <p className="notice info">This category has no mark-based tools. Ask the admin to check the category's tools and weights.</p>}
       {(d.canCourse || d.canDiv) && d.leaves.length > 0 && (
         <div className="savebar">

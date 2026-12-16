@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import { api } from '../../../api.js';
 import { useCourse, useSave, Messages } from './CourseShell.jsx';
+import TemplateButton from '../../../components/TemplateButton.jsx';
 
 const n2 = (v) => (v === null || v === undefined || v === '' ? '' : String(Math.round(Number(v) * 100) / 100));
 
@@ -78,7 +79,7 @@ function SurveyCard({ t, d, oid, labels, statusS, run, onUpload, preview, setPre
             <>
               <form className="pills" style={{ alignItems: 'center' }} onSubmit={(e) => { e.preventDefault(); onUpload(file, t.key); e.target.reset(); }}>
                 <span className="muted" style={{ fontSize: 13 }}>Upload the survey responses (e.g. Google Forms → Download responses, .xlsx or .csv):</span>
-                <input type="file" accept=".xlsx,.csv" required aria-label={`${t.label} responses file`} onChange={(e) => setFile(e.target.files[0])} /><button type="submit" className="btn primary">Upload and check</button>
+                <input type="file" accept=".xlsx,.csv" required aria-label={`${t.label} responses file`} onChange={(e) => setFile(e.target.files[0])} /><button type="submit" className="btn primary">Upload and check</button><TemplateButton name="survey" query={`cos=${d.cos.length}`} />
               </form>
               <details><summary style={{ fontSize: 13 }}><b>…or enter how many students gave each rating</b> (survey taken on paper)</summary>
                 <table className="grid-tbl" style={{ maxWidth: 620, marginTop: 8 }}>
@@ -148,7 +149,7 @@ export default function Results() {
             <>
               <form className="pills" style={{ alignItems: 'center' }} onSubmit={upUni}>
                 <span className="muted" style={{ fontSize: 13 }}>Upload the result sheet from the exam cell (.xlsx or .csv):</span>
-                <input type="file" accept=".xlsx,.csv" required aria-label="Result sheet" onChange={(e) => setFile(e.target.files[0])} /><button type="submit" className="btn primary">Upload and check</button>
+                <input type="file" accept=".xlsx,.csv" required aria-label="Result sheet" onChange={(e) => setFile(e.target.files[0])} /><button type="submit" className="btn primary">Upload and check</button><TemplateButton name={d.uniKind === 'mark' ? 'university-mark' : 'university-grade'} />
               </form>
               {d.classList.length > 0 && (
                 <details><summary style={{ fontSize: 13 }}><b>…or type the result for the class list ({d.classList.length} students)</b></summary>

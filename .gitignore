@@ -11,3 +11,5 @@ server/uploads/
 # passwords and keys never go to GitHub
 server key.txt
 *key*.txt
+# Firebase CLI local cache
+.firebase/

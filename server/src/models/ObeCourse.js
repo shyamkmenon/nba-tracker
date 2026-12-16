@@ -120,7 +120,9 @@ const offeringSchema = new mongoose.Schema({
     status: { type: String, enum: ['open', 'done', 'declined'], default: 'open' }, doneBy: { type: ObjectId, ref: 'User', default: null }, doneAt: Date, note: String
   })], default: [] },
   // students of the course file and the division each is in (filled from the marks files)
-  students: { type: [new mongoose.Schema({ student: { type: ObjectId, ref: 'Student', required: true }, division: { type: String, required: true } }, { _id: false })], default: [] }
+  students: { type: [new mongoose.Schema({ student: { type: ObjectId, ref: 'Student', required: true }, division: { type: String, required: true } }, { _id: false })], default: [] },
+  // internal (CIA) marks sheet: { attendanceMax, graceMax, attendance: { studentId: mark }, grace: { studentId: mark } }
+  cia: { type: Mixed, default: null }
 }, { timestamps: true, minimize: false });
 offeringSchema.index({ course: 1, academicYear: 1 }, { unique: true, ...live });
 offeringSchema.index({ 'divisions.faculty': 1 });
@@ -176,7 +178,9 @@ const itemSchema = new mongoose.Schema({
   maxMarks: { type: Number, required: true },
   group: { type: String, default: null },         // choice group A..F
   cos: { type: [Number], default: [] },           // CO numbers
-  division: { type: String, default: null }       // null = common question paper; 'A' = only division A's question
+  division: { type: String, default: null },      // null = common question paper; 'A' = only division A's question
+  title: { type: String, default: '' },           // rubric kind: the experiment's / test's title
+  rubricSet: { type: String, default: null }      // rubric kind: the key of the rubric this task is marked on
 });
 const assessmentSchema = new mongoose.Schema({
   offering: { type: ObjectId, ref: 'Offering', required: true, index: true },
@@ -185,6 +189,11 @@ const assessmentSchema = new mongoose.Schema({
   // division: the coordinator fixes the COs (and weight); each division's faculty sets its own questions on them.
   mode: { type: String, enum: ['common', 'division'], default: 'common' },
   cos: { type: [Number], default: [] },           // division mode: the COs this assessment addresses
+  // questions: a question paper (questions with COs and maximum marks, usually from the LMS file).
+  // rubric: tasks (lab experiments, lab tests) each marked on the criteria of a rubric; see services/obe/rubric.js
+  kind: { type: String, enum: ['questions', 'rubric'], default: 'questions' },
+  rubric: { type: Mixed, default: null },         // rubric kind: { taskWord, sets, method, bestN, outOf, blankAsZero }
+  outOf: { type: Number, default: null },         // internal marks: what this assessment is converted to (question kind)
   name: { type: String, required: true },
   seqNo: { type: Number, default: 1 },
   weight: { type: Number, default: null },        // null = the template's weight
@@ -203,7 +212,8 @@ const markSchema = new mongoose.Schema({
   assessment: { type: ObjectId, ref: 'Assessment', required: true },
   offering: { type: ObjectId, ref: 'Offering', required: true },
   student: { type: ObjectId, ref: 'Student', required: true },
-  marks: { type: Mixed, default: {} }
+  marks: { type: Mixed, default: {} },
+  rubric: { type: Mixed, default: {} }            // rubric kind: { itemId: { criterionKey: mark } }; marks holds each task's total
 }, { timestamps: true, minimize: false });
 markSchema.index({ assessment: 1, student: 1 }, { unique: true });
 

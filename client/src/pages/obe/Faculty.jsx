@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import { api } from '../../api.js';
 import { useDepartment, PasswordList, Msg } from '../../components/obe/DeptPicker.jsx';
+import TemplateButton from '../../components/TemplateButton.jsx';
 
 const DESIGNATIONS = ['Professor', 'Associate Professor', 'Assistant Professor', 'Professor of Practice', 'Other'];
 const blank = { name: '', email: '', designation: 'Assistant Professor' };
@@ -77,7 +78,7 @@ export default function Faculty() {
         <form className="card" onSubmit={importFile}>
           <h2>Add many from a CSV or Excel file</h2>
           <p className="muted">Columns: <code>name, email, designation</code>. The first row may be headings. Temporary passwords are shown once after the import.</p>
-          <div className="pills"><input type="file" accept=".csv,.xlsx" required onChange={(e) => setFile(e.target.files[0])} /><button type="submit" className="btn primary">Import</button></div>
+          <div className="pills"><input type="file" accept=".csv,.xlsx" required onChange={(e) => setFile(e.target.files[0])} /><button type="submit" className="btn primary">Import</button><TemplateButton name="faculty" /></div>
         </form>
       )}
     </>

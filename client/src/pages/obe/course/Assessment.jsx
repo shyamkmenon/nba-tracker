@@ -4,6 +4,8 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { api, downloadFile } from '../../../api.js';
 import { useCourse, useSave, Messages } from './CourseShell.jsx';
+import RubricAssessment from './RubricAssessment.jsx';
+import TemplateButton from '../../../components/TemplateButton.jsx';
 
 const GROUPS = ['A', 'B', 'C', 'D', 'E', 'F'];
 const num = (v) => (v === null || v === undefined || v === '' ? '' : String(Math.round(Number(v) * 100) / 100));
@@ -131,7 +133,7 @@ export default function Assessment() {
   const { oid, div, data: shell } = useCourse();
   const [d, setD] = useState(null);
   const [err, setErr] = useState('');
-  const [meta, setMeta] = useState({ name: '', heldOn: '', weight: '', mode: 'common', cos: [] });
+  const [meta, setMeta] = useState({ name: '', heldOn: '', weight: '', mode: 'common', cos: [], outOf: '' });
   const [rows, setRows] = useState([]);
   const [answers, setAnswers] = useState({});
   const [file, setFile] = useState(null);
@@ -140,7 +142,7 @@ export default function Assessment() {
   const q = div ? `?div=${encodeURIComponent(div)}` : '';
   const load = () => api(`/obe/offerings/${oid}/assess/${aid}${q}`).then((r) => {
     setD(r);
-    setMeta({ name: r.assessment.name, heldOn: r.assessment.heldOn ? r.assessment.heldOn.slice(0, 10) : '', weight: r.assessment.weight ?? '', mode: r.assessment.mode, cos: r.assessment.cos });
+    setMeta({ name: r.assessment.name, heldOn: r.assessment.heldOn ? r.assessment.heldOn.slice(0, 10) : '', weight: r.assessment.weight ?? '', mode: r.assessment.mode, cos: r.assessment.cos, outOf: r.assessment.outOf ?? '' });
     const ro = !r.canQuestions;
     const have = r.items.map((it) => ({ key: `i${it._id}`, id: it._id, header: '', qno: it.qno, option: it.optionNo, cos: it.cos, max: num(it.maxMarks), group: it.group || '', include: true, remove: false }));
     setRows(ro ? have : [...have, ...Array.from({ length: r.items.length ? 2 : 8 }, (_, i) => blankRow(`n${i}`))]);
@@ -149,6 +151,7 @@ export default function Assessment() {
   useEffect(() => { setPreview(null); load(); }, [oid, aid, div]); // eslint-disable-line react-hooks/exhaustive-deps
   if (err) return <div className="notice error">{err} <Link to={`/course/${oid}/assess`}>All assessments</Link></div>;
   if (!d) return <div className="empty">Loading…</div>;
+  if (d.assessment.kind === 'rubric') return <RubricAssessment d={d} reload={load} />;
   const a = d.assessment;
   const ro = !d.canQuestions;                      // may change the questions shown here
   const roMeta = !d.canCourse;                     // name, date, weight, COs: the coordinator
@@ -161,7 +164,7 @@ export default function Assessment() {
     try { setMsgs([]); const r = await api(`/obe/offerings/${oid}/assess/${aid}/upload`, { method: 'POST', form: fd }); setPreview(r.preview); e.target.reset(); setFile(null); }
     catch (x) { setMsgs([{ t: 'error', m: x.message }]); }
   }
-  const saveMeta = (e) => { e.preventDefault(); save(() => api(`/obe/offerings/${oid}/assess/${aid}`, { method: 'PATCH', body: { ...meta, weight: meta.weight === '' ? null : meta.weight, cos: d.multi && meta.mode === 'division' ? meta.cos : undefined, mode: d.multi ? meta.mode : undefined } }), load); };
+  const saveMeta = (e) => { e.preventDefault(); save(() => api(`/obe/offerings/${oid}/assess/${aid}`, { method: 'PATCH', body: { ...meta, weight: meta.weight === '' ? null : meta.weight, outOf: meta.outOf === '' ? null : meta.outOf, cos: d.multi && meta.mode === 'division' ? meta.cos : undefined, mode: d.multi ? meta.mode : undefined } }), load); };
   const saveItems = () => save(() => api(`/obe/offerings/${oid}/assess/${aid}/items`, { method: 'PUT', body: { rows, answers, div: d.div || '' } }), load);
   const toggleMetaCo = (c) => setMeta({ ...meta, cos: meta.cos.includes(c) ? meta.cos.filter((x) => x !== c) : [...meta.cos, c].sort((x, y) => x - y) });
   const verify = () => save(() => api(`/obe/offerings/${oid}/assess/${aid}/verify`, { method: 'POST', body: { div: d.div || '' } }), load);
@@ -174,6 +177,7 @@ export default function Assessment() {
         <label className="field">Name<input disabled={roMeta} value={meta.name} onChange={(e) => setMeta({ ...meta, name: e.target.value })} /></label>
         <label className="field">Date held<input type="date" disabled={roMeta} value={meta.heldOn} onChange={(e) => setMeta({ ...meta, heldOn: e.target.value })} /></label>
         <label className="field" title="Leave blank to share the tool's weight equally among its assessments">Weight (optional)<input type="number" step="0.01" min="0" max="1" disabled={roMeta} value={meta.weight} placeholder="tool's share" style={{ width: 120 }} onChange={(e) => setMeta({ ...meta, weight: e.target.value })} /></label>
+        <label className="field" title="For the internal marks sheet: the mark this paper is converted to (e.g. 12.5 or 7.5). Leave blank if it does not count in the internal marks.">Internal mark (converted to)<input type="number" step="0.5" min="0" disabled={roMeta} value={meta.outOf} placeholder="not counted" style={{ width: 130 }} onChange={(e) => setMeta({ ...meta, outOf: e.target.value })} /></label>
         {d.multi && (
           <label className="field">Questions set by
             <select disabled={roMeta} value={meta.mode} onChange={(e) => setMeta({ ...meta, mode: e.target.value })}>
@@ -204,7 +208,7 @@ export default function Assessment() {
               {d.myUpload && <p className="muted" style={{ fontSize: 13, margin: 0 }}>Loaded {new Date(d.myUpload.uploadedAt).toLocaleString('en-IN')} by {d.myUpload.by || '—'}, {d.myUpload.students} students. A new file replaces this division's marks.</p>}
               <p className="muted" style={{ fontSize: 13, margin: 0 }}>Upload the question-wise mark report exactly as the LMS gives it (.xlsx or .csv). Each question heading should contain the question number, maximum mark and CO, as the LMS writes them: <code>1. (3.00) CO1</code>. Title rows at the top are skipped, and choice questions are suggested automatically. Anything the app cannot read, you can fix on the next screen.
                 {d.items.length > 0 && <> You can also <button type="button" className="btn link" onClick={blank}>download a blank CSV</button> with these questions and the class list.</>}</p>
-              <div className="pills" style={{ alignItems: 'center' }}><input type="file" accept=".xlsx,.csv" required aria-label="Marks file" onChange={(e) => setFile(e.target.files[0])} /><button type="submit" className="btn primary">Upload and check</button></div>
+              <div className="pills" style={{ alignItems: 'center' }}><input type="file" accept=".xlsx,.csv" required aria-label="Marks file" onChange={(e) => setFile(e.target.files[0])} /><button type="submit" className="btn primary">Upload and check</button><TemplateButton name="lms-marks" query={`cos=${d.coCount}`} label="Example file (CSV)" /></div>
             </form>
           )}
           {d.noQuestions && !d.canQuestions && !questionsOnly && <p className="notice info">{d.noQuestions}</p>}
