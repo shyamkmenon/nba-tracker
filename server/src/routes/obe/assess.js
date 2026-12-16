@@ -19,6 +19,7 @@ import {
   previewRows, guessMap, checkMap, regOf, templateCsv, templateFilename, defaultMode, scopeItems, ownItems, scopeAnswers
 } from '../../services/obe/assessments.js';
 import { saveFile } from '../../services/storage.js';
+import { defaultRubric, looksRubric, looksTest, METHODS, TASK_WORDS } from '../../services/obe/rubric.js';
 
 const router = Router({ mergeParams: true });
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 6 * 1024 * 1024, files: 1 } });
@@ -134,7 +135,7 @@ router.get('/assess', asyncHandler(async (req, res) => {
   const list = await Assessment.find({ offering: off._id }).sort({ seqNo: 1, _id: 1 }).lean();
   const marks = await Mark.aggregate([{ $match: { assessment: { $in: list.map((a) => a._id) } } }, { $group: { _id: '$assessment', n: { $sum: 1 } } }]);
   const nOf = Object.fromEntries(marks.map((m) => [S(m._id), m.n]));
-  const leaves = itemLeaves(ctx.template).map((l) => ({ key: l.key, label: l.label, path: (l.path || []).slice(1), weight: l.weight, multiple: Boolean(l.multiple), min: l.min ?? 1, mode: defaultMode(l) }));
+  const leaves = itemLeaves(ctx.template).map((l) => ({ key: l.key, label: l.label, path: (l.path || []).slice(1), weight: l.weight, multiple: Boolean(l.multiple), min: l.min ?? 1, mode: defaultMode(l), kind: looksRubric(l) ? 'rubric' : 'questions' }));
   const row = (akey, d = null) => (d === null ? off.checklist.find((r) => r.akey === akey) : off.divisionChecklist.find((r) => r.akey === akey && r.division === d)) || {};
   res.json({
     div, divisions: letters, multi: letters.length > 1, hasCos: ctx.cos.length > 0,
@@ -143,6 +144,7 @@ router.get('/assess', asyncHandler(async (req, res) => {
     leaves,
     assessments: list.map((a) => ({
       _id: a._id, componentKey: a.componentKey, name: a.name, heldOn: a.heldOn, mode: a.mode || 'common', cos: a.cos || [], weight: a.weight ?? null,
+      kind: a.kind || 'questions', taskWord: a.rubric?.taskWord || null, outOf: a.kind === 'rubric' ? (a.rubric?.outOf ?? null) : (a.outOf ?? null),
       items: ownItems(a.items, (a.mode || 'common') === 'division' ? div : null).length, students: nOf[S(a._id)] || 0,
       questionsBy: Object.fromEntries(letters.map((l) => [l, (a.items || []).filter((it) => it.division === l).length])),
       status: a.status, statusLabel: A_STATUS[a.status]?.[0] || a.status, statusClass: A_STATUS[a.status]?.[1] || 'not_started',
@@ -152,7 +154,7 @@ router.get('/assess', asyncHandler(async (req, res) => {
   });
 }));
 
-router.post('/assess', validate(z.object({ component: z.string(), name: z.string().default(''), heldOn: z.string().default(''), mode: z.enum(['common', 'division', '']).default('') })), asyncHandler(async (req, res) => {
+router.post('/assess', validate(z.object({ component: z.string(), name: z.string().default(''), heldOn: z.string().default(''), mode: z.enum(['common', 'division', '']).default(''), kind: z.enum(['questions', 'rubric', '']).default('') })), asyncHandler(async (req, res) => {
   const ctx = await load(req);
   mustCoordinate(ctx, 'Only the coordinator can add or delete assessments.');
   const leaf = itemLeaves(ctx.template).find((l) => l.key === req.body.component);
@@ -161,11 +163,13 @@ router.post('/assess', validate(z.object({ component: z.string(), name: z.string
   if (count && !leaf.multiple) throw httpError(400, `${leaf.label} already exists.`);
   const name = newAssessmentName(req.body.name, leaf, count);
   // with one division there is nothing to split: the faculty's own questions are the common paper
-  const mode = lettersOf(ctx.off).length > 1 ? (req.body.mode || defaultMode(leaf)) : 'common';
-  const a = await Assessment.create({ offering: ctx.off._id, componentKey: leaf.key, name, seqNo: count + 1, heldOn: req.body.heldOn ? new Date(req.body.heldOn) : null, status: 'draft', mode });
+  // rubric kind: experiments / tests set by the coordinator for all divisions, each marked on a rubric
+  const kind = req.body.kind || (looksRubric(leaf) ? 'rubric' : 'questions');
+  const mode = kind === 'rubric' ? 'common' : (lettersOf(ctx.off).length > 1 ? (req.body.mode || defaultMode(leaf)) : 'common');
+  const a = await Assessment.create({ offering: ctx.off._id, componentKey: leaf.key, name, seqNo: count + 1, heldOn: req.body.heldOn ? new Date(req.body.heldOn) : null, status: 'draft', mode, kind, rubric: kind === 'rubric' ? defaultRubric(looksTest(leaf) || /test|exam/i.test(name)) : null });
   await refreshSteps(ctx, req.user);
   logAction(ctx.off._id, req.user, 'assessment:add', `${name} (${mode === 'division' ? 'questions per division' : 'common paper'})`);
-  res.status(201).json({ ok: true, aid: a._id, messages: [{ t: 'ok', m: `${name} added.${mode === 'division' ? ' Now choose the COs it addresses; each division then sets its own questions.' : ''}` }], progress: progressOf(ctx) });
+  res.status(201).json({ ok: true, aid: a._id, messages: [{ t: 'ok', m: `${name} added.${kind === 'rubric' ? ' Now set its experiments, their COs and the rubric(s); a usual rubric is filled in to start from.' : (mode === 'division' ? ' Now choose the COs it addresses; each division then sets its own questions.' : '')}` }], progress: progressOf(ctx) });
 }));
 
 router.delete('/assess/:aid', asyncHandler(async (req, res) => {
@@ -237,7 +241,8 @@ router.get('/assess/:aid', asyncHandler(async (req, res) => {
   }
   const uploader = myUp?.uploadedBy ? (await mongoose.model('User').findById(myUp.uploadedBy).select('name').lean())?.name : null;
   res.json({
-    assessment: { _id: a._id, name: a.name, heldOn: a.heldOn, maxTotal: a.mode === 'division' ? (a.maxTotals?.[div] ?? null) : a.maxTotal, status: a.status, componentKey: a.componentKey, mode: a.mode, cos: a.cos, weight: a.weight ?? null },
+    assessment: { _id: a._id, name: a.name, heldOn: a.heldOn, maxTotal: a.mode === 'division' ? (a.maxTotals?.[div] ?? null) : a.maxTotal, status: a.status, componentKey: a.componentKey, mode: a.mode, cos: a.cos, weight: a.weight ?? null, kind: a.kind || 'questions', rubric: a.rubric || null, outOf: a.outOf ?? null },
+    methods: METHODS, taskWords: TASK_WORDS,
     items: own.map((it) => itemView(it, groups)), answers: formAnswers(scopeAnswers(groups, scope)),
     coCount, div, multi, divisions: letters.map((l) => ({ letter: l, faculty: names[l] })),
     canCourse: ctx.canEdit, canDiv: canEditDivision(ctx, req.user, div), canQuestions: canSetQuestions(ctx, req.user, a, div),
@@ -251,7 +256,8 @@ router.get('/assess/:aid', asyncHandler(async (req, res) => {
 /** The coordinator: name, date, weight (blank = the tool's share), how questions are set, and the COs (division-wise). */
 router.patch('/assess/:aid', validate(z.object({
   name: z.string().default(''), heldOn: z.string().nullable().default(''), weight: z.union([z.string(), z.number(), z.null()]).default(null),
-  mode: z.enum(['common', 'division']).optional(), cos: z.array(z.coerce.number().int()).optional()
+  mode: z.enum(['common', 'division']).optional(), cos: z.array(z.coerce.number().int()).optional(),
+  outOf: z.union([z.string(), z.number(), z.null()]).optional()
 })), asyncHandler(async (req, res) => {
   const ctx = await load(req);
   mustCoordinate(ctx, 'Only the coordinator can change the set-up of an assessment.');
@@ -260,7 +266,12 @@ router.patch('/assess/:aid', validate(z.object({
   const w = req.body.weight === null || req.body.weight === '' ? null : Number(req.body.weight);
   if (w !== null && (!(w >= 0) || w > 1)) throw httpError(400, 'The weight is a share between 0 and 1 (leave it blank to use the tool\'s split).');
   set.weight = w;
-  const mode = req.body.mode || a.mode;
+  if (req.body.outOf !== undefined) {
+    const o = req.body.outOf === null || req.body.outOf === '' ? null : Number(req.body.outOf);
+    if (o !== null && !(o >= 0)) throw httpError(400, 'The internal mark it is converted to must be a number (leave it blank if it does not count).');
+    set.outOf = o;
+  }
+  const mode = a.kind === 'rubric' ? 'common' : (req.body.mode || a.mode);
   if (mode !== a.mode) {
     if (a.items.length) throw httpError(400, 'Questions are already set up, so the way they are set cannot change. Delete and add the assessment again to change it.');
     set.mode = mode;
@@ -296,6 +307,7 @@ router.put('/assess/:aid/items', validate(z.object({ rows: rowsSchema, answers: 
   const a = await ownAssessment(ctx, req.params.aid);
   const div = divOf(ctx, req.user, req.body.div);
   const scope = scopeOf(a, div);
+  if (a.kind === 'rubric') throw httpError(400, 'This assessment is marked on rubrics: set its experiments on the rubric form.');
   if (ctx.off.isLocked) throw httpError(403, 'This course file is locked by the admin. You can view it, not change it.');
   if (!canSetQuestions(ctx, req.user, a, div)) throw httpError(403, a.mode === 'division' ? (a.cos.length ? `Only the faculty member of division ${div} sets its questions.` : 'The coordinator has not fixed the COs of this assessment yet.') : 'Only the coordinator can change the questions of this common paper.');
   const rows = formRows(req.body.rows).filter((r) => r.id || r.qno !== '' || r.max > 0).map((r) => ({ ...r, include: true }));
@@ -358,6 +370,7 @@ router.post('/assess/:aid/upload', upload.single('file'), asyncHandler(async (re
   const ctx = await load(req);
   ctx.user = req.user;
   const a = await ownAssessment(ctx, req.params.aid);
+  if (a.kind === 'rubric') throw httpError(400, 'This assessment is marked on rubrics: use the rubric marks sheet on this page.');
   const div = divOf(ctx, req.user, req.body.div);
   const canDiv = canEditDivision(ctx, req.user, div);
   // the coordinator who teaches no division can still read a file to set up the common paper's questions

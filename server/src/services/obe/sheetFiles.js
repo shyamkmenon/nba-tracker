@@ -16,7 +16,9 @@ export function fileError(message) {
 /** All rows of a .csv or .xlsx file. buffer: file contents; originalName: to see the extension. */
 export function readSheetRows(buffer, originalName = '') {
   const ext = path.extname(originalName).toLowerCase().replace('.', '');
-  const rows = ext === 'xlsx' ? xlsxRows(buffer) : csvRows(buffer);
+  // a row whose first cell starts with "#" is a note (the downloadable templates carry their examples and help that way)
+  const rows = (ext === 'xlsx' ? xlsxRows(buffer) : csvRows(buffer))
+    .filter(([, cells]) => !/^\s*#\s*[A-Za-z]/.test(String((cells || []).find((c) => String(c ?? '').trim() !== '') ?? '').replace(/^\uFEFF/, '')));
   if (!rows.length) throw fileError('The file is empty.');
   return rows;
 }

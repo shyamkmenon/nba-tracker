@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api.js';
 import { useAuth, MANAGERS } from '../auth.jsx';
+import TemplateButton from '../components/TemplateButton.jsx';
 
 const TYPES = { FORMULA: 'Formula', COUNT_SLAB: 'Count / slab', EVIDENCE: 'Evidence', COMPUTED_EVIDENCE: 'Computed + evidence' };
 
@@ -27,6 +28,7 @@ function EmptyStructure({ superadmin, onLoaded }) {
           <p style={{ margin: 0, fontSize: 14 }}>Press the button to load it from the copy in the project's <code>data</code> folder, or choose an updated workbook first. Running it again later is safe: existing items are updated, nothing is deleted.</p>
           <div className="pills" style={{ alignItems: 'center' }}>
             <input type="file" accept=".xlsx" aria-label="Master workbook (optional)" onChange={(e) => setFile(e.target.files[0] || null)} />
+            <TemplateButton name="nba-master" label="Download the master workbook (template)" />
             <button type="button" className="btn primary" disabled={busy} onClick={() => loadIt(false)}>{busy ? 'Loading…' : 'Load the NBA structure'}</button>
           </div>
           <p className="muted" style={{ margin: 0 }}>Or, on the server: <code>cd server && npm run seed</code></p>
