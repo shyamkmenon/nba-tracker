@@ -10,7 +10,8 @@ import { z } from 'zod';
 import { Offering, Assessment, Mark, Student, UploadPreview, CourseDocument } from '../../models/index.js';
 import { asyncHandler, validate, httpError } from '../../middleware/common.js';
 import { load, logAction, lettersOf, myDivisionsOf, canEditDivision, saveChecklist, progressOf, nextOf, reply } from './course.js';
-import { applyToolEdits, leavesByKey, normalizeTemplate } from '../../services/obe/toolTree.js';
+import { applyToolEdits, leavesByKey, normalizeTemplate, templateLeaves } from '../../services/obe/toolTree.js';
+import { expandTemplate } from '../../services/obe/attainmentRun.js';
 import { itemLeaves, setActivity, touchStep, statusOf } from '../../services/obe/checklist.js';
 import { readLmsFile } from '../../services/obe/lmsReader.js';
 import { currentDivision } from '../../services/obe/documents.js';
@@ -36,17 +37,47 @@ async function usedKeys(off) {
 
 // ================================================================== tools and weights
 
+/** Each assessment with the weight it gets in the attainment (its own, or its share of the tool's weight). */
+async function weightRows(ctx) {
+  const list = await Assessment.find({ offering: ctx.off._id }).sort({ seqNo: 1, _id: 1 }).select('componentKey name weight').lean();
+  const byKey = {};
+  for (const a of list) (byKey[a.componentKey] = byKey[a.componentKey] || []).push({ id: S(a._id), name: a.name, weight: a.weight ?? null });
+  const tree = expandTemplate(ctx.template, byKey, [])[0];
+  const leaves = Object.fromEntries(templateLeaves(ctx.template).map((l) => [l.key, l]));
+  const rows = [];
+  // groups: the groups above the row, outer first, with their weights; scale = the product of those weights,
+  // so scale × weight is the row's share of the final CO attainment
+  const walk = (n, path, groups) => {
+    if (!n.children || !n.children.length) {
+      const own = n.source?.startsWith('a') ? list.find((a) => S(a._id) === n.source.slice(1)) : null;
+      rows.push({ path, label: n.label, tool: n.tool || (own ? null : n.label), aid: own ? S(own._id) : null, weight: n.weight, own: own ? own.weight ?? null : null, input: n.input || (own ? 'items' : leaves[n.key]?.input || 'items'), missing: Boolean(n.missing), groups, scale: groups.reduce((x, g) => x * g.weight, 1) });
+      return;
+    }
+    for (const c of n.children) walk(c, [...path, `${n.label} (${n.weight ?? 1})`], [...groups, { label: n.label, weight: Number(n.weight ?? 1) }]);
+  };
+  for (const c of tree.children || []) walk(c, [], []);
+  return rows;
+}
+
 router.get('/tools', asyncHandler(async (req, res) => {
   const ctx = await load(req);
   const code = ctx.off.category?.code || '';
   const base = normalizeTemplate(ctx.off.category?.template || {}, code);
   const current = normalizeTemplate(ctx.template, code);
   res.json({
+    canWeights: ctx.canWeights, isPC: ctx.isPC, weights: await weightRows(ctx), levels: ctx.rules.levels,
+    cutoff: { institution: ctx.institutionTargetPct, department: ctx.deptTargetPct, course: ctx.rules.target_pct, cos: ctx.cos.map((c) => ({ co: c.co_no, statement: c.statement, pct: ctx.off.coCutoffs?.[c.co_no] ?? null })) },
     tree: current, base, used: await usedKeys(ctx.off), changed: JSON.stringify(current) !== JSON.stringify(base),
     hasRuns: (await col('attainmentruns').countDocuments({ offering: ctx.off._id }, { limit: 1 })) > 0,
-    canEdit: ctx.canEdit, category: ctx.off.category?.name || '', categoryCode: code, next: nextOf(ctx, 'tools')
+    canEdit: ctx.canWeights, category: ctx.off.category?.name || '', categoryCode: code, next: nextOf(ctx, 'tools')
   });
 }));
+
+/** CO cut-offs and weights: the coordinator or the department's PC; never a division's faculty alone. */
+function mustWeights(ctx) {
+  if (ctx.off.isLocked) throw httpError(403, 'This course file is locked by the admin. You can view it, not change it.');
+  if (!ctx.canWeights) throw httpError(403, 'Only the course coordinator or the programme coordinator (PC) can change the CO cut-offs and weights.');
+}
 
 function mustCoordinate(ctx, message) {
   if (ctx.off.isLocked) throw httpError(403, 'This course file is locked by the admin. You can view it, not change it.');
@@ -55,7 +86,7 @@ function mustCoordinate(ctx, message) {
 
 router.put('/tools', validate(z.object({ edits: z.record(z.any()).default({}), then: z.enum(['stay', 'continue']).default('stay') })), asyncHandler(async (req, res) => {
   const ctx = await load(req);
-  mustCoordinate(ctx, 'Only the coordinator can change the tools and weights.');
+  mustWeights(ctx);
   const code = ctx.off.category?.code || '';
   const base = normalizeTemplate(ctx.off.category?.template || {}, code);
   const current = normalizeTemplate(ctx.template, code);
@@ -69,7 +100,7 @@ router.put('/tools', validate(z.object({ edits: z.record(z.any()).default({}), t
 
 router.post('/tools/reset', asyncHandler(async (req, res) => {
   const ctx = await load(req);
-  mustCoordinate(ctx, 'Only the coordinator can change the tools and weights.');
+  mustWeights(ctx);
   const base = normalizeTemplate(ctx.off.category?.template || {}, ctx.off.category?.code || '');
   const keys = Object.keys(leavesByKey(base));
   const lost = (await usedKeys(ctx.off)).filter((k) => !keys.includes(k));
@@ -77,6 +108,43 @@ router.post('/tools/reset', asyncHandler(async (req, res) => {
   await Offering.updateOne({ _id: ctx.off._id }, { $set: { templateSnapshot: base } });
   ctx.off.templateSnapshot = base;
   reply(res, ctx, [{ t: 'ok', m: "Tools and weights reset to the category's." }]);
+}));
+
+/** CO cut-offs of this course: { coNo: % or null (= the department's / institution's) }. */
+router.put('/cutoffs', validate(z.object({ cos: z.record(z.union([z.literal(''), z.null(), z.coerce.number()])).default({}) })), asyncHandler(async (req, res) => {
+  const ctx = await load(req);
+  mustWeights(ctx);
+  const known = new Set(ctx.cos.map((c) => c.co_no));
+  const out = {}; const errors = [];
+  for (const [k, v] of Object.entries(req.body.cos)) {
+    const co = Number(k);
+    if (!known.has(co) || v === null || v === '') continue;
+    if (!(v >= 1 && v <= 100)) { errors.push(`CO${co}: the cut-off is a % between 1 and 100.`); continue; }
+    out[co] = Number(v);
+  }
+  if (errors.length) return res.status(400).json({ error: 'Not saved.', errors });
+  await Offering.updateOne({ _id: ctx.off._id }, { $set: { coCutoffs: Object.keys(out).length ? out : null } });
+  logAction(ctx.off._id, req.user, 'cutoffs:save', Object.entries(out).map(([c, p]) => `CO${c} ${p}%`).join(', ') || 'all from the department');
+  reply(res, ctx, [{ t: 'ok', m: 'CO cut-offs saved. Attainment uses them from the next calculation.' }]);
+}));
+
+/** The weight of single assessments: { assessmentId: weight or null (= its share of the tool's weight) }. */
+router.put('/weights', validate(z.object({ assessments: z.record(z.union([z.literal(''), z.null(), z.coerce.number()])).default({}) })), asyncHandler(async (req, res) => {
+  const ctx = await load(req);
+  mustWeights(ctx);
+  const ids = Object.keys(req.body.assessments).filter(isId);
+  const own = new Set((await Assessment.find({ offering: ctx.off._id, _id: { $in: ids } }).select('_id').lean()).map((a) => S(a._id)));
+  const errors = []; const ops = [];
+  for (const [id, v] of Object.entries(req.body.assessments)) {
+    if (!own.has(id)) continue;
+    const w = v === null || v === '' ? null : Number(v);
+    if (w !== null && !(w >= 0 && w <= 1)) { errors.push('A weight is a share between 0 and 1 (leave it blank for the tool\'s share).'); continue; }
+    ops.push({ updateOne: { filter: { _id: id }, update: { $set: { weight: w } } } });
+  }
+  if (errors.length) return res.status(400).json({ error: 'Not saved.', errors: [...new Set(errors)] });
+  if (ops.length) await Assessment.bulkWrite(ops);
+  logAction(ctx.off._id, req.user, 'weights:save', `${ops.length} assessment(s)`);
+  reply(res, ctx, [{ t: 'ok', m: 'Weights saved.' }]);
 }));
 
 // ================================================================== helpers for assessments

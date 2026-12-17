@@ -122,7 +122,9 @@ const offeringSchema = new mongoose.Schema({
   // students of the course file and the division each is in (filled from the marks files)
   students: { type: [new mongoose.Schema({ student: { type: ObjectId, ref: 'Student', required: true }, division: { type: String, required: true } }, { _id: false })], default: [] },
   // internal (CIA) marks sheet: { attendanceMax, graceMax, attendance: { studentId: mark }, grace: { studentId: mark } }
-  cia: { type: Mixed, default: null }
+  cia: { type: Mixed, default: null },
+  // CO cut-offs of this course: { coNo: % }; a CO not listed uses the department's (or the institution's) cut-off
+  coCutoffs: { type: Mixed, default: null }
 }, { timestamps: true, minimize: false });
 offeringSchema.index({ course: 1, academicYear: 1 }, { unique: true, ...live });
 offeringSchema.index({ 'divisions.faculty': 1 });

@@ -86,7 +86,8 @@ router.post('/departments', superOnly, validate(z.object({
 
 router.patch('/departments/:id', validate(z.object({
   name: z.string().trim().min(3).optional(), vision: z.string().max(4000).optional(),
-  mission: z.string().max(8000).optional(), isActive: z.boolean().optional()
+  mission: z.string().max(8000).optional(), isActive: z.boolean().optional(),
+  obeTargetPct: z.union([z.coerce.number().min(1).max(100), z.null()]).optional()
 })), asyncHandler(async (req, res) => {
   const d = await Department.findById(req.params.id);
   if (!d) throw httpError(404, 'Department not found.');
@@ -95,6 +96,8 @@ router.patch('/departments/:id', validate(z.object({
   const { name, isActive, vision, mission } = req.body;
   if (vision !== undefined) d.vision = vision;
   if (mission !== undefined) d.mission = mission;
+  // the CO cut-off of the department: the PC (or the HoD / department admin) sets it for every course
+  if (req.body.obeTargetPct !== undefined) d.obeTargetPct = req.body.obeTargetPct;
   if (isSuper && name !== undefined) d.name = name;
   if (isSuper && isActive !== undefined) d.isActive = isActive;
   await d.save();
