@@ -24,7 +24,10 @@ const departmentSchema = new mongoose.Schema({
   vision: { type: String, default: '' },
   mission: { type: String, default: '' },          // one point per line
   isActive: { type: Boolean, default: true },
-  coTargetLevel: { type: Number, default: 2, min: 0, max: 3 }   // the set attainment level for every CO (SAR 3.7.2)
+  coTargetLevel: { type: Number, default: 2, min: 0, max: 3 },  // the set attainment level for every CO (SAR 3.7.2)
+  // CO cut-off: a student "achieves" a question when scoring at least this % of its marks. Set by the PC for the
+  // department; null = the institution's rule. Each course's coordinator may change it per CO (Offering.coCutoffs).
+  obeTargetPct: { type: Number, default: null, min: 1, max: 100 }
 }, { timestamps: true });
 departmentSchema.plugin(tracked, { name: 'Department' });
 

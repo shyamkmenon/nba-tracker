@@ -6,6 +6,7 @@ import { api, downloadFile } from '../../../api.js';
 import { useCourse, useSave, Messages } from './CourseShell.jsx';
 import RubricAssessment from './RubricAssessment.jsx';
 import TemplateButton from '../../../components/TemplateButton.jsx';
+import { Icon, SecHead, Gauge, levelOf } from '../../../components/obe/CourseUI.jsx';
 
 const GROUPS = ['A', 'B', 'C', 'D', 'E', 'F'];
 const num = (v) => (v === null || v === undefined || v === '' ? '' : String(Math.round(Number(v) * 100) / 100));
@@ -19,24 +20,28 @@ function QuestionTable({ rows, setRows, coCount, preview, ro, allowedCos = null 
   const set = (i, patch) => setRows(rows.map((r, j) => (j === i ? { ...r, ...patch } : r)));
   const toggleCo = (i, c) => set(i, { cos: rows[i].cos.includes(c) ? rows[i].cos.filter((x) => x !== c) : [...rows[i].cos, c].sort((a, b) => a - b) });
   return (
-    <div className="table-wrap" style={{ border: 0 }}>
-      <table className="grid-tbl">
+    <div className="table-wrap" style={{ boxShadow: 'none' }}>
+      <table className="qedit">
         <thead><tr>
-          {preview && <><th>Use</th><th>Column heading in the file</th></>}
-          <th>Question no.</th><th title="Main question number; Q7a and Q7b are both option 7">Option</th>
-          {Array.from({ length: coCount }, (_, c) => <th key={c} className="c" style={off(c + 1) ? { color: '#b0b6bf' } : undefined} title={off(c + 1) ? 'Not one of the COs fixed for this assessment' : undefined}>CO{c + 1}</th>)}
-          <th>Max mark</th><th title="Questions in the same group are alternatives, e.g. Q7 OR Q8">Choice group</th>{!preview && <th>Remove</th>}
+          {preview && <><th className="c">Use</th><th>Column heading in the file</th></>}
+          <th>Question</th><th title="Main question number; Q7a and Q7b are both option 7">Option</th>
+          <th>COs</th>
+          <th>Max mark</th><th title="Questions in the same group are alternatives, e.g. Q7 OR Q8">Choice group</th>{!preview && <th className="c">Remove</th>}
         </tr></thead>
         <tbody>
           {rows.map((r, i) => (
-            <tr key={r.key} style={preview && (!r.cos.length || !Number(r.max)) ? { background: '#fff4e0' } : undefined}>
-              {preview && <><td className="c"><input type="checkbox" aria-label={`Use ${r.header}`} checked={r.include} onChange={(e) => set(i, { include: e.target.checked })} /></td><td style={{ fontSize: 13 }}>{r.header}</td></>}
-              <td><input aria-label="Question number" disabled={ro} value={r.qno} style={{ width: 70, height: 34 }} onChange={(e) => set(i, { qno: e.target.value })} /></td>
-              <td><input aria-label="Option" disabled={ro} value={r.option} placeholder={optionOf(r.qno.replace(/\s+/g, '').toLowerCase())} style={{ width: 54, height: 34 }} onChange={(e) => set(i, { option: e.target.value })} /></td>
-              {Array.from({ length: coCount }, (_, c) => <td key={c} className="c"><input type="checkbox" className="tick" aria-label={`CO${c + 1}`} disabled={ro || (off(c + 1) && !r.cos.includes(c + 1))} checked={r.cos.includes(c + 1)} onChange={() => toggleCo(i, c + 1)} /></td>)}
-              <td><input aria-label="Max mark" type="number" step="0.5" min="0" disabled={ro} value={r.max} style={{ width: 74, height: 34 }} onChange={(e) => set(i, { max: e.target.value })} /></td>
+            <tr key={r.key} className={[preview && (!r.cos.length || !Number(r.max)) ? 'warnrow' : '', r.remove ? 'rm' : '', !r.id && !preview && !r.qno ? 'blank' : ''].join(' ')}>
+              {preview && <><td className="c"><input type="checkbox" className="tick" aria-label={`Use ${r.header}`} checked={r.include} onChange={(e) => set(i, { include: e.target.checked })} /></td><td style={{ fontSize: 13 }}>{r.header}</td></>}
+              <td><input aria-label="Question number" disabled={ro} value={r.qno} placeholder="Q" style={{ width: 70 }} onChange={(e) => set(i, { qno: e.target.value })} /></td>
+              <td><input aria-label="Option" disabled={ro} value={r.option} placeholder={optionOf(r.qno.replace(/\s+/g, '').toLowerCase())} style={{ width: 58 }} onChange={(e) => set(i, { option: e.target.value })} /></td>
+              <td><div className="cotoggles">{Array.from({ length: coCount }, (_, c) => (
+                <label key={c} className="cotog" title={off(c + 1) ? 'Not one of the COs fixed for this assessment' : undefined}>
+                  <input type="checkbox" aria-label={`CO${c + 1}`} disabled={ro || (off(c + 1) && !r.cos.includes(c + 1))} checked={r.cos.includes(c + 1)} onChange={() => toggleCo(i, c + 1)} /><span>CO{c + 1}</span>
+                </label>
+              ))}</div></td>
+              <td><input aria-label="Max mark" type="number" step="0.5" min="0" disabled={ro} value={r.max} style={{ width: 80 }} onChange={(e) => set(i, { max: e.target.value })} /></td>
               <td><select aria-label="Choice group" disabled={ro} value={r.group} onChange={(e) => set(i, { group: e.target.value })}><option value="">— none —</option>{GROUPS.map((g) => <option key={g}>{g}</option>)}</select></td>
-              {!preview && <td className="c">{r.id && <input type="checkbox" aria-label="Remove" disabled={ro} checked={r.remove} onChange={(e) => set(i, { remove: e.target.checked })} />}</td>}
+              {!preview && <td className="c">{r.id && <input type="checkbox" className="tick" aria-label="Remove" disabled={ro} checked={r.remove} onChange={(e) => set(i, { remove: e.target.checked })} />}</td>}
             </tr>
           ))}
         </tbody>
@@ -45,12 +50,14 @@ function QuestionTable({ rows, setRows, coCount, preview, ro, allowedCos = null 
   );
 }
 
-function GroupInputs({ answers, setAnswers, ro }) {
+function GroupInputs({ answers, setAnswers, ro, rows }) {
+  const used = GROUPS.filter((g) => rows.some((r) => r.group === g && !r.remove));
+  if (!used.length) return null;
   return (
-    <p className="muted" style={{ fontSize: 13, display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center', margin: 0 }}>Students answer
-      {GROUPS.map((g) => <label key={g}>group {g}: <input type="number" min="1" max="5" disabled={ro} value={answers[g] ?? 1} style={{ width: 52 }} onChange={(e) => setAnswers({ ...answers, [g]: e.target.value })} /></label>)}
+    <div className="grpline"><b>Choice groups</b> · students answer
+      {used.map((g) => <label key={g}>group {g}: <input type="number" min="1" max="5" disabled={ro} value={answers[g] ?? 1} onChange={(e) => setAnswers({ ...answers, [g]: e.target.value })} /></label>)}
       option(s). Example: "Answer either Q7 or Q8" → put all parts of Q7 and Q8 in group A, and A = 1.
-    </p>
+    </div>
   );
 }
 
@@ -68,6 +75,40 @@ function FirstStudents({ p }) {
   );
 }
 
+/** A CO value with its level colour. */
+function LvVal({ v, strong }) {
+  if (v === null || v === undefined) return <span className="lvpill na">–</span>;
+  return <span className={`lvpill l${levelOf(v)}`} style={strong ? { minWidth: 46 } : { minWidth: 46, fontWeight: 700 }}>{f2(v)}</span>;
+}
+
+/** % of students achieving each question, as bars coloured by level, with the level lines. */
+function QChart({ S, rules }) {
+  const [l3, l2, l1] = rules.levels.map(Number);
+  return (
+    <div className="qchart">
+      <div className="qplot">
+        {[[100, 'top'], [l3, ''], [l2, ''], [l1, '']].map(([y, c]) => <div key={y} className={`ref ${c}`} style={{ bottom: `${y}%` }}><span>{y}%</span></div>)}
+        {S.items.map((r) => {
+          const na = !r.attempted;
+          return (
+            <div key={r.item._id} className={`qbar ${na ? 'na' : `l${r.level}`}`} tabIndex={0} aria-label={`Q${r.item.qno}: ${na ? 'nobody attempted it' : `${r.pct}% achieved, level ${r.level}`}`}>
+              {!na && <span className="v">{r.pct}</span>}
+              <div className="fill" style={{ height: na ? undefined : `${Math.max(1, r.pct)}%` }} />
+              <div className="tip"><b>Q{r.item.qno}</b> · {r.item.cos.map((c) => `CO${c}`).join(', ')}<br />
+                {na ? 'Nobody attempted it' : <>{r.achieved} of {r.attempted} achieved ({r.pct}%)<br />Cut-off {r.cutoff ?? rules.target_pct}% of {num(r.item.maxMarks)} marks<br />Level {r.level}</>}</div>
+            </div>
+          );
+        })}
+      </div>
+      <div className="qaxis">{S.items.map((r) => <div key={r.item._id}><b>Q{r.item.qno}</b><small>{r.item.cos.map((c) => `CO${c}`).join(',')}</small></div>)}</div>
+      <div className="qlegend">
+        {[0, 1, 2, 3].map((l) => <span key={l}><i style={{ background: `var(--l${l})` }} />Level {l}</span>)}
+        <span><i style={{ background: 'repeating-linear-gradient(135deg, var(--line) 0 3px, transparent 3px 6px)', border: '1px dashed var(--line)' }} />Not attempted</span>
+      </div>
+    </div>
+  );
+}
+
 /** "Check the file before saving" (the preview part of assessment.php). */
 function Preview({ p, d, oid, aid, onDone, onCancel }) {
   const a = d.assessment;
@@ -81,7 +122,7 @@ function Preview({ p, d, oid, aid, onDone, onCancel }) {
   const defineForm = (
     <>
       <QuestionTable rows={rows} setRows={setRows} coCount={d.coCount} preview ro={false} allowedCos={p.allowedCos} />
-      <GroupInputs answers={answers} setAnswers={setAnswers} ro={false} />
+      <GroupInputs answers={answers} setAnswers={setAnswers} ro={false} rows={rows} />
     </>
   );
   return (
@@ -138,6 +179,8 @@ export default function Assessment() {
   const [answers, setAnswers] = useState({});
   const [file, setFile] = useState(null);
   const [preview, setPreview] = useState(null);
+  const [showMeta, setShowMeta] = useState(false);
+  const [over, setOver] = useState(false);
   const { msgs, setMsgs, busy, save } = useSave();
   const q = div ? `?div=${encodeURIComponent(div)}` : '';
   const load = () => api(`/obe/offerings/${oid}/assess/${aid}${q}`).then((r) => {
@@ -161,6 +204,7 @@ export default function Assessment() {
   async function uploadFile(e) {
     e.preventDefault();
     const fd = new FormData(); fd.append('file', file); fd.append('div', d.div || '');
+    if (!file) return;
     try { setMsgs([]); const r = await api(`/obe/offerings/${oid}/assess/${aid}/upload`, { method: 'POST', form: fd }); setPreview(r.preview); e.target.reset(); setFile(null); }
     catch (x) { setMsgs([{ t: 'error', m: x.message }]); }
   }
@@ -170,31 +214,65 @@ export default function Assessment() {
   const verify = () => save(() => api(`/obe/offerings/${oid}/assess/${aid}/verify`, { method: 'POST', body: { div: d.div || '' } }), load);
   const blank = () => downloadFile(`/obe/offerings/${oid}/assess/${aid}/template.csv${q}`, `${shell.offering.code}_${a.name}${d.multi ? `_div${d.div}` : ''}_marks.csv`.replace(/[^\w.-]+/g, '_')).catch((x) => setMsgs([{ t: 'error', m: x.message }]));
   const S = d.summary;
+  const coVals = d.multi && d.all ? d.all : S?.co;
+  const STATUS = { draft: ['not_started', 'Draft'], configured: ['in_progress', 'Questions set'], marks_loaded: ['submitted', 'Marks loaded'], verified: ['approved', 'Checked'] };
+  const [stc, stl] = STATUS[a.status] || ['not_started', a.status];
   return (
     <>
-      <p style={{ margin: 0 }}><Link to={`/course/${oid}/assess${q}`}>← All assessments</Link></p>
-      <form className="card pills" style={{ alignItems: 'end', padding: '12px 16px' }} onSubmit={saveMeta}>
-        <label className="field">Name<input disabled={roMeta} value={meta.name} onChange={(e) => setMeta({ ...meta, name: e.target.value })} /></label>
-        <label className="field">Date held<input type="date" disabled={roMeta} value={meta.heldOn} onChange={(e) => setMeta({ ...meta, heldOn: e.target.value })} /></label>
-        <label className="field" title="Leave blank to share the tool's weight equally among its assessments">Weight (optional)<input type="number" step="0.01" min="0" max="1" disabled={roMeta} value={meta.weight} placeholder="tool's share" style={{ width: 120 }} onChange={(e) => setMeta({ ...meta, weight: e.target.value })} /></label>
-        <label className="field" title="For the internal marks sheet: the mark this paper is converted to (e.g. 12.5 or 7.5). Leave blank if it does not count in the internal marks.">Internal mark (converted to)<input type="number" step="0.5" min="0" disabled={roMeta} value={meta.outOf} placeholder="not counted" style={{ width: 130 }} onChange={(e) => setMeta({ ...meta, outOf: e.target.value })} /></label>
-        {d.multi && (
-          <label className="field">Questions set by
-            <select disabled={roMeta} value={meta.mode} onChange={(e) => setMeta({ ...meta, mode: e.target.value })}>
-              <option value="common">Coordinator: one common paper</option>
-              <option value="division">Each division (on fixed COs)</option>
-            </select>
-          </label>
-        )}
-        {d.multi && meta.mode === 'division' && (
-          <fieldset className="field" style={{ border: 0, padding: 0, margin: 0 }}><legend style={{ fontSize: 13 }}>COs this assessment addresses</legend>
-            <div className="pills">{Array.from({ length: d.coCount }, (_, c) => <label key={c} style={{ fontSize: 14 }}><input type="checkbox" disabled={roMeta} checked={meta.cos.includes(c + 1)} onChange={() => toggleMetaCo(c + 1)} /> CO{c + 1}</label>)}</div>
-          </fieldset>
-        )}
-        {!roMeta && <button type="submit" className="btn">Save</button>}
-        <span className="muted" style={{ fontSize: 13 }}>Maximum total{perDiv && d.multi ? `, division ${d.div}` : ''}: {a.maxTotal !== null && a.maxTotal !== undefined ? num(a.maxTotal) : '—'}</span>
-      </form>
-      {d.multi && perDiv && <p className="notice info" style={{ margin: 0 }}>Each division sets its own questions for this assessment, using only {a.cos.length ? a.cos.map((c) => `CO${c}`).join(', ') : 'the COs the coordinator fixes'}. For attainment, all divisions are taken together as one class: each student is counted on the questions of their own division.</p>}
+      <div className="hero">
+        <div className="ahero">
+          <div className="info">
+            <Link className="back" to={`/course/${oid}/assess${q}`}><Icon name="arrowLeft" size={15} />All assessments</Link>
+            <h2>{a.name}</h2>
+            <div className="meta">
+              <span className="chip">{stl}</span>
+              {a.heldOn && <span className="chip">{new Date(a.heldOn).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}</span>}
+              {d.multi && <span className="chip">{perDiv ? 'Questions per division' : 'Common paper'}</span>}
+              <span className="chip">{d.items.length} questions · max {a.maxTotal !== null && a.maxTotal !== undefined ? num(a.maxTotal) : '—'}</span>
+              {a.weight !== null && a.weight !== undefined && <span className="chip">Weight {a.weight}</span>}
+              {a.outOf ? <span className="chip">Internal mark /{a.outOf}</span> : null}
+            </div>
+            <div className="pills">
+              <button type="button" className="btn small" onClick={() => setShowMeta(!showMeta)} aria-expanded={showMeta}><Icon name="settings" size={16} />{roMeta ? 'Details' : 'Settings'}</button>
+              {S && <a className="btn small" href="#result"><Icon name="chart" size={16} />Result</a>}
+              <a className="btn small" href="#questions"><Icon name="list" size={16} />Questions</a>
+            </div>
+          </div>
+          {coVals && (
+            <div className="cos" aria-label={`CO attainment in this assessment${d.multi && d.all ? ', all divisions' : ''}`}>
+              {Object.entries(coVals).map(([c, v]) => <Gauge key={c} label={`CO${c}`} value={v} />)}
+            </div>
+          )}
+        </div>
+        {coVals && <span className="sub">Rings: each CO's attainment in this assessment (average level of its questions, out of 3){d.multi && d.all ? ', all divisions together' : ''}.</span>}
+      </div>
+
+      {showMeta && (
+        <form className="card" onSubmit={saveMeta}>
+          <SecHead icon="settings" title="Assessment details">{roMeta ? 'Set by the course coordinator.' : 'Name, date, weight and the internal mark this assessment is converted to.'}</SecHead>
+          <div className="formgrid">
+            <label className="field">Name<input disabled={roMeta} value={meta.name} onChange={(e) => setMeta({ ...meta, name: e.target.value })} /></label>
+            <label className="field">Date held<input type="date" disabled={roMeta} value={meta.heldOn} onChange={(e) => setMeta({ ...meta, heldOn: e.target.value })} /></label>
+            <label className="field" title="Leave blank to share the tool's weight equally among its assessments">Weight (optional)<input type="number" step="0.01" min="0" max="1" disabled={roMeta} value={meta.weight} placeholder="tool's share" onChange={(e) => setMeta({ ...meta, weight: e.target.value })} /></label>
+            <label className="field" title="For the internal marks sheet: the mark this paper is converted to (e.g. 12.5 or 7.5). Leave blank if it does not count in the internal marks.">Internal mark (converted to)<input type="number" step="0.5" min="0" disabled={roMeta} value={meta.outOf} placeholder="not counted" onChange={(e) => setMeta({ ...meta, outOf: e.target.value })} /></label>
+            {d.multi && (
+              <label className="field">Questions set by
+                <select disabled={roMeta} value={meta.mode} onChange={(e) => setMeta({ ...meta, mode: e.target.value })}>
+                  <option value="common">Coordinator: one common paper</option>
+                  <option value="division">Each division (on fixed COs)</option>
+                </select>
+              </label>
+            )}
+            {d.multi && meta.mode === 'division' && (
+              <fieldset className="field wide" style={{ border: 0, padding: 0, margin: 0 }}><legend style={{ fontSize: 13, fontWeight: 600, color: 'var(--muted)', marginBottom: 6 }}>COs this assessment addresses</legend>
+                <div className="cotoggles">{Array.from({ length: d.coCount }, (_, c) => <label key={c} className="cotog"><input type="checkbox" disabled={roMeta} checked={meta.cos.includes(c + 1)} onChange={() => toggleMetaCo(c + 1)} /><span>CO{c + 1}</span></label>)}</div>
+              </fieldset>
+            )}
+          </div>
+          {!roMeta && <div className="pills"><button type="submit" className="btn primary">Save details</button><button type="button" className="btn" onClick={() => setShowMeta(false)}>Close</button></div>}
+        </form>
+      )}
+      {d.multi && perDiv && <p className="notice info">Each division sets its own questions for this assessment, using only {a.cos.length ? a.cos.map((c) => `CO${c}`).join(', ') : 'the COs the coordinator fixes'}. For attainment, all divisions are taken together as one class: each student is counted on the questions of their own division.</p>}
       <Messages list={msgs} />
 
       {preview ? (
@@ -203,79 +281,99 @@ export default function Assessment() {
         <>
           {((d.canDiv && (d.items.length > 0 || d.canQuestions)) || questionsOnly) && (
             <form className="card" onSubmit={uploadFile}>
-              <h2>{questionsOnly ? 'Set up the common questions from an LMS file' : (d.myUpload ? 'Upload a corrected marks file' : 'Upload the marks file from the LMS')}{d.multi && !questionsOnly ? ` – division ${d.div}` : ''}</h2>
-              {questionsOnly && <p className="muted" style={{ fontSize: 13, margin: 0 }}>You do not teach a division of this course, so only the questions (numbers, COs, maximum marks) are read from the file. Each division's faculty uploads its own marks.</p>}
-              {d.myUpload && <p className="muted" style={{ fontSize: 13, margin: 0 }}>Loaded {new Date(d.myUpload.uploadedAt).toLocaleString('en-IN')} by {d.myUpload.by || '—'}, {d.myUpload.students} students. A new file replaces this division's marks.</p>}
-              <p className="muted" style={{ fontSize: 13, margin: 0 }}>Upload the question-wise mark report exactly as the LMS gives it (.xlsx or .csv). Each question heading should contain the question number, maximum mark and CO, as the LMS writes them: <code>1. (3.00) CO1</code>. Title rows at the top are skipped, and choice questions are suggested automatically. Anything the app cannot read, you can fix on the next screen.
-                {d.items.length > 0 && <> You can also <button type="button" className="btn link" onClick={blank}>download a blank CSV</button> with these questions and the class list.</>}</p>
-              <div className="pills" style={{ alignItems: 'center' }}><input type="file" accept=".xlsx,.csv" required aria-label="Marks file" onChange={(e) => setFile(e.target.files[0])} /><button type="submit" className="btn primary">Upload and check</button><TemplateButton name="lms-marks" query={`cos=${d.coCount}`} label="Example file (CSV)" /></div>
+              <SecHead icon="upload" title={`${questionsOnly ? 'Set up the common questions from an LMS file' : (d.myUpload ? 'Upload a corrected marks file' : 'Upload the marks file from the LMS')}${d.multi && !questionsOnly ? ` · division ${d.div}` : ''}`}
+                actions={<TemplateButton name="lms-marks" query={`cos=${d.coCount}`} label="Example file (CSV)" />}>
+                {questionsOnly ? 'You do not teach a division of this course, so only the questions (numbers, COs, maximum marks) are read from the file. Each division\'s faculty uploads its own marks.'
+                  : d.myUpload ? `Loaded ${new Date(d.myUpload.uploadedAt).toLocaleString('en-IN')} by ${d.myUpload.by || '—'}, ${d.myUpload.students} students. A new file replaces this division's marks.`
+                    : 'The question-wise mark report exactly as the LMS gives it.'}
+              </SecHead>
+              <label className={`dropzone ${over ? 'over' : ''}`} onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)}
+                onDrop={(e) => { e.preventDefault(); setOver(false); const f = e.dataTransfer.files?.[0]; if (f) setFile(f); }}>
+                <span className="ico"><Icon name="upload" size={22} /></span>
+                <b>{file ? 'Ready to check' : 'Drop the .xlsx or .csv file here, or click to choose'}</b>
+                {file ? <span className="file"><Icon name="file" size={15} />{file.name}</span>
+                  : <small>Each question heading holds the number, maximum mark and CO, as the LMS writes them: <code>1. (3.00) CO1</code>. Title rows are skipped and choice questions are suggested.</small>}
+                <input type="file" accept=".xlsx,.csv" aria-label="Marks file" onChange={(e) => setFile(e.target.files[0] || null)} />
+              </label>
+              <div className="pills" style={{ alignItems: 'center' }}>
+                <button type="submit" className="btn primary" disabled={!file}>Upload and check</button>
+                {file && <button type="button" className="btn" onClick={() => setFile(null)}>Clear</button>}
+                {d.items.length > 0 && <button type="button" className="btn link" onClick={blank}>Download a blank CSV with these questions and the class list</button>}
+                <span className="muted">Anything the app cannot read, you can fix on the next screen.</span>
+              </div>
             </form>
           )}
           {d.noQuestions && !d.canQuestions && !questionsOnly && <p className="notice info">{d.noQuestions}</p>}
 
           {d.multi && d.byDivision && (
             <div className="card">
-              <h2>Divisions</h2>
-              <table className="grid-tbl" style={{ maxWidth: 860 }}>
-                <thead><tr><th>Division</th><th>Faculty</th>{perDiv && <th>Own questions</th>}<th>Marks</th>{Array.from({ length: d.coCount }, (_, c) => <th key={c} className="c">CO{c + 1}</th>)}</tr></thead>
-                <tbody>
-                  {d.byDivision.map((r) => (
-                    <tr key={r.letter} className={r.letter === d.div ? 'sum' : ''}>
-                      <td className="c"><b>{r.letter}</b></td><td>{r.faculty || '—'}</td>{perDiv && <td className="c">{r.questions || <span className="st st-not_started">none</span>}</td>}
-                      <td>{r.students !== null ? `${r.students} students` : <span className="st st-not_started">Not loaded</span>}</td>
-                      {Array.from({ length: d.coCount }, (_, c) => <td key={c} className="c">{f2(r.co?.[c + 1] ?? null)}</td>)}
-                    </tr>
-                  ))}
-                  {d.all && <tr><td className="c"><b>All</b></td><td colSpan={perDiv ? 3 : 2} className="muted" style={{ fontSize: 13 }}>All students together (one class)</td>{Array.from({ length: d.coCount }, (_, c) => <td key={c} className="val">{f2(d.all[c + 1] ?? null)}</td>)}</tr>}
-                </tbody>
-              </table>
+              <SecHead icon="users" title="Divisions">Each division's marks and its CO attainment in this assessment. The last row takes all students together as one class.</SecHead>
+              <div className="table-wrap" style={{ boxShadow: 'none' }}>
+                <table className="ntbl divtbl">
+                  <thead><tr><th>Division</th><th style={{ textAlign: 'left' }}>Faculty</th>{perDiv && <th>Own questions</th>}<th>Marks</th>{Array.from({ length: d.coCount }, (_, c) => <th key={c}>CO{c + 1}</th>)}</tr></thead>
+                  <tbody>
+                    {d.byDivision.map((r) => (
+                      <tr key={r.letter}>
+                        <td className={r.letter === d.div ? 'me' : ''}><span className="dv ok" style={{ background: r.letter === d.div ? 'var(--accent)' : undefined, color: r.letter === d.div ? '#fff' : undefined }}>{r.letter}</span></td>
+                        <td style={{ textAlign: 'left' }}>{r.faculty || '—'}</td>{perDiv && <td>{r.questions || <span className="st st-not_started">none</span>}</td>}
+                        <td>{r.students !== null ? `${r.students} students` : <span className="st st-not_started">Not loaded</span>}</td>
+                        {Array.from({ length: d.coCount }, (_, c) => <td key={c}><LvVal v={r.co?.[c + 1] ?? null} /></td>)}
+                      </tr>
+                    ))}
+                    {d.all && <tr><td><b>All</b></td><td colSpan={perDiv ? 3 : 2} className="muted" style={{ textAlign: 'left' }}>All students together</td>{Array.from({ length: d.coCount }, (_, c) => <td key={c}><LvVal v={d.all[c + 1] ?? null} strong /></td>)}</tr>}
+                  </tbody>
+                </table>
+              </div>
             </div>
           )}
 
           {S && (
-            <div className="card">
-              <div className="page-head" style={{ alignItems: 'center' }}>
-                <h2>Result per question{d.multi ? `, division ${d.div}` : ''} ({S.students} students)</h2>
-                {d.canDiv && a.status === 'marks_loaded' && <button type="button" className="btn small" onClick={verify}>I have checked this</button>}
-                {a.status === 'verified' && <span className="st st-approved">Checked</span>}
+            <div className="card" id="result">
+              <SecHead icon="chart" title={`Result per question${d.multi ? `, division ${d.div}` : ''}`}
+                actions={<>{d.canDiv && a.status === 'marks_loaded' && <button type="button" className="btn small" onClick={verify}><Icon name="check" size={16} />I have checked this</button>}
+                  {a.status === 'verified' && <span className="st st-approved">Checked</span>}</>}>
+                {S.students} students. The bar is the % of students who attempted the question and scored at least its CO's cut-off. The dashed lines are the levels.
+              </SecHead>
+              <QChart S={S} rules={d.rules} />
+              <details>
+                <summary className="muted" style={{ cursor: 'pointer', fontWeight: 600 }}>Show the numbers</summary>
+                <div className="table-wrap" style={{ boxShadow: 'none', marginTop: 8 }}>
+                  <table className="ntbl">
+                    <thead><tr><th>Question</th>{S.items.map((r) => <th key={r.item._id}>Q{r.item.qno}{r.item.group && <div style={{ fontSize: 10.5, fontWeight: 500 }}>group {r.item.group}</div>}</th>)}</tr></thead>
+                    <tbody>
+                      <tr><td>CO</td>{S.items.map((r) => <td key={r.item._id}>{r.item.cos.map((c) => `CO${c}`).join(', ')}</td>)}</tr>
+                      <tr><td>Max mark</td>{S.items.map((r) => <td key={r.item._id}>{num(r.item.maxMarks)}</td>)}</tr>
+                      <tr><td>Cut-off</td>{S.items.map((r) => <td key={r.item._id}>{r.cutoff ?? d.rules.target_pct}%</td>)}</tr>
+                      <tr><td>Attempted</td>{S.items.map((r) => <td key={r.item._id}>{r.attempted}</td>)}</tr>
+                      <tr><td>Achieved</td>{S.items.map((r) => <td key={r.item._id}>{r.achieved}</td>)}</tr>
+                      <tr><td>% of students</td>{S.items.map((r) => <td key={r.item._id}>{r.attempted ? r.pct : '–'}</td>)}</tr>
+                      <tr><td>Level</td>{S.items.map((r) => <td key={r.item._id}><span className={`lvpill ${r.level === null ? 'na' : `l${r.level}`}`}>{r.level === null ? '–' : r.level}</span></td>)}</tr>
+                    </tbody>
+                  </table>
+                </div>
+              </details>
+              <div>
+                <h3 style={{ fontSize: 14, margin: '4px 0 10px' }}>CO attainment in this assessment{d.multi ? `, division ${d.div}` : ''} <span className="muted" style={{ fontWeight: 400 }}>· the average level of its questions</span></h3>
+                <div className="pills">{Object.entries(S.co).map(([c, v]) => <Gauge key={c} label={`CO${c}`} value={v} />)}</div>
               </div>
-              <p className="muted" style={{ fontSize: 13, margin: 0 }}>Achieved = scored at least {d.rules.target_pct}% of the question's marks. % is out of the students who attempted it. Level: ≥{d.rules.levels[0]}% → 3, ≥{d.rules.levels[1]}% → 2, ≥{d.rules.levels[2]}% → 1, else 0.</p>
-              <div className="table-wrap" style={{ border: 0 }}>
-                <table className="grid-tbl">
-                  <tbody>
-                    <tr><th>Question</th>{S.items.map((r) => <th key={r.item._id} className="c">Q{r.item.qno}{r.item.group && <div className="muted" style={{ fontSize: 11, fontWeight: 400 }}>group {r.item.group}</div>}</th>)}</tr>
-                    <tr><td>CO</td>{S.items.map((r) => <td key={r.item._id} className="c">{r.item.cos.map((c) => `CO${c}`).join(',')}</td>)}</tr>
-                    <tr><td>Max mark</td>{S.items.map((r) => <td key={r.item._id} className="c">{num(r.item.maxMarks)}</td>)}</tr>
-                    <tr><td>Attempted</td>{S.items.map((r) => <td key={r.item._id} className="c">{r.attempted}</td>)}</tr>
-                    <tr><td>Achieved</td>{S.items.map((r) => <td key={r.item._id} className="c">{r.achieved}</td>)}</tr>
-                    <tr><td>% of students</td>{S.items.map((r) => <td key={r.item._id} className="c">{r.attempted ? r.pct : '–'}</td>)}</tr>
-                    <tr className="sum"><td>Level</td>{S.items.map((r) => <td key={r.item._id} className={`val ${r.level ? `v${r.level}` : ''}`}>{r.level === null ? '–' : r.level}</td>)}</tr>
-                  </tbody>
-                </table>
-              </div>
-              <h3 style={{ fontSize: 14, margin: '8px 0 0' }}>CO attainment in this assessment (average level of its questions)</h3>
-              <table className="grid-tbl" style={{ maxWidth: 520 }}>
-                <tbody>
-                  <tr>{Object.keys(S.co).map((c) => <th key={c} className="c">CO{c}</th>)}</tr>
-                  <tr>{Object.values(S.co).map((v, i) => <td key={i} className="val">{v === null ? <span className="muted" title="Not tested in this assessment">–</span> : f2(v)}</td>)}</tr>
-                </tbody>
-              </table>
             </div>
           )}
 
           <div className="card" id="questions">
-            <h2>{d.items.length ? 'Questions' : 'Or set up the questions by hand'}{perDiv && d.multi ? ` of division ${d.div}` : ''}</h2>
-            {ro && <p className="muted" style={{ fontSize: 13, margin: 0 }}>{perDiv ? `Only division ${d.div}'s faculty member sets these questions.` : 'The coordinator sets the questions of this common paper.'}</p>}
-            <p className="muted" style={{ fontSize: 13, margin: 0 }}>{d.items.length
-              ? 'Correct a CO, maximum mark or choice group here; stored marks are kept. Empty rows at the end add new questions (they will have no marks until you upload a file).'
-              : 'Useful for rubric-based tools (seminar, project reviews, lab). Enter each question or rubric part, save, then download a blank CSV with these columns and the class list, fill it in Excel, and upload it above.'}</p>
+            <SecHead icon="list" title={`${d.items.length ? 'Questions' : 'Or set up the questions by hand'}${perDiv && d.multi ? ` of division ${d.div}` : ''}`}>
+              {ro ? (perDiv ? `Only division ${d.div}'s faculty member sets these questions.` : 'The coordinator sets the questions of this common paper.') + ' ' : ''}
+              {d.items.length
+                ? 'Correct a CO, maximum mark or choice group here; stored marks are kept. Empty rows at the end add new questions (they have no marks until you upload a file).'
+                : 'Enter each question or rubric part, save, then download a blank CSV with these columns and the class list, fill it in Excel, and upload it above.'}
+            </SecHead>
             <QuestionTable rows={rows} setRows={setRows} coCount={d.coCount} preview={false} ro={ro} allowedCos={allowed} />
-            <GroupInputs answers={answers} setAnswers={setAnswers} ro={ro} />
+            <GroupInputs answers={answers} setAnswers={setAnswers} ro={ro} rows={rows} />
             {!ro && (
-              <div className="pills">
+              <div className="actbar">
                 <button type="button" className="btn primary" disabled={busy} onClick={saveItems}>Save questions</button>
                 <button type="button" className="btn" onClick={() => setRows([...rows, blankRow(`n${Date.now()}`)])}>Add a row</button>
-                {d.items.length > 0 && <button type="button" className="btn" onClick={blank}>Download blank CSV for these questions</button>}
+                <span className="grow" />
+                {d.items.length > 0 && <button type="button" className="btn small" onClick={blank}>Blank CSV for these questions</button>}
               </div>
             )}
           </div>

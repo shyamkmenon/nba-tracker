@@ -92,11 +92,18 @@ export function assessmentSummary(items, marks, coCount, rules) {
     const clean = Object.keys(groups).length ? applyChoice(full, qmeta, groups) : full;
     for (const it of items) cols[String(it.id)].push(clean[String(it.id)]);
   }
+  // each CO has its cut-off (rules.co_target, else rules.target_pct): a question on two COs is judged for each
+  const cutOf = (co) => rules.co_target?.[co] ?? rules.target_pct;
   const res = {}; const forCo = [];
   for (const it of items) {
-    const r = item(cols[String(it.id)], toFloat(it.max_marks), rules);
-    res[it.id] = { ...r, item: it };
-    forCo.push({ cos: it.cos, level: r.level });
+    const col = cols[String(it.id)]; const max = toFloat(it.max_marks);
+    const first = it.cos?.[0];
+    const r = item(col, max, { ...rules, target_pct: cutOf(first) });
+    res[it.id] = { ...r, item: it, cutoff: cutOf(first) };
+    for (const co of it.cos || []) {
+      const rc = cutOf(co) === cutOf(first) ? r : item(col, max, { ...rules, target_pct: cutOf(co) });
+      forCo.push({ cos: [co], level: rc.level });
+    }
   }
   return { items: res, co: assessmentCO(forCo, coCount), students: marks.length };
 }

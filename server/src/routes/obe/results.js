@@ -21,6 +21,7 @@ import { tableWord, reportDocument, esc } from '../../services/obe/courseFile.js
 import { wordCount } from '../../services/obe/mapping.js';
 import { letterSort } from '../../services/obe/offerings.js';
 import { isNumeric, toFloat, num } from '../../services/obe/php.js';
+import { item as itemResult } from '../../services/obe/attainment.js';
 
 const router = Router({ mergeParams: true });
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 6 * 1024 * 1024, files: 1 } });
@@ -354,11 +355,19 @@ async function gather(ctx, div) {
   const tools = surveyTools(ctx.template);
   const surveys = {};
   for (const t of tools) surveys[t.key] = ctx.cos.length ? await surveySummaryOf(off, ctx.cos, t.key, rules, sDiv) : {};
+  // attendance: each student's attendance mark (internal marks sheet) against the course's cut-off
+  let attendance = null;
+  if (inputs.attendance) {
+    const cia = off.cia || {}; const max = toFloat(cia.attendanceMax ?? 5);
+    const ids = [...studentsOf(off, sDiv)];
+    const r = max > 0 ? itemResult(ids.map((id) => cia.attendance?.[id] ?? null), max, rules) : { attempted: 0 };
+    attendance = { ...r, max, cutoff: rules.target_pct };
+  }
   const coNoOf = Object.fromEntries(ctx.cos.map((c) => [c.id, c.co_no]));
   const mapValue = {};
   for (const c of ctx.cells) { const k = coNoOf[c.coId]; if (k === undefined) continue; (mapValue[k] = mapValue[k] || {})[c.outcomeId] = c.value ?? null; }
   return buildAttainment({
-    cos: ctx.cos, template: ctx.template, byKey, assessmentCo, resultInputs: inputs, university, surveyTools: tools, surveys,
+    cos: ctx.cos, template: ctx.template, byKey, assessmentCo, resultInputs: inputs, university, surveyTools: tools, surveys, attendance,
     shortfalls: toolShortfalls(ctx.template, all, letters, sDiv), outcomes: ctx.tree.map((o) => ({ id: o.id, code: o.code })), mapValue,
     mappingEmpty: ctx.cells.length === 0, rules, at: new Date().toISOString(), division: div, divisions: letters
   });

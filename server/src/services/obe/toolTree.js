@@ -12,10 +12,11 @@ export const INPUT_TYPES = {
   items: 'Question / rubric marks',
   university_grade: 'University grade (theory)',
   university_mark: 'End-semester mark (lab)',
-  survey: 'Rating survey (1–5 per CO)'
+  survey: 'Rating survey (1–5 per CO)',
+  attendance: 'Attendance (counts for every CO)'
 };
 /** Tool types allowed under each group. */
-export const ROLE_INPUTS = { direct: ['items', 'university_grade', 'university_mark'], indirect: ['survey'] };
+export const ROLE_INPUTS = { direct: ['items', 'university_grade', 'university_mark', 'attendance'], indirect: ['survey'] };
 
 const isLeaf = (n) => !n.children || n.children.length === 0;
 const clone = (x) => JSON.parse(JSON.stringify(x));
