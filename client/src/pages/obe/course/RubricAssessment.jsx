@@ -238,14 +238,14 @@ function Results({ d }) {
   return (
     <div className="card">
       <h2>Attainment per {word.toLowerCase()}{d.multi ? `, division ${d.div}` : ''} ({S.students} students)</h2>
-      <p className="muted" style={{ fontSize: 13, margin: 0 }}>Achieved = scored at least {d.rules.target_pct}% of the {word.toLowerCase()}'s marks. Level: ≥{d.rules.levels[0]}% → 3, ≥{d.rules.levels[1]}% → 2, ≥{d.rules.levels[2]}% → 1, else 0. A CO's value = average level of its {word.toLowerCase()}s.</p>
+      <p className="muted" style={{ fontSize: 13, margin: 0 }}>Achieved = scored at least the CO's cut-off of the {word.toLowerCase()}'s marks. Level: ≥{d.rules.levels[0]}% → 3, ≥{d.rules.levels[1]}% → 2, ≥{d.rules.levels[2]}% → 1, else 0. A CO's value = average level of its {word.toLowerCase()}s.</p>
       <div className="table-wrap" style={{ border: 0 }}>
         <table className="grid-tbl">
-          <thead><tr><th>{word}</th><th>Title</th><th className="c">CO</th><th className="c">Max</th><th className="c">Attempted</th><th className="c">Achieved</th><th className="c">% of students</th><th className="c">Level</th></tr></thead>
+          <thead><tr><th>{word}</th><th>Title</th><th className="c">CO</th><th className="c">Max</th><th className="c">Cut-off</th><th className="c">Attempted</th><th className="c">Achieved</th><th className="c">% of students</th><th className="c">Level</th></tr></thead>
           <tbody>
             {S.items.map((r) => (
               <tr key={r.item._id}>
-                <td><b>{r.item.qno}</b></td><td>{r.item.title || <span className="muted">–</span>}</td><td className="c">{r.item.cos.map((c) => `CO${c}`).join(', ')}</td><td className="c">{n2(r.item.maxMarks)}</td>
+                <td><b>{r.item.qno}</b></td><td>{r.item.title || <span className="muted">–</span>}</td><td className="c">{r.item.cos.map((c) => `CO${c}`).join(', ')}</td><td className="c">{n2(r.item.maxMarks)}</td><td className="c">{r.cutoff ?? d.rules.target_pct}%</td>
                 <td className="c">{r.attempted}</td><td className="c">{r.achieved}</td><td className="c">{r.attempted ? r.pct : '–'}</td>
                 <td className={`val ${r.level ? `v${r.level}` : ''}`}>{r.level === null ? '–' : r.level}</td>
               </tr>

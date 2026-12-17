@@ -5,6 +5,7 @@ import { AuthProvider } from './auth.jsx';
 import App from './App.jsx';
 import './styles.css';
 import './themes.css';
+import './course-ui.css';
 import { applyTheme } from './theme.js';
 
 applyTheme();   // R8.1: the colour theme this browser chose

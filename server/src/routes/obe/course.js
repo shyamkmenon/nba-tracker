@@ -63,11 +63,12 @@ export async function load(req) {
   if (!off) throw httpError(404, 'Course offering not found.');
   const role = roleIn(req.user, off);
   if (!role) throw httpError(403, 'You are not assigned to this course.');
-  const [set, deptOut, inst, cells] = await Promise.all([
+  const [set, deptOut, inst, cells, dept] = await Promise.all([
     OutcomeSet.findById(off.outcomeSet).lean(),
     outcomesFor(off.department, off.outcomeSet, off.academicYear?.label),
     Institution.findOne({ key: 'main' }).lean(),
-    CoMapping.find({ offering: off._id }).lean()
+    CoMapping.find({ offering: off._id }).lean(),
+    Department.findById(off.department).select('obeTargetPct').lean()
   ]);
   off.checklist = off.checklist || []; off.divisionChecklist = off.divisionChecklist || [];
   // COs frozen for this course from an earlier (or this) year come in here
@@ -79,15 +80,32 @@ export async function load(req) {
     canReview: canReviewDepartment(req.user, off.department),
     tree: plainTree(outcomeTree(set, deptOut)),
     wks: [...(set?.wks || [])].sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0)).map((w) => ({ code: w.code, statement: w.statement || '' })),
-    rules: rulesWith(inst?.calcRules || {}),
+    rules: courseRules(rulesWith(inst?.calcRules || {}), dept?.obeTargetPct ?? null, off.coCutoffs),
+    // the PC of the department may set the CO cut-offs and the weights of a course, like its coordinator
+    isPC: hasAnyRole(req.user, [ROLES.SUPERADMIN]) || (hasAnyRole(req.user, [ROLES.COORDINATOR]) && S(req.user.departmentRef) === S(off.department)),
+    institutionTargetPct: rulesWith(inst?.calcRules || {}).target_pct,
+    deptTargetPct: dept?.obeTargetPct ?? null,
     cos: plainCos(off.cos),
     cells: cells.map((c) => ({ coId: S(c.coId), outcomeId: S(c.outcomeId), piIds: (c.piIds || []).map(S), strength: c.strength, value: c.value ?? null, justification: c.justification ?? null })),
     institutionName: inst?.name || '',
     maxMb: inst?.maxUploadMb || 10
   };
+  ctx.canWeights = !off.isLocked && (ctx.canEdit || ctx.isPC);
   ctx.template = offeringTemplate(off.templateSnapshot, off.category?.template);
   ctx.applicable = applicableAkeys(ACTIVITY_KEYS, ctx.template, off.divisions.length);
   return ctx;
+}
+
+/**
+ * The rules of one course: the CO cut-off (target_pct) is the department's when the PC has set one, else the
+ * institution's; co_target holds the cut-offs the coordinator changed for single COs ({ coNo: % }).
+ */
+export function courseRules(base, deptPct, coCutoffs) {
+  const r = { ...base };
+  if (deptPct !== null && deptPct !== undefined) r.target_pct = Number(deptPct);
+  r.co_target = {};
+  for (const [k, v] of Object.entries(coCutoffs || {})) if (v !== null && v !== '' && Number(v) > 0) r.co_target[Number(k)] = Number(v);
+  return r;
 }
 
 /** Changes to the shared parts: the coordinator or the admin, and not locked. page: refuse if that step was submitted (locked). */

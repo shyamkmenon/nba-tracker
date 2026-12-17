@@ -35,6 +35,13 @@ export function buildAttainment(input) {
     if (!u.students) warnings.push(`No university result yet: ${input.resultInputs[inp].label} is left out.`);
     notes.push(u.students ? `University: ${u.achieved} of ${u.students} students at or above the target → ${u.pct}% → level ${u.level} for every CO.` : '');
   }
+  // attendance: % of the students whose attendance mark reaches the cut-off → one level for every CO (as in the sheets)
+  if (input.resultInputs.attendance) {
+    const a = input.attendance || { attempted: 0 };
+    sources.attendance = a.attempted ? Object.fromEntries(coNo.map((k) => [k, Number(a.level)])) : { ...empty };
+    if (!a.attempted) warnings.push(`No attendance marks yet: ${input.resultInputs.attendance.label} is left out (enter them on the internal marks sheet).`);
+    else notes.push(`Attendance: ${a.achieved} of ${a.attempted} students at or above ${a.cutoff}% of ${a.max} → ${a.pct}% → level ${a.level} for every CO.`);
+  }
   const many = input.surveyTools.length > 1;
   for (const t of input.surveyTools) {
     const s = input.surveys[t.key] || {};

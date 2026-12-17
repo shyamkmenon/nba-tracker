@@ -27,6 +27,12 @@ export default function MyDepartment() {
     try { await api(`/obe/departments/${id}`, { method: 'PATCH', body: { vision: dept.vision, mission: dept.mission } }); setMsg({ t: 'ok', m: 'Vision and mission saved.' }); } catch (err) { setMsg({ t: 'error', m: err.message }); }
   }
 
+  async function saveCutoff(e) {
+    e.preventDefault();
+    const v = dept.obeTargetPct === '' || dept.obeTargetPct === null || dept.obeTargetPct === undefined ? null : Number(dept.obeTargetPct);
+    try { await api(`/obe/departments/${id}`, { method: 'PATCH', body: { obeTargetPct: v } }); setMsg({ t: 'ok', m: v === null ? "CO cut-off: the institution's rule is used." : `CO cut-off set to ${v}% for the department's courses.` }); } catch (err) { setMsg({ t: 'error', m: err.message }); }
+  }
+
   if (!id) return <div className="notice info">Your account is not linked to a department yet. Ask the super admin to add you to your department.</div>;
   if (!dept || !data) return msg ? <div className={`notice ${msg.t}`}>{msg.m}</div> : <div className="empty">Loading…</div>;
   const edit = data.canEdit;
@@ -41,6 +47,14 @@ export default function MyDepartment() {
         <label className="field">Vision<textarea rows={3} disabled={!edit} value={dept.vision} onChange={(e) => setDept({ ...dept, vision: e.target.value })} /></label>
         <label className="field">Mission (one point per line)<textarea rows={4} disabled={!edit} value={dept.mission} onChange={(e) => setDept({ ...dept, mission: e.target.value })} /></label>
         {edit && <button type="submit" className="btn primary" style={{ alignSelf: 'flex-start' }}>Save</button>}
+      </form>
+      <form className="card" onSubmit={saveCutoff}>
+        <h2>CO cut-off for the department's courses</h2>
+        <p className="muted" style={{ margin: 0, fontSize: 14 }}>A student achieves a CO in a question, assignment or experiment when they score at least this % of its marks (normally 65%). Every course of the department uses it; a course coordinator can change it for single COs of their course. Faculty cannot change it. Leave it empty to use the institution's rule.</p>
+        <div className="pills" style={{ alignItems: 'center' }}>
+          <label style={{ fontSize: 14 }}>Cut-off <input type="number" min="1" max="100" step="1" disabled={!edit} value={dept.obeTargetPct ?? ''} placeholder="65" style={{ width: 90, height: 36 }} onChange={(e) => setDept({ ...dept, obeTargetPct: e.target.value })} /> %</label>
+          {edit && <button type="submit" className="btn primary">Save</button>}
+        </div>
       </form>
       <div className="pills" role="tablist">
         <button type="button" role="tab" aria-selected={tab === 'pso'} className={`pill ${tab === 'pso' ? 'on' : ''}`} onClick={() => setTab('pso')}>PSOs and PEOs ({own.length})</button>

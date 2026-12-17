@@ -36,7 +36,7 @@ export function resultInputs(template) {
   const out = {};
   for (const l of templateLeaves(template)) {
     const inp = l.input ?? 'items';
-    if (['university_grade', 'university_mark', 'survey'].includes(inp) && !(inp in out)) out[inp] = l;
+    if (['university_grade', 'university_mark', 'survey', 'attendance'].includes(inp) && !(inp in out)) out[inp] = l;
   }
   return out;
 }
