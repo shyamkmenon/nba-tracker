@@ -186,6 +186,12 @@ async function buildBook(ctx) {
         c(it.qno, 'co'), c((it.cos || []).map((k) => `CO${k}`).join(', ')), c(n2(it.maxMarks)), c(it.group ? `${it.group} (answer ${groups[`${it.division ?? ''}|${it.group}`] ?? 1})` : ''), ...(a.mode === 'division' ? [c(it.division || 'All')] : [])]) });
     }
     begin(a.name, setup);
+    // the question paper(s): one for a common paper, one per division for a division-wise assessment
+    const qps = await CourseDocument.find({ offering: off._id, assessment: a._id, docType: 'question_paper', isCurrent: true }).lean();
+    for (const l of (a.mode === 'division' && multi ? letters : [null])) {
+      const d = qps.find((x) => (x.division ?? null) === l) || (l === null ? qps[0] : null);
+      child(l === null ? `${a.name} · Question paper` : `${a.name} · Question paper · ${divTitle(l)}`, [], await attach(d || null));
+    }
     for (const l of letters) {
       const studs = lists[l];
       const items = a.kind === 'rubric' ? (a.items || []) : scopeItems(a.items, multi ? l : null);

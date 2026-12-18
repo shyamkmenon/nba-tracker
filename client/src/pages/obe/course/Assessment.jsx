@@ -6,6 +6,7 @@ import { api, downloadFile } from '../../../api.js';
 import { useCourse, useSave, Messages } from './CourseShell.jsx';
 import RubricAssessment from './RubricAssessment.jsx';
 import TemplateButton from '../../../components/TemplateButton.jsx';
+import QuestionPaper from '../../../components/obe/QuestionPaper.jsx';
 import { Icon, SecHead, Gauge, levelOf } from '../../../components/obe/CourseUI.jsx';
 
 const GROUPS = ['A', 'B', 'C', 'D', 'E', 'F'];
@@ -304,6 +305,8 @@ export default function Assessment() {
             </form>
           )}
           {d.noQuestions && !d.canQuestions && !questionsOnly && <p className="notice info">{d.noQuestions}</p>}
+
+          <QuestionPaper oid={oid} aid={aid} div={d.div} />
 
           {d.multi && d.byDivision && (
             <div className="card">

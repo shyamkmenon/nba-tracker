@@ -14,7 +14,7 @@ import { applyToolEdits, leavesByKey, normalizeTemplate, templateLeaves } from '
 import { expandTemplate } from '../../services/obe/attainmentRun.js';
 import { itemLeaves, setActivity, touchStep, statusOf } from '../../services/obe/checklist.js';
 import { readLmsFile } from '../../services/obe/lmsReader.js';
-import { currentDivision } from '../../services/obe/documents.js';
+import { currentDivision, pdfProblem, safeName } from '../../services/obe/documents.js';
 import {
   GROUPS, A_STATUS, formRows, formAnswers, validateRows, buildItems, summaryOf, newAssessmentName, toolShortfalls,
   previewRows, guessMap, checkMap, regOf, templateCsv, templateFilename, defaultMode, scopeItems, ownItems, scopeAnswers
@@ -25,6 +25,7 @@ import { byRoll } from '../../services/obe/roster.js';
 
 const router = Router({ mergeParams: true });
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 6 * 1024 * 1024, files: 1 } });
+const qpUpload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 50 * 1024 * 1024, files: 1 } });   // question papers (PDF; the institution's limit is checked)
 const isId = (x) => mongoose.isValidObjectId(x);
 const S = (x) => String(x?._id ?? x ?? '');
 const col = (name) => mongoose.connection.collection(name);
@@ -554,6 +555,56 @@ router.post('/assess/:aid/confirm', validate(z.object({
   await refreshSteps(ctx, req.user, div);
   logAction(off._id, req.user, 'marks:upload', `${a.name}: ${n} students${multi ? ` (division ${div})` : ''}`);
   reply(res, ctx, [{ t: 'ok', m: `Marks saved for ${n} students${multi ? ` of division ${div}` : ''}.${moved ? ` ${moved} of them were listed in another division before and are now in division ${div}.` : ''} Check the summary below.` }]);
+}));
+
+// ================================================================== question paper (PDF) of an assessment
+// A common paper has one file (the coordinator uploads it); a division-wise assessment has one per division (its faculty,
+// or the coordinator). Every upload is kept; the newest is current. The course file places it after the assessment.
+
+const qpMayUpload = (ctx, user, a, div) => !ctx.off.isLocked && (ctx.canEdit || (a.mode === 'division' && div !== null && canEditDivision(ctx, user, div)));
+const qpView = (d, names) => (d ? { _id: S(d._id), originalName: d.originalName, versionNo: d.versionNo, size: d.size, uploadedBy: names[S(d.uploadedBy)] || '', uploadedAt: d.uploadedAt } : null);
+
+router.get('/assess/:aid/qp', asyncHandler(async (req, res) => {
+  const ctx = await load(req);
+  const a = await ownAssessment(ctx, req.params.aid);
+  const letters = lettersOf(ctx.off);
+  const slots = a.mode === 'division' ? letters : [null];
+  const docs = await CourseDocument.find({ offering: ctx.off._id, assessment: a._id, docType: 'question_paper', isCurrent: true }).lean();
+  const names = Object.fromEntries((await mongoose.model('User').find({ _id: { $in: docs.map((d) => d.uploadedBy) } }).select('name').lean()).map((u) => [S(u._id), u.name]));
+  res.json({
+    mode: a.mode, maxMb: ctx.maxMb,
+    list: slots.map((l) => ({ division: l, current: qpView(docs.find((d) => (d.division ?? null) === l), names), canUpload: qpMayUpload(ctx, req.user, a, l) }))
+  });
+}));
+
+router.post('/assess/:aid/qp', qpUpload.single('file'), asyncHandler(async (req, res) => {
+  const ctx = await load(req);
+  const a = await ownAssessment(ctx, req.params.aid);
+  const div = a.mode === 'division' ? String(req.body.div || '').toUpperCase() : null;
+  if (div !== null && !lettersOf(ctx.off).includes(div)) throw httpError(400, 'Choose the division.');
+  if (!qpMayUpload(ctx, req.user, a, div)) throw httpError(403, div ? `Only the faculty of division ${div} or the coordinator can upload this question paper.` : 'The question paper of a common assessment is uploaded by the coordinator.');
+  const problem = pdfProblem(req.file?.buffer, ctx.maxMb);
+  if (problem) throw httpError(400, problem);
+  const name = safeName(req.file.originalname);
+  const storageId = await saveFile({ buffer: req.file.buffer, filename: name, contentType: 'application/pdf', bucketName: 'coursefiles', metadata: { offering: S(ctx.off._id), docType: 'question_paper', assessment: S(a._id), division: div, uploadedBy: S(req.user._id) } });
+  const q = { offering: ctx.off._id, assessment: a._id, docType: 'question_paper', division: div };
+  const last = await CourseDocument.findOne(q).sort({ versionNo: -1 }).select('versionNo').lean();
+  await CourseDocument.updateMany(q, { $set: { isCurrent: false } });
+  await CourseDocument.create({ ...q, originalName: name, storageId, mimeType: 'application/pdf', size: req.file.size, versionNo: (last?.versionNo || 0) + 1, isCurrent: true, uploadedBy: req.user._id, uploadedAt: new Date() });
+  logAction(ctx.off._id, req.user, 'doc:question_paper', `${a.name}${div ? ` (division ${div})` : ''}: ${name}`);
+  res.json({ ok: true, message: `Question paper of ${a.name}${div ? `, division ${div},` : ''} uploaded.` });
+}));
+
+router.delete('/assess/:aid/qp/:docId', asyncHandler(async (req, res) => {
+  const ctx = await load(req);
+  const a = await ownAssessment(ctx, req.params.aid);
+  if (!isId(req.params.docId)) throw httpError(404, 'File not found.');
+  const d = await CourseDocument.findOne({ _id: req.params.docId, offering: ctx.off._id, assessment: a._id, docType: 'question_paper' });
+  if (!d) throw httpError(404, 'File not found.');
+  if (!qpMayUpload(ctx, req.user, a, d.division ?? null)) throw httpError(403, 'You cannot remove this question paper.');
+  d.isCurrent = false; await d.save();          // kept as a record; the course file leaves it out
+  logAction(ctx.off._id, req.user, 'doc:question_paper-remove', `${a.name}${d.division ? ` (division ${d.division})` : ''}`);
+  res.json({ ok: true, message: 'Question paper removed.' });
 }));
 
 export default router;

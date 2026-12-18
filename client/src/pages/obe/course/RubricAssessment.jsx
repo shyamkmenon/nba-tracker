@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api, downloadFile } from '../../../api.js';
 import { useCourse, useSave, Messages } from './CourseShell.jsx';
+import QuestionPaper from '../../../components/obe/QuestionPaper.jsx';
 
 const n2 = (v) => (v === null || v === undefined || v === '' ? '' : String(Math.round(Number(v) * 100) / 100));
 const f2 = (v) => (v === null || v === undefined ? '–' : Number(v).toFixed(2));
@@ -286,6 +287,7 @@ export default function RubricAssessment({ d, reload }) {
       <Messages list={msgs} />
       <Setup d={d} oid={oid} aid={a._id} ro={!d.canCourse} onSaved={reload} />
       {!d.items.length && <p className="notice info">{d.canCourse ? `Add the ${(a.rubric?.taskWord || 'experiment').toLowerCase()}s above, tick the CO of each, and save. Each division can then enter its marks.` : 'The coordinator has not set up the experiments yet.'}</p>}
+      <QuestionPaper oid={oid} aid={a._id} div={d.div} />
       <Marks d={d} oid={oid} aid={a._id} onSaved={reload} />
       <Results d={d} />
     </>

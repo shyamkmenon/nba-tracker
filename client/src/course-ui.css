@@ -299,3 +299,16 @@ details.howto2 ol { margin: 0; padding-left: 18px; }
 /* course shell: the "Course file (PDF / Word)" link under the steps */
 .step.step-book { margin-top: 10px; border-top: 1px solid var(--line); padding-top: 10px; font-weight: 600; color: var(--accent-dark); }
 .step.step-book .step-mark { background: var(--accent-soft); color: var(--accent-dark); }
+
+/* question paper of an assessment: one slot (common paper) or one per division */
+.qp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+.qp-slot { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; background: var(--card); }
+.qp-slot.has { border-color: color-mix(in srgb, var(--good) 40%, var(--line)); }
+.qp-div { font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+.qp-file { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.qp-file .ico { flex: none; width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: var(--good-bg); color: var(--good); }
+.qp-file > div { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.qp-file > div .btn.link { align-self: flex-start; max-width: 100%; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.qp-file small { font-size: 12px; color: var(--muted); }
+.dropzone.small { padding: 14px 12px; gap: 4px; border-radius: 10px; }
+.dropzone.small b { font-size: 13.5px; }
