@@ -3,7 +3,8 @@
 // An assessment of kind 'rubric' has
 //   rubric: { taskWord: 'Experiment', sets: [{ key: 'R1', name, criteria: [{ key: 'c1', label, max }] }],
 //             method: 'average' | 'best' | 'total', bestN, outOf, blankAsZero }
-//   items:  one per task (experiment / test): { _id, qno: 'E1', title, cos: [coNo], rubricSet: 'R1', maxMarks: total of the set }
+//   items:  one per task (experiment / test): { _id, qno: 'E1', title, cos: [coNo], coWeights: { coNo: % } | null,
+//           rubricSet: 'R1', maxMarks: total of the set }   (coWeights: a task on several COs, the share of each)
 // A student's marks: rubric = { itemId: { criterionKey: mark } } and marks = { itemId: total }, so the attainment engine
 // sees each experiment as one "question" whose CO(s) are the experiment's CO(s): attainment per experiment and per CO
 // comes from the same rules as a question paper.
@@ -33,8 +34,8 @@ export const looksTest = (leaf) => /test|exam/i.test(`${leaf.key} ${leaf.label}`
 /**
  * Check and tidy the set-up sent by the form.
  * input: { taskWord, method, bestN, outOf, blankAsZero, sets: [{ key, name, criteria: [{ key, label, max }] }],
- *          tasks: [{ id, title, cos: [..], set }] }
- * Returns { rubric, tasks: [{ id, qno, title, cos, rubricSet, maxMarks }], errors }.
+ *          tasks: [{ id, title, cos: [..], coWeights: { co: % }, set }] }
+ * Returns { rubric, tasks: [{ id, qno, title, cos, coWeights, rubricSet, maxMarks }], errors }.
  */
 export function readRubricForm(input, coCount) {
   const errors = [];
@@ -71,7 +72,16 @@ export function readRubricForm(input, coCount) {
     const set = setKeys.has(t.set) ? t.set : sets[0]?.key;
     const name = `${taskWord} ${no}${title ? ` (${title})` : ''}`;
     if (!cos.length) errors.push(`${name}: choose its CO.`);
-    tasks.push({ id: t.id ? String(t.id) : '', qno: `${prefix(taskWord)}${no}`, title, cos, rubricSet: set, maxMarks: totalOf[set] ?? 0 });
+    let coWeights = null;
+    if (cos.length > 1) {
+      const given = t.coWeights || {};
+      const vals = cos.map((c) => (blank(given[c]) || String(given[c]).trim() === '' ? null : Number(given[c])));
+      if (vals.every((v) => v === null)) coWeights = Object.fromEntries(cos.map((c, k) => [c, xround(k === cos.length - 1 ? 100 - xround(100 / cos.length, 2) * (cos.length - 1) : 100 / cos.length, 2)]));
+      else if (vals.some((v) => v === null || !Number.isFinite(v) || v <= 0)) errors.push(`${name}: give every CO a weight above 0 (in %).`);
+      else if (Math.abs(vals.reduce((a, b) => a + b, 0) - 100) > 0.01) errors.push(`${name}: the CO weights add up to ${xround(vals.reduce((a, b) => a + b, 0), 2)}%, not 100%.`);
+      else coWeights = Object.fromEntries(cos.map((c, k) => [c, vals[k]]));
+    }
+    tasks.push({ id: t.id ? String(t.id) : '', qno: `${prefix(taskWord)}${no}`, title, cos, coWeights, rubricSet: set, maxMarks: totalOf[set] ?? 0 });
   });
   if (!tasks.length) errors.push(`Add at least one ${taskWord.toLowerCase()}.`);
   let bestN = Math.trunc(Number(input.bestN)) || 1;
@@ -84,7 +94,7 @@ export function readRubricForm(input, coCount) {
 
 /** Items for the assessment: a task keeps its id (and so its marks); new ones get newId(). */
 export function rubricItems(tasks, newId) {
-  return tasks.map((t) => ({ _id: t.id || newId(), qno: t.qno, optionNo: t.qno, title: t.title, csvHeader: null, maxMarks: t.maxMarks, group: null, cos: t.cos, division: null, rubricSet: t.rubricSet }));
+  return tasks.map((t) => ({ _id: t.id || newId(), qno: t.qno, optionNo: t.qno, title: t.title, csvHeader: null, maxMarks: t.maxMarks, group: null, cos: t.cos, coWeights: t.coWeights || null, division: null, rubricSet: t.rubricSet }));
 }
 
 export const setOf = (rubric, item) => (rubric?.sets || []).find((s) => s.key === item.rubricSet) || rubric?.sets?.[0] || { criteria: [] };

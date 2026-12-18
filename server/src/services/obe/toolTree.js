@@ -68,7 +68,10 @@ export function applyToolEdits(treeIn, post, opts = {}) {
   const used = opts.used || [];
   const W = post.w || {}; const L = post.l || {}; const M = post.min || {};
   const D = post.del || {}; const N = post.new || {};
+  const G = post.grp || {}; const MV = post.mv || {};
   const errors = [];
+  const baseGroups = new Set();
+  if (opts.base) treeWalk(opts.base, (n) => { if (!isLeaf(n)) baseGroups.add(String(n.label).toLowerCase()); });
 
   treeWalk(tree, (n, p) => {
     if (isset(W[p]) && p !== 'r') n.weight = xround(Math.max(0, toFloat(W[p])), 4);
@@ -82,7 +85,22 @@ export function applyToolEdits(treeIn, post, opts = {}) {
     }
   });
 
+  // the nodes as they are now, by path: moves and new groups refer to these paths
+  const groupAt = {}; const leafAt = {}; const roleAt = {};
+  treeWalk(tree, (n, p, role) => { roleAt[p] = role; if (isLeaf(n)) leafAt[p] = n; else groupAt[p] = n; });
+
   const keys = treeKeys(tree);
+  const newLeaf = (nw, r) => {
+    const allowed = ROLE_INPUTS[r] ?? Object.keys(INPUT_TYPES);
+    const type = allowed.includes(nw.input ?? '') ? nw.input : allowed[0];
+    let key = slug(nw.label); const b = key; let k = 2;
+    while (keys.includes(key)) { key = `${b}_${k}`; k += 1; }
+    keys.push(key);
+    const leaf = { key, label: mbSub(ptrim(nw.label), 80), weight: xround(Math.max(0, toFloat(nw.weight ?? 0)), 4), input: type };
+    if (!empty(nw.multiple) && type === 'items') leaf.multiple = true;
+    if (type === 'items') leaf.min = Math.max(0, Math.min(leaf.multiple ? 10 : 1, toInt(nw.min ?? 1)));
+    return leaf;
+  };
   const rebuild = (n, p, role) => {
     const r = n.role ?? role;
     if (isLeaf(n)) return n;
@@ -97,21 +115,45 @@ export function applyToolEdits(treeIn, post, opts = {}) {
       kept.push(rebuild(ch, `${p}.${i}`, r));
     });
     const nw = N[p];
-    if (!empty(nw) && ptrim(nw.label ?? '') !== '' && p !== 'r') {
-      const allowed = ROLE_INPUTS[r] ?? Object.keys(INPUT_TYPES);
-      const type = allowed.includes(nw.input ?? '') ? nw.input : allowed[0];
-      let key = slug(nw.label); const b = key; let k = 2;
-      while (keys.includes(key)) { key = `${b}_${k}`; k += 1; }
-      keys.push(key);
-      const leaf = { key, label: mbSub(ptrim(nw.label), 80), weight: xround(Math.max(0, toFloat(nw.weight ?? 0)), 4), input: type };
-      if (!empty(nw.multiple) && type === 'items') leaf.multiple = true;
-      if (type === 'items') leaf.min = Math.max(0, Math.min(leaf.multiple ? 10 : 1, toInt(nw.min ?? 1)));
-      kept.push(leaf);
-    }
+    if (!empty(nw) && ptrim(nw.label ?? '') !== '' && p !== 'r') kept.push(newLeaf(nw, r));
     n.children = kept;
     return n;
   };
   tree = rebuild(tree, 'r', null);
+
+  // new groups (e.g. "Theory part" and "Project part" inside Internal): one per group per save, with a first new tool
+  // or with tools moved into it below
+  const newGroups = {};
+  for (const [p, g] of Object.entries(G)) {
+    if (empty(g) || ptrim(g.label ?? '') === '' || p === 'r' || !groupAt[p]) continue;
+    const grp = { label: mbSub(ptrim(g.label), 80), weight: xround(Math.max(0, toFloat(g.weight ?? 0)), 4), children: [] };
+    if (!empty(g.tool) && ptrim(g.tool.label ?? '') !== '') grp.children.push(newLeaf({ weight: 1, ...g.tool }, roleAt[p]));
+    groupAt[p].children.push(grp);
+    newGroups[p] = grp;
+  }
+  // moves: a tool keeps its key (and so its assessments and marks) in its new group
+  const parentOf = (target) => { let found = null; treeWalk(tree, (n) => { if ((n.children || []).includes(target)) found = n; }); return found; };
+  for (const [lp, to] of Object.entries(MV)) {
+    const leaf = leafAt[lp];
+    if (!leaf || empty(to)) continue;
+    const from = parentOf(leaf);
+    if (!from) continue;                                                   // removed above
+    const target = String(to).startsWith('new:') ? newGroups[String(to).slice(4)] : groupAt[to];
+    if (!target || target === from) continue;
+    const tRole = String(to).startsWith('new:') ? roleAt[String(to).slice(4)] : roleAt[to];
+    if ((tRole ?? null) !== (roleAt[lp] ?? null)) { errors.push(`${leaf.label} cannot move between Direct and Indirect.`); continue; }
+    from.children.splice(from.children.indexOf(leaf), 1);
+    target.children.push(leaf);
+  }
+  // groups the course added can be removed once they have no tools
+  for (const [p, flag] of Object.entries(D)) {
+    const g = groupAt[p];
+    if (empty(flag) || !g || p === 'r' || p.split('.').length < 3) continue;
+    if (baseGroups.has(String(g.label).toLowerCase())) { errors.push(`The group "${g.label}" comes from the course category and cannot be removed.`); continue; }
+    if ((g.children || []).length) { errors.push(`Move the tools of "${g.label}" to another group before removing it.`); continue; }
+    const up = parentOf(g);
+    if (up) up.children.splice(up.children.indexOf(g), 1);
+  }
 
   treeWalk(tree, (n) => {
     if (n.children === undefined) return;

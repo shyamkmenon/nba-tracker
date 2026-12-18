@@ -50,8 +50,9 @@ export function item(marks, max, rules = DEFAULT_RULES, denominator = null) {
 }
 
 /**
- * Step 2: CO value of one assessment = average of the levels of the items that support each CO.
- * items: [{ cos: [1, 3], level: 2 }, ...]. Returns { 1..coCount: value | null }.
+ * Step 2: CO value of one assessment = average of the levels of the items that support each CO, each item counted by
+ * its weight for that CO (1 unless a task on several COs gives each CO a share).
+ * items: [{ cos: [1, 3], level: 2, weight? }, ...]. Returns { 1..coCount: value | null }.
  */
 export function assessmentCO(items, coCount) {
   const out = {};
@@ -59,7 +60,8 @@ export function assessmentCO(items, coCount) {
     let sum = 0; let n = 0;
     for (const it of items) {
       if (it.level === null || it.level === undefined) continue;
-      if (it.cos.includes(c)) { sum += it.level; n += 1; }
+      const w = it.weight ?? 1;
+      if (it.cos.includes(c) && w > 0) { sum += it.level * w; n += w; }
     }
     out[c] = n ? sum / n : null;
   }

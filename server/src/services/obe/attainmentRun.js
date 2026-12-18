@@ -102,7 +102,9 @@ export function assessmentSummary(items, marks, coCount, rules) {
     res[it.id] = { ...r, item: it, cutoff: cutOf(first) };
     for (const co of it.cos || []) {
       const rc = cutOf(co) === cutOf(first) ? r : item(col, max, { ...rules, target_pct: cutOf(co) });
-      forCo.push({ cos: [co], level: rc.level });
+      // a task on several COs with a weight for each (lab experiments): it counts for each CO by that share
+      const w = it.co_weights && (it.cos || []).length > 1 ? toFloat(it.co_weights[co] ?? 0) / 100 : 1;
+      forCo.push({ cos: [co], level: rc.level, weight: w });
     }
   }
   return { items: res, co: assessmentCO(forCo, coCount), students: marks.length };

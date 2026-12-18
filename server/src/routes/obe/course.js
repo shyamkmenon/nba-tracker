@@ -94,6 +94,9 @@ export async function load(req) {
     maxMb: inst?.maxUploadMb || 10
   };
   ctx.canWeights = !off.isLocked && (ctx.canEdit || ctx.isPC);
+  // the evaluation panels of reviews (projects): the PC or the HoD of the department
+  ctx.isHod = hasAnyRole(req.user, [ROLES.HOD]) && S(req.user.departmentRef) === S(off.department);
+  ctx.canPanel = !off.isLocked && (ctx.isPC || ctx.isHod || role === 'admin');
   ctx.template = offeringTemplate(off.templateSnapshot, off.category?.template);
   ctx.applicable = applicableAkeys(ACTIVITY_KEYS, ctx.template, off.divisions.length);
   return ctx;
