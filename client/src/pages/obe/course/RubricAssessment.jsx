@@ -10,14 +10,24 @@ import QuestionPaper from '../../../components/obe/QuestionPaper.jsx';
 const n2 = (v) => (v === null || v === undefined || v === '' ? '' : String(Math.round(Number(v) * 100) / 100));
 const f2 = (v) => (v === null || v === undefined ? '–' : Number(v).toFixed(2));
 let seq = 0; const uid = () => `k${Date.now()}${seq++}`;
+const coText = (it) => it.cos.map((c) => (it.cos.length > 1 && it.coWeights?.[c] != null ? `CO${c} (${n2(it.coWeights[c])}%)` : `CO${c}`)).join(', ');
 const sum = (list) => list.reduce((a, c) => a + (Number(c.max) || 0), 0);
+
+/** CO weights (%) of a task on several COs: the saved ones, else an equal share (the last CO takes the rounding). */
+function weightsFor(cos, saved) {
+  if (cos.length < 2) return {};
+  if (saved && cos.every((c) => saved[c] !== undefined && saved[c] !== null)) return Object.fromEntries(cos.map((c) => [c, n2(saved[c])]));
+  const each = Math.round((100 / cos.length) * 100) / 100;
+  return Object.fromEntries(cos.map((c, k) => [c, n2(k === cos.length - 1 ? 100 - each * (cos.length - 1) : each)]));
+}
+const wSum = (t) => t.cos.reduce((a, c) => a + (Number(t.w?.[c]) || 0), 0);
 
 function setupFrom(a, items) {
   const r = a.rubric || {};
   return {
     taskWord: r.taskWord || 'Experiment', method: r.method || 'average', bestN: r.bestN || 1, outOf: r.outOf ?? '', blankAsZero: r.blankAsZero !== false,
     sets: (r.sets || []).map((s) => ({ ...s, criteria: s.criteria.map((c) => ({ ...c, max: n2(c.max), _k: uid() })), _k: uid() })),
-    tasks: items.map((it) => ({ id: it._id, title: it.title || '', cos: it.cos, set: it.rubricSet || r.sets?.[0]?.key || 'R1', _k: uid() }))
+    tasks: items.map((it) => ({ id: it._id, title: it.title || '', cos: it.cos, w: weightsFor(it.cos, it.coWeights), set: it.rubricSet || r.sets?.[0]?.key || 'R1', _k: uid() }))
   };
 }
 
@@ -32,7 +42,8 @@ function Setup({ d, oid, aid, ro, onSaved }) {
   const setSet = (i, patch) => setF({ ...f, sets: f.sets.map((s, j) => (j === i ? { ...s, ...patch } : s)) });
   const setCrit = (i, k, patch) => setSet(i, { criteria: f.sets[i].criteria.map((c, j) => (j === k ? { ...c, ...patch } : c)) });
   const setTask = (i, patch) => setF({ ...f, tasks: f.tasks.map((t, j) => (j === i ? { ...t, ...patch } : t)) });
-  const toggleCo = (i, c) => setTask(i, { cos: f.tasks[i].cos.includes(c) ? f.tasks[i].cos.filter((x) => x !== c) : [...f.tasks[i].cos, c].sort((x, y) => x - y) });
+  const toggleCo = (i, c) => { const cos = f.tasks[i].cos.includes(c) ? f.tasks[i].cos.filter((x) => x !== c) : [...f.tasks[i].cos, c].sort((x, y) => x - y); setTask(i, { cos, w: weightsFor(cos) }); };
+  const setW = (i, c, v) => setTask(i, { w: { ...f.tasks[i].w, [c]: v } });
   const nextKey = () => { let k = f.sets.length + 1; while (f.sets.some((s) => s.key === `R${k}`)) k++; return `R${k}`; };
   const addSet = () => setF({ ...f, sets: [...f.sets, { key: nextKey(), name: `Rubric for ${lw} …`, criteria: [{ key: 'c1', label: '', max: '', _k: uid() }, { key: 'c2', label: '', max: '', _k: uid() }], _k: uid() }] });
   const delSet = (i) => {
@@ -49,7 +60,7 @@ function Setup({ d, oid, aid, ro, onSaved }) {
     if (t.id && !window.confirm(`Remove ${word} ${i + 1}? Its marks are deleted when you save.`)) return;
     setF({ ...f, tasks: f.tasks.filter((_, j) => j !== i) });
   };
-  const send = () => save(() => api(`/obe/offerings/${oid}/assess/${aid}/rubric`, { method: 'PUT', body: { ...f, tasks: f.tasks.map((t) => ({ id: t.id || '', title: t.title, cos: t.cos, set: t.set })), sets: f.sets.map((s) => ({ key: s.key, name: s.name, criteria: s.criteria.map((c) => ({ key: c.key, label: c.label, max: c.max })) })) } }), onSaved);
+  const send = () => save(() => api(`/obe/offerings/${oid}/assess/${aid}/rubric`, { method: 'PUT', body: { ...f, tasks: f.tasks.map((t) => ({ id: t.id || '', title: t.title, cos: t.cos, ...(t.cos.length > 1 ? { coWeights: Object.fromEntries(t.cos.map((c) => [c, t.w?.[c] ?? ''])) } : {}), set: t.set })), sets: f.sets.map((s) => ({ key: s.key, name: s.name, criteria: s.criteria.map((c) => ({ key: c.key, label: c.label, max: c.max })) })) } }), onSaved);
   const totals = Object.fromEntries(f.sets.map((s) => [s.key, sum(s.criteria)]));
   return (
     <div className="card">
@@ -105,10 +116,17 @@ function Setup({ d, oid, aid, ro, onSaved }) {
           <thead><tr><th>No.</th><th>Title</th>{Array.from({ length: d.coCount }, (_, c) => <th key={c} className="c">CO{c + 1}</th>)}{f.sets.length > 1 && <th>Rubric</th>}<th>Max</th>{!ro && <th />}</tr></thead>
           <tbody>
             {f.tasks.map((t, i) => (
-              <tr key={t._k} style={!t.cos.length ? { background: '#fff4e0' } : undefined}>
+              <tr key={t._k} style={!t.cos.length || (t.cos.length > 1 && Math.abs(wSum(t) - 100) > 0.01) ? { background: '#fff4e0' } : undefined}>
                 <td className="c"><b>{word[0]}{i + 1}</b></td>
                 <td><input aria-label={`Title of ${word} ${i + 1}`} disabled={ro} value={t.title} placeholder={`${word} ${i + 1}`} style={{ minWidth: 260, width: '100%', height: 32 }} onChange={(e) => setTask(i, { title: e.target.value })} /></td>
-                {Array.from({ length: d.coCount }, (_, c) => <td key={c} className="c"><input type="checkbox" className="tick" aria-label={`CO${c + 1}`} disabled={ro} checked={t.cos.includes(c + 1)} onChange={() => toggleCo(i, c + 1)} /></td>)}
+                {Array.from({ length: d.coCount }, (_, c) => (
+                  <td key={c} className="c" style={{ whiteSpace: 'nowrap' }}>
+                    <input type="checkbox" className="tick" aria-label={`CO${c + 1}`} disabled={ro} checked={t.cos.includes(c + 1)} onChange={() => toggleCo(i, c + 1)} />
+                    {t.cos.length > 1 && t.cos.includes(c + 1) && (
+                      <span className="co-w"><input type="number" min="1" max="99" step="any" aria-label={`Weight of CO${c + 1} in ${word} ${i + 1} (%)`} title={`Share of CO${c + 1} in this ${lw}, in %`} disabled={ro} value={t.w?.[c + 1] ?? ''} onChange={(e) => setW(i, c + 1, e.target.value)} />%</span>
+                    )}
+                  </td>
+                ))}
                 {f.sets.length > 1 && <td><select aria-label="Rubric" disabled={ro} value={t.set} onChange={(e) => setTask(i, { set: e.target.value })}>{f.sets.map((s) => <option key={s.key} value={s.key}>{s.key}: {s.name}</option>)}</select></td>}
                 <td className="c">{n2(totals[t.set])}</td>
                 {!ro && <td><button type="button" className="btn small" aria-label="Remove" onClick={() => delTask(i)}>×</button></td>}
@@ -122,7 +140,7 @@ function Setup({ d, oid, aid, ro, onSaved }) {
         <div className="pills" style={{ alignItems: 'center' }}>
           <span>Add</span><input type="number" min="1" max="40" aria-label={`How many ${lw}s to add`} value={more} style={{ width: 70, height: 36 }} onChange={(e) => setMore(e.target.value)} /><button type="button" className="btn" onClick={addTasks}>{lw}s</button>
           <button type="button" className="btn primary" disabled={busy} onClick={send}>Save {lw}s and rubrics</button>
-          <span className="muted" style={{ fontSize: 13 }}>Rows in orange still need a CO. Changing a rubric keeps the marks already entered for criteria that stay.</span>
+          <span className="muted" style={{ fontSize: 13 }}>Rows in orange still need a CO, or their CO weights do not add up to 100%. {/^[aeiou]/.test(lw) ? 'An' : 'A'} {lw} on two or more COs counts for each CO by its weight in the attainment. Changing a rubric keeps the marks already entered for criteria that stay.</span>
         </div>
       )}
     </div>
@@ -176,7 +194,7 @@ function Marks({ d, oid, aid, onSaved }) {
       <div className="pills" role="tablist" aria-label={word}>
         {d.items.map((x) => <button type="button" key={x._id} role="tab" aria-selected={x._id === it._id} className={`btn small ${x._id === it._id ? 'primary' : ''}`} title={x.title || ''} onClick={() => switchTo(x._id)}>{x.qno}</button>)}
       </div>
-      <p style={{ margin: 0 }}><b>{word} {it.qno.replace(/^\D+/, '')}{it.title ? `: ${it.title}` : ''}</b> <span className="muted" style={{ fontSize: 13 }}>{it.cos.map((c) => `CO${c}`).join(', ')} · {set.name} · out of {n2(it.maxMarks)}</span></p>
+      <p style={{ margin: 0 }}><b>{word} {it.qno.replace(/^\D+/, '')}{it.title ? `: ${it.title}` : ''}</b> <span className="muted" style={{ fontSize: 13 }}>{coText(it)} · {set.name} · out of {n2(it.maxMarks)}</span></p>
       <div className="table-wrap" style={{ border: 0, maxHeight: 560 }}>
         <table className="grid-tbl">
           <thead><tr><th>Register No</th><th>Name</th>{set.criteria.map((c) => <th key={c.key} className="c">{c.label}<div className="muted" style={{ fontSize: 11, fontWeight: 400 }}>/ {n2(c.max)}</div></th>)}<th className="c">Total</th><th className="c" title={`${d.methods[a.rubric?.method] || ''}, converted`}>Mark / {n2(a.rubric?.outOf)}</th></tr></thead>
@@ -246,7 +264,7 @@ function Results({ d }) {
           <tbody>
             {S.items.map((r) => (
               <tr key={r.item._id}>
-                <td><b>{r.item.qno}</b></td><td>{r.item.title || <span className="muted">–</span>}</td><td className="c">{r.item.cos.map((c) => `CO${c}`).join(', ')}</td><td className="c">{n2(r.item.maxMarks)}</td><td className="c">{r.cutoff ?? d.rules.target_pct}%</td>
+                <td><b>{r.item.qno}</b></td><td>{r.item.title || <span className="muted">–</span>}</td><td className="c">{coText(r.item)}</td><td className="c">{n2(r.item.maxMarks)}</td><td className="c">{r.cutoff ?? d.rules.target_pct}%</td>
                 <td className="c">{r.attempted}</td><td className="c">{r.achieved}</td><td className="c">{r.attempted ? r.pct : '–'}</td>
                 <td className={`val ${r.level ? `v${r.level}` : ''}`}>{r.level === null ? '–' : r.level}</td>
               </tr>

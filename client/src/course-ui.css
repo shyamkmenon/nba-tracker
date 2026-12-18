@@ -312,3 +312,7 @@ details.howto2 ol { margin: 0; padding-left: 18px; }
 .qp-file small { font-size: 12px; color: var(--muted); }
 .dropzone.small { padding: 14px 12px; gap: 4px; border-radius: 10px; }
 .dropzone.small b { font-size: 13.5px; }
+
+/* lab experiment on several COs: the weight of each CO */
+.co-w { display: inline-flex; align-items: center; gap: 2px; margin-left: 4px; font-size: 12px; color: var(--muted, #667); }
+.co-w input { width: 52px; height: 26px; padding: 0 4px; font-size: 12px; text-align: right; }

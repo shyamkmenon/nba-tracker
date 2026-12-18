@@ -194,7 +194,8 @@ const itemSchema = new mongoose.Schema({
   cos: { type: [Number], default: [] },           // CO numbers
   division: { type: String, default: null },      // null = common question paper; 'A' = only division A's question
   title: { type: String, default: '' },           // rubric kind: the experiment's / test's title
-  rubricSet: { type: String, default: null }      // rubric kind: the key of the rubric this task is marked on
+  rubricSet: { type: String, default: null },     // rubric kind: the key of the rubric this task is marked on
+  coWeights: { type: mongoose.Schema.Types.Mixed, default: null } // a task on several COs: { coNo: % } adding up to 100 (null = each CO fully)
 });
 const assessmentSchema = new mongoose.Schema({
   offering: { type: ObjectId, ref: 'Offering', required: true, index: true },

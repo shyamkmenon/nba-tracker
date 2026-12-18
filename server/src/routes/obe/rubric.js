@@ -88,7 +88,7 @@ const setupSchema = z.object({
   taskWord: z.string().default('Experiment'), method: z.string().default('average'), bestN: z.coerce.number().default(1),
   outOf: z.union([z.string(), z.number()]).default(''), blankAsZero: z.boolean().default(true),
   sets: z.array(z.object({ key: z.string().default(''), name: z.string().default(''), criteria: z.array(z.object({ key: z.string().default(''), label: z.string().default(''), max: z.union([z.string(), z.number()]).default('') })).default([]) })).default([]),
-  tasks: z.array(z.object({ id: z.string().nullable().default(''), title: z.string().default(''), cos: z.array(z.coerce.number()).default([]), set: z.string().default('') })).default([])
+  tasks: z.array(z.object({ id: z.string().nullable().default(''), title: z.string().default(''), cos: z.array(z.coerce.number()).default([]), coWeights: z.record(z.union([z.string(), z.number(), z.null()])).optional(), set: z.string().default('') })).default([])
 });
 
 router.put('/assess/:aid/rubric', validate(setupSchema), asyncHandler(async (req, res) => {
