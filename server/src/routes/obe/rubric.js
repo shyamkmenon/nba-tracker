@@ -287,12 +287,16 @@ export async function sheet(ctx, div) {
   const students = await classOf(off, multi ? div : null);
   const all = (await Assessment.find({ offering: off._id }).lean()).sort((x, y) => (x.seqNo ?? 0) - (y.seqNo ?? 0));
   const scheme = schemeOf(off, ctx.template, all);
-  const byTool = Object.fromEntries(scheme.tools.map((t) => [t.key, all.filter((a) => a.componentKey === t.key)]));
-  const cols = scheme.tools.map((t) => {
-    const list = byTool[t.key];
-    const counted = list.filter((a) => countsFor(a, div, multi));
-    return { _id: t.key, key: t.key, name: t.label, kind: 'tool', outOf: t.marks, method: t.method, methodText: INTERNAL_METHODS[t.method], assessments: list.map((a) => ({ _id: S(a._id), name: a.name, counted: counted.includes(a) })) };
-  });
+  const out = new Set(scheme.excluded);
+  const listOf = (key) => all.filter((a) => a.componentKey === key);
+  const byTool = Object.fromEntries(scheme.tools.map((t) => [t.key, listOf(t.key).filter((a) => !out.has(S(a._id)))]));
+  const view = (t) => {
+    const list = listOf(t.key);
+    return { _id: t.key, key: t.key, name: t.label, kind: 'tool', outOf: t.marks, method: t.method, methodText: INTERNAL_METHODS[t.method], optional: t.optional, included: t.included,
+      assessments: list.map((a) => ({ _id: S(a._id), name: a.name, included: !out.has(S(a._id)), counted: !out.has(S(a._id)) && countsFor(a, div, multi) })) };
+  };
+  const cols = scheme.tools.map(view);
+  const allTools = scheme.allTools.map(view);
   const marks = await Mark.find({ assessment: { $in: all.map((a) => a._id) }, student: { $in: students.map((s) => s._id) } }).lean();
   const at = new Map(marks.map((m) => [`${S(m.assessment)}:${S(m.student)}`, m.marks || {}]));
   const cia = off.cia || {};
@@ -318,7 +322,7 @@ export async function sheet(ctx, div) {
     const got = [attendance, grace, ...Object.values(vals)].filter((v) => !blank(v)).map(toFloat);
     return { student: S(s._id), regNo: s.regNo, name: s.name, division: s.division, attendance, grace, vals, parts, total: got.length ? xround(got.reduce((x, y) => x + y, 0), 2) : null };
   });
-  return { cols, rows, attendanceMax: scheme.attendanceMax, graceMax: scheme.graceMax, maxTotal: scheme.maxTotal, ciaMarks: scheme.ciaMarks, schemeSaved: scheme.saved, multi, div };
+  return { cols, allTools, rows, attendanceMax: scheme.attendanceMax, graceMax: scheme.graceMax, maxTotal: scheme.maxTotal, ciaMarks: scheme.ciaMarks, schemeSaved: scheme.saved, multi, div };
 }
 
 router.get('/internal', asyncHandler(async (req, res) => {
@@ -342,7 +346,8 @@ function syncInternalWeights(ctx, scheme) {
 
 const schemeSchema = z.object({
   attendanceMax: z.union([z.string(), z.number()]), graceMax: z.union([z.string(), z.number()]).default(0),
-  tools: z.record(z.object({ marks: z.union([z.string(), z.number()]), method: z.enum(['average', 'best']).default('average') })),
+  tools: z.record(z.object({ marks: z.union([z.string(), z.number()]).default(0), method: z.enum(['average', 'best']).default('average'), included: z.boolean().default(true) })),
+  excluded: z.array(z.string()).default([]),
   syncWeights: z.boolean().default(true)
 });
 
@@ -351,22 +356,26 @@ router.put('/internal/scheme', validate(schemeSchema), asyncHandler(async (req, 
   const ctx = await load(req);
   lockedCheck(ctx);
   if (!ctx.canWeights) throw httpError(403, 'Only the course coordinator or the programme coordinator (PC) sets the internal mark scheme.');
-  const all = await Assessment.find({ offering: ctx.off._id }).select('componentKey kind outOf').lean();
+  const all = await Assessment.find({ offering: ctx.off._id }).select('componentKey kind outOf name').lean();
   const current = schemeOf(ctx.off, ctx.template, all);
   const errors = [];
   const num = (v, what) => { const n = Number(String(v).trim()); if (String(v).trim() === '' || !Number.isFinite(n) || n < 0) { errors.push(`${what}: give a mark of 0 or more.`); return 0; } return n; };
   const attendanceMax = num(req.body.attendanceMax, 'Attendance');
   const graceMax = num(req.body.graceMax, 'Grace');
   const scheme = {};
-  for (const t of current.tools) {
+  for (const t of current.allTools) {
     const v = req.body.tools[t.key];
-    scheme[t.key] = { marks: v ? num(v.marks, t.label) : t.marks, method: v?.method || t.method };
+    const included = !t.optional || (v ? v.included !== false : t.included);
+    scheme[t.key] = { marks: !included ? 0 : v ? num(v.marks, t.label) : t.marks, method: v?.method || t.method, included };
   }
+  if (!Object.values(scheme).some((t) => t.included)) errors.push('Choose at least one tool for the internal mark.');
+  const ids = new Set(all.map((a) => S(a._id)));
+  const excluded = [...new Set(req.body.excluded.filter((x) => ids.has(x)))];
   const total = attendanceMax + Object.values(scheme).reduce((x, t) => x + t.marks, 0);
   const cia = ctx.off.course?.ciaMarks;
   if (cia != null && Math.abs(total - cia) > 1e-6) errors.push(`Attendance and the tools add up to ${xround(total, 2)}, but the course's internal (CIA) marks are ${cia}.`);
   if (errors.length) return res.status(400).json({ error: 'Not saved. Please correct the points below.', errors: [...new Set(errors)] });
-  const next = { attendance: {}, grace: {}, ...(ctx.off.cia || {}), attendanceMax, graceMax, scheme };
+  const next = { attendance: {}, grace: {}, ...(ctx.off.cia || {}), attendanceMax, graceMax, scheme, excluded };
   const set = { cia: next };
   ctx.off.cia = next;
   let synced = false;
@@ -375,7 +384,7 @@ router.put('/internal/scheme', validate(schemeSchema), asyncHandler(async (req, 
     if (tree) { set.templateSnapshot = tree; ctx.off.templateSnapshot = tree; synced = true; }
   }
   await Offering.updateOne({ _id: ctx.off._id }, { $set: set });
-  logAction(ctx.off._id, req.user, 'internal:scheme', `attendance ${attendanceMax}, ${current.tools.map((t) => `${t.label} ${scheme[t.key].marks} (${scheme[t.key].method})`).join(', ')}${synced ? '; attainment weights updated' : ''}`);
+  logAction(ctx.off._id, req.user, 'internal:scheme', `attendance ${attendanceMax}, ${current.allTools.filter((t) => scheme[t.key].included).map((t) => `${t.label} ${scheme[t.key].marks} (${scheme[t.key].method})`).join(', ')}${excluded.length ? `; ${excluded.length} assessment(s) left out` : ''}${synced ? '; attainment weights updated' : ''}`);
   reply(res, ctx, [{ t: 'ok', m: `Internal mark scheme saved${synced ? ', and the Internal tools\u2019 attainment weights now follow it' : ''}.` }]);
 }));
 

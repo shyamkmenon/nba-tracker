@@ -17,7 +17,7 @@ export default function Internal() {
   const [file, setFile] = useState(null);
   const { msgs, setMsgs, busy, save } = useSave();
   const q = div ? `?div=${encodeURIComponent(div)}` : '';
-  const load = () => api(`/obe/offerings/${oid}/internal${q}`).then((r) => { setD(r); setEdit({}); setSch({ attendanceMax: r.attendanceMax, graceMax: r.graceMax, syncWeights: true, tools: Object.fromEntries(r.cols.map((c) => [c.key, { marks: c.outOf, method: c.method }])) }); }).catch((e) => setErr(e.message));
+  const load = () => api(`/obe/offerings/${oid}/internal${q}`).then((r) => { setD(r); setEdit({}); setSch({ attendanceMax: r.attendanceMax, graceMax: r.graceMax, syncWeights: true, tools: Object.fromEntries(r.allTools.map((c) => [c.key, { marks: c.outOf, method: c.method, included: c.included }])), excluded: r.allTools.flatMap((c) => c.assessments.filter((a) => !a.included).map((a) => a._id)) }); }).catch((e) => setErr(e.message));
   useEffect(() => { load(); }, [oid, div]); // eslint-disable-line react-hooks/exhaustive-deps
   if (err) return <div className="notice error">{err}</div>;
   if (!d) return <div className="empty">Loading…</div>;
@@ -27,20 +27,23 @@ export default function Internal() {
   const saveRows = () => save(() => api(`/obe/offerings/${oid}/internal`, { method: 'PUT', body: { div: d.div || '', rows: Object.entries(edit).map(([student, x]) => ({ student, attendance: x.attendance === '' ? null : x.attendance, grace: x.grace === '' ? null : x.grace })) } }), load);
   const saveScheme = (e) => { e.preventDefault(); save(() => api(`/obe/offerings/${oid}/internal/scheme`, { method: 'PUT', body: { ...sch, syncWeights: d.hasInternalGroup && sch.syncWeights } }), load); };
   const setTool = (k, x) => setSch({ ...sch, tools: { ...sch.tools, [k]: { ...sch.tools[k], ...x } } });
-  const schTotal = sch ? Number(sch.attendanceMax || 0) + Object.values(sch.tools).reduce((x, t) => x + Number(t.marks || 0), 0) : 0;
-  const schToolSum = sch ? Object.values(sch.tools).reduce((x, t) => x + Number(t.marks || 0), 0) : 0;
+  const inSch = sch ? Object.values(sch.tools).filter((t) => t.included) : [];
+  const schToolSum = inSch.reduce((x, t) => x + Number(t.marks || 0), 0);
+  const schTotal = sch ? Number(sch.attendanceMax || 0) + schToolSum : 0;
+  const toggleAssess = (id) => setSch({ ...sch, excluded: sch.excluded.includes(id) ? sch.excluded.filter((x) => x !== id) : [...sch.excluded, id] });
+  const tools = d ? (d.canScheme ? d.allTools : d.cols) : [];
   // the same rounding as the server: 2 decimals, the last tool with marks takes what is left so they add up to 1
   const attW = {};
-  if (sch && schToolSum > 0) { const ks = d.cols.map((c) => c.key).filter((k) => Number(sch.tools[k].marks || 0) > 0); let acc = 0; ks.forEach((k, i) => { const w = i === ks.length - 1 ? Math.round((1 - acc) * 100) / 100 : Math.round((Number(sch.tools[k].marks) / schToolSum) * 100) / 100; attW[k] = w; acc += w; }); }
+  if (sch && schToolSum > 0) { const ks = d.cols.map((c) => c.key).filter((k) => sch.tools[k]?.included && Number(sch.tools[k].marks || 0) > 0); let acc = 0; ks.forEach((k, i) => { const w = i === ks.length - 1 ? Math.round((1 - acc) * 100) / 100 : Math.round((Number(sch.tools[k].marks) / schToolSum) * 100) / 100; attW[k] = w; acc += w; }); }
   const tpl = () => downloadFile(`/obe/offerings/${oid}/internal/template.csv${q}`).catch((x) => setMsgs([{ t: 'error', m: x.message }]));
   const upload = (e) => { e.preventDefault(); const form = e.target; const fd = new FormData(); fd.append('file', file); fd.append('div', d.div || ''); save(() => api(`/obe/offerings/${oid}/internal/upload`, { method: 'POST', form: fd }), async () => { form.reset(); setFile(null); await load(); }); };
   const csv = () => downloadFile(`/obe/offerings/${oid}/internal.csv${q}`).catch((x) => setMsgs([{ t: 'error', m: x.message }]));
   return (
     <>
       <p style={{ margin: 0 }}><Link to={`/course/${oid}/assess${q}`}>← All assessments</Link></p>
-      <div className="howto">The internal mark is attendance + each <b>Internal</b> tool of the course's <Link to={`/course/${oid}/tools${q}`}>tools</Link> + grace.
+      <div className="howto">The internal mark is attendance + {d.hasInternalGroup ? <>each <b>Internal</b> tool of the course's <Link to={`/course/${oid}/tools${q}`}>tools</Link></> : <>the tools and assessments the coordinator ticks below</>} + grace.
         The marks of a tool's assessments are taken from the marks entered (as a fraction of each paper's maximum), averaged or the best, and scaled to the tool's marks; a student absent in a counted assessment gets 0 for it.
-        The same tools, without attendance, are used for the Internal part of the CO attainment.</div>
+        {d.hasInternalGroup ? ' The same tools, without attendance, are used for the Internal part of the CO attainment.' : ' Leaving a tool or assessment out of the internal mark does not change the CO attainment.'}</div>
       <Messages list={msgs} />
       <div className="card">
         <h3 style={{ margin: '0 0 8px' }}>Internal mark scheme{!d.schemeSaved && <span className="chip" style={{ marginLeft: 8, fontSize: 12 }}>suggested, not saved yet</span>}</h3>
@@ -53,15 +56,23 @@ export default function Internal() {
                 <td className="c">{d.canScheme ? <input aria-label="Attendance marks" type="number" min="0" step="0.5" value={sch.attendanceMax} style={{ width: 76, height: 30 }} onChange={(e) => setSch({ ...sch, attendanceMax: e.target.value })} /> : f2(d.attendanceMax)}</td>
                 <td className="muted">Entered by each division's faculty below</td><td />{d.hasInternalGroup && <td className="c muted">not used</td>}
               </tr>
-              {d.cols.map((c) => (
-                <tr key={c.key}>
-                  <td><b>{c.name}</b></td>
-                  <td className="c">{d.canScheme ? <input aria-label={`${c.name} marks`} type="number" min="0" step="0.5" value={sch.tools[c.key].marks} style={{ width: 76, height: 30 }} onChange={(e) => setTool(c.key, { marks: e.target.value })} /> : f2(c.outOf)}</td>
-                  <td>{c.assessments.length ? c.assessments.map((a) => <span key={a._id} className={`chip ${a.counted ? 'good' : ''}`} style={{ marginRight: 4 }} title={a.counted ? 'Marks in: counted' : 'No marks yet: not counted'}>{a.name}</span>) : <span className="muted">No assessment yet</span>}</td>
-                  <td>{d.canScheme ? <select aria-label={`${c.name}: how its assessments combine`} value={sch.tools[c.key].method} onChange={(e) => setTool(c.key, { method: e.target.value })} style={{ height: 30 }}><option value="average">Average</option><option value="best">Best</option></select> : (c.method === 'best' ? 'Best' : 'Average')}</td>
-                  {d.hasInternalGroup && <td className="c">{attW[c.key] !== undefined ? f2(attW[c.key]) : (schToolSum > 0 ? '0' : '–')}</td>}
+              {tools.map((c) => { const on = !d.canScheme || sch.tools[c.key].included; return (
+                <tr key={c.key} style={on ? undefined : { opacity: 0.55 }}>
+                  <td>{d.canScheme && c.optional
+                    ? <label style={{ display: 'flex', alignItems: 'center', gap: 6 }}><input type="checkbox" aria-label={`Count ${c.name} in the internal mark`} checked={on} onChange={(e) => setTool(c.key, { included: e.target.checked })} /><b>{c.name}</b></label>
+                    : <b>{c.name}</b>}{!on && <div className="muted" style={{ fontSize: 12 }}>not counted</div>}</td>
+                  <td className="c">{!on ? '–' : d.canScheme ? <input aria-label={`${c.name} marks`} type="number" min="0" step="0.5" value={sch.tools[c.key].marks} style={{ width: 76, height: 30 }} onChange={(e) => setTool(c.key, { marks: e.target.value })} /> : f2(c.outOf)}</td>
+                  <td>{c.assessments.length ? c.assessments.map((a) => {
+                    const inc = d.canScheme ? !sch.excluded.includes(a._id) : a.included;
+                    const chip = <span className={`chip ${inc && a.counted ? 'good' : ''}`} style={inc ? undefined : { textDecoration: 'line-through' }} title={!inc ? 'Left out of the internal mark' : a.counted ? 'Marks in: counted' : 'No marks yet: not counted'}>{a.name}</span>;
+                    return d.canScheme && on
+                      ? <label key={a._id} style={{ display: 'inline-flex', alignItems: 'center', gap: 3, marginRight: 8 }}><input type="checkbox" aria-label={`Count ${a.name} in the internal mark`} checked={inc} onChange={() => toggleAssess(a._id)} />{chip}</label>
+                      : <span key={a._id} style={{ marginRight: 4 }}>{chip}</span>;
+                  }) : <span className="muted">No assessment yet</span>}</td>
+                  <td>{!on ? '' : d.canScheme ? <select aria-label={`${c.name}: how its assessments combine`} value={sch.tools[c.key].method} onChange={(e) => setTool(c.key, { method: e.target.value })} style={{ height: 30 }}><option value="average">Average</option><option value="best">Best</option></select> : (c.method === 'best' ? 'Best' : 'Average')}</td>
+                  {d.hasInternalGroup && <td className="c">{!on ? '' : attW[c.key] !== undefined ? f2(attW[c.key]) : (schToolSum > 0 ? '0' : '–')}</td>}
                 </tr>
-              ))}
+              ); })}
               <tr>
                 <td>Grace <span className="muted">(over the maximum)</span></td>
                 <td className="c">{d.canScheme ? <input aria-label="Grace marks up to" type="number" min="0" step="0.5" value={sch.graceMax} style={{ width: 76, height: 30 }} onChange={(e) => setSch({ ...sch, graceMax: e.target.value })} /> : f2(d.graceMax)}</td>
