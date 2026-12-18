@@ -39,7 +39,7 @@ async function usedKeys(off) {
 // ================================================================== tools and weights
 
 /** Each assessment with the weight it gets in the attainment (its own, or its share of the tool's weight). */
-async function weightRows(ctx) {
+export async function weightRows(ctx) {
   const list = await Assessment.find({ offering: ctx.off._id }).sort({ seqNo: 1, _id: 1 }).select('componentKey name weight').lean();
   const byKey = {};
   for (const a of list) (byKey[a.componentKey] = byKey[a.componentKey] || []).push({ id: S(a._id), name: a.name, weight: a.weight ?? null });

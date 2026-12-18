@@ -272,7 +272,7 @@ function paperMark(a, div, row) {
   return max > 0 ? xround((total / max) * toFloat(a.outOf), 2) : null;
 }
 
-async function sheet(ctx, div) {
+export async function sheet(ctx, div) {
   const { off } = ctx;
   const multi = lettersOf(off).length > 1;
   const students = await classOf(off, multi ? div : null);

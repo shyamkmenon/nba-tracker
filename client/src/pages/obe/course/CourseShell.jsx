@@ -163,19 +163,20 @@ export default function CourseShell() {
               </div>
             );
           })}
+          <NavLink to={`/course/${oid}/book`} className="step step-book"><span className="step-mark" aria-hidden="true">⇩</span><span>Course file (PDF / Word)</span></NavLink>
         </nav>
       </aside>
       <section className="cmain">
         <div className="page-head">
-          <h1>{page ? (step?.label || 'Course') : 'Overview'}</h1>
+          <h1>{page === 'book' ? 'Course file' : page ? (step?.label || 'Course') : 'Overview'}</h1>
           <div className="pills">
             {step && <span className={`st st-${step.status}`}>{data.statusLabels[step.status]}</span>}
             <button type="button" className="btn small" onClick={() => setRefOpen(true)}>Reference: PO · WK · PSO · COs</button>
           </div>
         </div>
         {pageLocked && !o.isLocked && <LockBanner data={data} page={page} oid={oid} reload={reload} />}
-        {page && data.canReview && <ReviewBar data={data} page={page} div={div} oid={oid} reload={reload} />}
-        {page && owner === 'course' && !data.canEdit && !o.isLocked && (
+        {page && page !== 'book' && data.canReview && <ReviewBar data={data} page={page} div={div} oid={oid} reload={reload} />}
+        {page && page !== 'book' && owner === 'course' && !data.canEdit && !o.isLocked && (
           <p className="notice info">This part of the course file is prepared by the coordinator{o.coordinator ? `, ${o.coordinator.name}` : ''}. You can view it; changes are made by the coordinator.</p>
         )}
         {page && owner !== 'course' && page !== 'attainment' && letters.length > 1 && (

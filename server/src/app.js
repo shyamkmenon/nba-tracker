@@ -37,6 +37,7 @@ import yearStatementRoutes from './routes/yearStatements.js';
 import facultyReportRoutes from './routes/facultyReports.js';
 import obeNbaRoutes from './routes/obe/nba.js';
 import cronRoutes from './routes/cron.js';
+import courseBookRoutes from './routes/obe/courseBook.js';
 
 export function createApp() {
   const app = express();
@@ -68,6 +69,7 @@ export function createApp() {
   app.use('/api/obe/offerings/:oid', obeAssessRoutes);            // … its tools, assessments and marks
   app.use('/api/obe/offerings/:oid', obeRubricRoutes);            // … rubric-marked experiments, internal marks sheet
   app.use('/api/obe/offerings/:oid', obeResultsRoutes);           // … results, survey, attainment, gaps
+  app.use('/api/obe/offerings/:oid', courseBookRoutes);            // … the complete course file (PDF / Word) and its appendix
   app.use('/api/obe/offerings/:oid', offeringReviewRouter);       // … the admin's review
   app.use('/api/obe/departments/:deptId', deptReviewRouter);      // progress board, reports, overview
   app.use('/api/obe/my-courses', myCoursesRouter);

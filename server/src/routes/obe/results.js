@@ -34,13 +34,13 @@ const divOf = (ctx, user, wanted) => currentDivision(lettersOf(ctx.off), myDivis
 const isNum = (v) => isNumeric(v);
 const uniKindOf = (inputs) => ('university_grade' in inputs ? 'grade' : ('university_mark' in inputs ? 'mark' : null));
 /** Rating survey tools of the template, in order: [{ key, label }] (survey_tools). */
-const surveyTools = (template) => templateLeaves(template).filter((l) => (l.input ?? '') === 'survey').map((l) => ({ key: l.key, label: l.label }));
+export const surveyTools = (template) => templateLeaves(template).filter((l) => (l.input ?? '') === 'survey').map((l) => ({ key: l.key, label: l.label }));
 
 /** Student ids of one division (null: all). */
 const studentsOf = (off, div) => new Set((off.students || []).filter((s) => div === null || s.division === div).map((s) => S(s.student)));
 
 /** Class list: { REGNO: { _id, regNo, name, division } } (class_list). */
-async function classList(off, div = null) {
+export async function classList(off, div = null) {
   const enrol = (off.students || []).filter((s) => div === null || s.division === div);
   const st = await Student.find({ _id: { $in: enrol.map((s) => s.student) } }).select('regNo name rollNo').lean();
   const divOfS = Object.fromEntries(enrol.map((s) => [S(s.student), s.division]));
@@ -58,13 +58,13 @@ async function enrol(off, reg, name, div) {
   return st._id;
 }
 
-async function uniSummaryOf(off, kind, rules, div) {
+export async function uniSummaryOf(off, kind, rules, div) {
   const keep = div === null ? null : studentsOf(off, div);
   const rows = (await UniversityResult.find({ offering: off._id }).lean()).filter((r) => keep === null || keep.has(S(r.student)));
   return universitySummary(rows.map((r) => ({ grade: r.grade, mark: r.mark, max_mark: r.maxMark })), kind, rules);
 }
 
-async function surveySummaryOf(off, cos, tool, rules, div) {
+export async function surveySummaryOf(off, cos, tool, rules, div) {
   const q = { offering: off._id, toolKey: tool };
   if (div !== null) q.division = div;
   const resp = await SurveyResponse.find(q).lean();
@@ -411,7 +411,7 @@ const divisionsNotFinal = (off) => lettersOf(off).filter((d) => !['submitted', '
 
 const runView = (r, names) => ({ _id: r._id, runNo: r.runNo, runAt: r.runAt, isFinal: r.isFinal, by: names[S(r.runBy)] || '' });
 
-async function finalRuns(off) {
+export async function finalRuns(off) {
   const out = {};
   for (const d of lettersOf(off)) out[d] = (await AttainmentRun.findOne({ offering: off._id, division: d, isFinal: true }).lean())?.detail || null;
   return out;

@@ -153,6 +153,7 @@ const courseDocumentSchema = new mongoose.Schema({
   docType: { type: String, enum: ['syllabus', 'proposed_plan', 'actual_plan', 'question_paper', 'answer_key', 'lms_csv', 'other'], required: true },
   division: { type: String, default: null },
   assessment: { type: ObjectId, default: null },
+  title: { type: String, default: '' },           // appendix documents (docType 'other'): the title shown in the course file's index
   originalName: { type: String, required: true },
   storageId: { type: ObjectId, required: true },
   mimeType: { type: String, default: 'application/pdf' },

@@ -58,6 +58,7 @@ import CourseInternal from './pages/obe/course/Internal.jsx';
 import CourseResults from './pages/obe/course/Results.jsx';
 import CourseAttainment from './pages/obe/course/Attainment.jsx';
 import CourseGaps from './pages/obe/course/Gaps.jsx';
+import CourseBook from './pages/obe/course/CourseBook.jsx';
 
 function RequireAuth({ children }) {
   const { user, loading } = useAuth();
@@ -129,6 +130,7 @@ export default function App() {
           <Route path="results" element={<CourseResults />} />
           <Route path="attainment" element={<CourseAttainment />} />
           <Route path="gaps" element={<CourseGaps />} />
+          <Route path="book" element={<CourseBook />} />
         </Route>
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
