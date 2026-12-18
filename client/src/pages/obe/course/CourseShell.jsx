@@ -1,7 +1,7 @@
 // The frame of one course file: the step list with progress on the left, the page on the right,
 // and the Reference drawer (POs, WKs, PO–WK, PSOs, COs). Pages get { data, reload, oid, go } from useCourse().
 import { useCallback, useEffect, useState } from 'react';
-import { Link, NavLink, Outlet, useLocation, useNavigate, useOutletContext, useParams, useSearchParams } from 'react-router-dom';
+import { Link, Navigate, NavLink, Outlet, useLocation, useNavigate, useOutletContext, useParams, useSearchParams } from 'react-router-dom';
 import { api } from '../../../api.js';
 import { ReviewButtons } from '../Review.jsx';
 
@@ -127,6 +127,10 @@ export default function CourseShell() {
   const div = pickDivision(letters, data.myDivisions, params.get('div'), store.get(`div_${oid}`));
   const setDiv = (l) => { store.set(`div_${oid}`, l); const q = new URLSearchParams(params); q.set('div', l); setParams(q); };
   const divInfo = o.divisions.find((d) => d.letter === div);
+  // an evaluator opens only the reviews whose panel they are on
+  const reviews = role === 'evaluator' ? (data.reviews || []) : null;
+  const aid = loc.pathname.split('/')[4] || '';
+  if (reviews && reviews.length && !(page === 'assess' && reviews.some((r) => r._id === aid))) return <Navigate replace to={`/course/${oid}/assess/${reviews[0]._id}`} />;
   const pageLocked = Boolean(page && data.locked?.[page]);
   const view = pageLocked ? { ...data, canEdit: false } : data;   // a locked page opens read-only
   return (
@@ -143,6 +147,12 @@ export default function CourseShell() {
         </div>
         {o.isLocked && <div className="cfile-lock">Locked by the admin. You can view, not change.</div>}
         {data.requests.length > 0 && data.canReview && <Link className="cfile-lock" to={`/obe/review/${oid}#requests`}>{data.requests.length} correction request(s) waiting</Link>}
+        {reviews ? (
+          <nav className="steps">
+            <div className="step-group">Reviews you evaluate</div>
+            {reviews.map((r) => <NavLink key={r._id} to={`/course/${oid}/assess/${r._id}`} className="step"><span className="step-mark" aria-hidden="true">✎</span><span>{r.name}</span></NavLink>)}
+          </nav>
+        ) : (<>
         <div className="meter" role="progressbar" aria-valuenow={p.pct} aria-valuemin={0} aria-valuemax={100}>
           <div><b style={{ fontSize: 20 }}>{p.pct}%</b> complete</div>
           <div className="meter-track"><div className="meter-fill" style={{ width: `${p.pct}%` }} /></div>
@@ -165,12 +175,13 @@ export default function CourseShell() {
           })}
           <NavLink to={`/course/${oid}/book`} className="step step-book"><span className="step-mark" aria-hidden="true">⇩</span><span>Course file (PDF / Word)</span></NavLink>
         </nav>
+        </>)}
       </aside>
       <section className="cmain">
         <div className="page-head">
-          <h1>{page === 'book' ? 'Course file' : page ? (step?.label || 'Course') : 'Overview'}</h1>
+          <h1>{reviews ? (reviews.find((r) => r._id === aid)?.name || 'Review') : page === 'book' ? 'Course file' : page ? (step?.label || 'Course') : 'Overview'}</h1>
           <div className="pills">
-            {step && <span className={`st st-${step.status}`}>{data.statusLabels[step.status]}</span>}
+            {step && !reviews && <span className={`st st-${step.status}`}>{data.statusLabels[step.status]}</span>}
             <button type="button" className="btn small" onClick={() => setRefOpen(true)}>Reference: PO · WK · PSO · COs</button>
           </div>
         </div>
