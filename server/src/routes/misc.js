@@ -1,6 +1,6 @@
 // Notifications, dashboard summary, audit log, and a manual "run reminders now" for admins.
 import { Router } from 'express';
-import { Notification, Task, Evidence, AuditLog, Criterion, AcademicYear, Offering } from '../models/index.js';
+import { Notification, Task, Evidence, AuditLog, Criterion, AcademicYear, Semester, Offering, NbaWorkspace } from '../models/index.js';
 import { authorize } from '../middleware/auth.js';
 import { asyncHandler } from '../middleware/common.js';
 import { ROLES, MANAGERS } from '../utils/roles.js';
@@ -27,29 +27,56 @@ router.post('/notifications/read-all', asyncHandler(async (req, res) => {
   res.json({ ok: true });
 }));
 
+// "2026-27", "2026–2027", "2026/27" → 2026
+const startOf = (label) => { const m = /^(\d{4})\s*[-–/]\s*(\d{2}|\d{4})$/.exec(String(label || '').trim()); return m ? Number(m[1]) : null; };
+const labelOf = (y) => `${y}-${String((y + 1) % 100).padStart(2, '0')}`;
+
 /**
- * Phase 1 dashboard: task and evidence counts.
- * (Marks per criterion and the 6-year conditions come in Phase 3 with the score predictor.)
+ * The work of one academic year (the CAY chosen in the top bar; default: the current year): the tasks of its
+ * semesters and course files (a task with neither counts by its due date), the evidence of those semesters and tasks
+ * (else by upload date), the NBA criterion workspaces of that CAY and its OBE course files.
  */
+async function yearScope(cayParam) {
+  const years = await AcademicYear.find().select('label isCurrent startDate endDate').lean();
+  const cur = years.find((y) => y.isCurrent);
+  const s = startOf(cayParam) ?? startOf(cur?.label) ?? (() => { const d = new Date(); return d.getMonth() >= 5 ? d.getFullYear() : d.getFullYear() - 1; })();
+  const doc = years.find((y) => startOf(y.label) === s) || null;
+  const from = doc?.startDate ? new Date(doc.startDate) : new Date(Date.UTC(s, 5, 1));
+  const to = doc?.endDate ? new Date(new Date(doc.endDate).getTime() + 86400000) : new Date(Date.UTC(s + 1, 5, 1));
+  const sems = doc ? (await Semester.find({ academicYear: doc._id }).select('_id').lean()).map((x) => x._id) : [];
+  const offs = doc ? (await Offering.find({ academicYear: doc._id }).select('_id').lean()).map((x) => x._id) : [];
+  const task = { $or: [{ semester: { $in: sems } }, { 'source.offering': { $in: offs } }, { semester: null, 'source.offering': null, dueDate: { $gte: from, $lt: to } }] };
+  return { cay: labelOf(s), doc, isCurrent: Boolean(doc?.isCurrent) || (!cur && !doc), from, to, sems, task };
+}
+
+/** Dashboard: tasks, evidence, NBA workspaces and OBE course files of the chosen CAY. */
 router.get('/dashboard/summary', asyncHandler(async (req, res) => {
   const today = todayInZone(env.timezone);
   const week = addDays(today, 7);
   const me = req.user._id;
-  const [myOpen, myOverdue, myWeek, deptOverdue, redFlags, evTotal, evVerified, evPending, byCriterion, criteria] = await Promise.all([
-    Task.countDocuments({ assignee: me, status: { $in: OPEN } }),
-    Task.countDocuments({ assignee: me, status: { $in: OPEN }, quiet: { $ne: true }, dueDate: { $lt: today } }),
-    Task.countDocuments({ assignee: me, status: { $in: OPEN }, dueDate: { $gte: today, $lte: week } }),
-    Task.countDocuments({ status: { $in: OPEN }, quiet: { $ne: true }, dueDate: { $lt: today } }),
-    Task.countDocuments({ status: { $in: OPEN }, redFlag: true }),
-    Evidence.countDocuments(),
-    Evidence.countDocuments({ status: 'verified' }),
-    Evidence.countDocuments({ status: 'pending' }),
+  const y = await yearScope(req.query.cay);
+  const T = (q) => ({ $and: [y.task, q] });
+  const yearTasks = await Task.find(y.task).select('_id').lean();
+  const ev = { isDeleted: { $ne: true }, $or: [{ semester: { $in: y.sems } }, { task: { $in: yearTasks.map((t) => t._id) } }, { semester: null, task: null, createdAt: { $gte: y.from, $lt: y.to } }] };
+  const E = (q) => ({ $and: [ev, q] });
+  const wsQ = { cay: y.cay, ...(req.user.departmentRef && !req.user.roles.some((r) => ['superadmin', 'principal'].includes(r)) ? { department: req.user.departmentRef } : {}) };
+  const [myOpen, myOverdue, myWeek, deptOverdue, redFlags, evTotal, evVerified, evPending, byCriterion, criteria, wsAll, wsMine] = await Promise.all([
+    Task.countDocuments(T({ assignee: me, status: { $in: OPEN } })),
+    Task.countDocuments(T({ assignee: me, status: { $in: OPEN }, quiet: { $ne: true }, dueDate: { $lt: today } })),
+    Task.countDocuments(T({ assignee: me, status: { $in: OPEN }, dueDate: { $gte: today, $lte: week } })),
+    Task.countDocuments(T({ status: { $in: OPEN }, quiet: { $ne: true }, dueDate: { $lt: today } })),
+    Task.countDocuments(T({ status: { $in: OPEN }, redFlag: true })),
+    Evidence.countDocuments(ev),
+    Evidence.countDocuments(E({ status: 'verified' })),
+    Evidence.countDocuments(E({ status: 'pending' })),
     Evidence.aggregate([
-      { $match: { isDeleted: { $ne: true } } },
+      { $match: ev },
       { $unwind: '$criterionCodes' },
       { $group: { _id: '$criterionCodes', total: { $sum: 1 }, verified: { $sum: { $cond: [{ $eq: ['$status', 'verified'] }, 1, 0] } } } }
     ]),
-    Criterion.find({ level: 'sub' }).select('code parentCode').lean()
+    Criterion.find({ level: 'sub' }).select('code parentCode').lean(),
+    NbaWorkspace.find(wsQ).select('status').lean(),
+    NbaWorkspace.find({ ...wsQ, owner: me }).select('status').lean()
   ]);
 
   // Roll evidence counts up from sub-criteria (2.2) to criteria (C2).
@@ -63,23 +90,25 @@ router.get('/dashboard/summary', asyncHandler(async (req, res) => {
     perCriterion[top].total += row.total;
     perCriterion[top].verified += row.verified;
   }
+  const count = (list) => list.reduce((a, w) => ({ ...a, [w.status]: (a[w.status] || 0) + 1 }), {});
 
-  // OBE course files of the current year (all departments the user can see are counted together)
-  const year = await AcademicYear.findOne({ isCurrent: true }).select('_id label').lean();
+  // OBE course files of the year (all departments the user can see are counted together)
   let obe = null;
-  if (year) {
-    const q = { academicYear: year._id };
+  if (y.doc) {
+    const q = { academicYear: y.doc._id };
     if (!req.user.roles.some((r) => ['superadmin', 'principal'].includes(r)) && req.user.departmentRef) q.department = req.user.departmentRef;
-    const offs = await Offering.find(q).select('checklist').lean();
+    const offs = await Offering.find(q).select('_id checklist').lean();
     obe = {
-      year: year.label, courseFiles: offs.length,
+      year: y.doc.label, courseFiles: offs.length,
       complete: offs.filter((o) => (o.checklist || []).some((r) => r.akey === 'improvement' && ['submitted', 'approved'].includes(r.status))).length,
       waitingReview: offs.reduce((a, o) => a + (o.checklist || []).filter((r) => r.status === 'submitted').length, 0),
-      myOpenSteps: await Task.countDocuments({ assignee: me, 'source.kind': 'obe', status: { $in: OPEN } })
+      myOpenSteps: await Task.countDocuments({ assignee: me, 'source.kind': 'obe', 'source.offering': { $in: offs.map((o) => o._id) }, status: { $in: OPEN } })
     };
   }
   res.json({
+    cay: y.cay, isCurrent: y.isCurrent, known: Boolean(y.doc),
     obe,
+    nba: { total: wsAll.length, byStatus: count(wsAll), mine: wsMine.length, mineByStatus: count(wsMine) },
     me: { open: myOpen, overdue: myOverdue, dueThisWeek: myWeek },
     department: { overdue: deptOverdue, redFlags, evidence: { total: evTotal, verified: evVerified, pending: evPending } },
     evidenceByCriterion: perCriterion
