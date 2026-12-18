@@ -7,7 +7,7 @@ import { Router } from 'express';
 import multer from 'multer';
 import mongoose from 'mongoose';
 import { z } from 'zod';
-import { Offering, CoMapping, CourseDocument, ObeLog, OutcomeSet, DepartmentOutcomes, Institution, Department, User, AcademicYear } from '../../models/index.js';
+import { Offering, Assessment, Mark, CoMapping, CourseDocument, ObeLog, OutcomeSet, DepartmentOutcomes, Institution, Department, User, AcademicYear } from '../../models/index.js';
 import { asyncHandler, validate, httpError } from '../../middleware/common.js';
 import { ROLES, hasAnyRole, canManageDepartment, canReviewDepartment } from '../../utils/roles.js';
 import { rulesWith } from '../../services/obe/attainment.js';
@@ -62,7 +62,9 @@ export async function load(req) {
     .populate('category', 'code name template').populate('academicYear', 'label')
     .populate('divisions.faculty', 'name designation').populate('coordinator', 'name designation').lean();
   if (!off) throw httpError(404, 'Course offering not found.');
-  const role = roleIn(req.user, off);
+  let role = roleIn(req.user, off);
+  // a member of an evaluation panel (project reviews …): views the course file and marks their own column
+  if (!role && await Assessment.exists({ offering: off._id, $or: off.divisions.map((d) => ({ [`panel.${d.letter}.user`]: S(req.user._id) })) })) role = 'evaluator';
   if (!role) throw httpError(403, 'You are not assigned to this course.');
   // a core course takes its class list from the department's students list (adds the ones not in it yet)
   await syncRoster(off);
@@ -500,6 +502,30 @@ router.get('/docs/:docId/file', asyncHandler(async (req, res) => {
 }));
 
 // ================================================================== my courses (dashboard.php)
+
+/** The reviews this user evaluates (evaluation panels), with how many students they have marked. */
+myCoursesRouter.get('/evaluations', asyncHandler(async (req, res) => {
+  const uid = S(req.user._id);
+  const letters = 'ABCDEFGHIJKL'.split('');
+  const list = await Assessment.find({ $or: letters.map((l) => ({ [`panel.${l}.user`]: uid })) }).select('name offering panel items heldOn').lean();
+  if (!list.length) return res.json({ items: [] });
+  const offs = new Map((await Offering.find({ _id: { $in: list.map((a) => a.offering) } }).populate('course', 'code name').populate('academicYear', 'label').select('course academicYear semesterNo students divisions isLocked').lean()).map((o) => [S(o._id), o]));
+  const items = [];
+  for (const a of list) {
+    const o = offs.get(S(a.offering));
+    if (!o) continue;
+    const one = (o.divisions || []).length <= 1;
+    for (const [div, panel] of Object.entries(a.panel || {})) {
+      const me = (panel || []).find((e) => S(e.user) === uid);
+      if (!me) continue;
+      const ids = (o.students || []).filter((s) => one || s.division === div).map((s) => s.student);
+      const marked = await Mark.countDocuments({ assessment: a._id, student: { $in: ids }, [`panel.${me.id}`]: { $exists: true } });
+      items.push({ offering: S(o._id), assessment: S(a._id), code: o.course?.code || '', course: o.course?.name || '', year: o.academicYear?.label || '', semesterNo: o.semesterNo, name: a.name, division: one ? null : div, divisionKey: div, students: ids.length, marked, locked: Boolean(o.isLocked), heldOn: a.heldOn || null });
+    }
+  }
+  items.sort((x, y) => String(y.year).localeCompare(String(x.year)) || String(x.code).localeCompare(String(y.code)) || String(x.name).localeCompare(String(y.name)));
+  res.json({ items });
+}));
 
 myCoursesRouter.get('/', asyncHandler(async (req, res) => {
   const years = await AcademicYear.find().sort({ label: -1 }).lean();

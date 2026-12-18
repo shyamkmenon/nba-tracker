@@ -7,6 +7,8 @@ export default function MyCourses() {
   const [data, setData] = useState(null);
   const [f, setF] = useState({ year: '', term: '', all: '' });
   const [err, setErr] = useState('');
+  const [evals, setEvals] = useState([]);
+  useEffect(() => { api('/obe/my-courses/evaluations').then((r) => setEvals(r.items)).catch(() => setEvals([])); }, []);
   useEffect(() => {
     const q = new URLSearchParams(Object.entries(f).filter(([, v]) => v)).toString();
     api(`/obe/my-courses${q ? `?${q}` : ''}`).then(setData).catch((e) => setErr(e.message));
@@ -21,6 +23,27 @@ export default function MyCourses() {
         <label className="field">Semester<select value={f.term} onChange={(e) => setF({ ...f, term: e.target.value })}><option value="">All</option><option value="odd">Odd</option><option value="even">Even</option></select></label>
         {data?.canSeeAll && <label className="field">Show<select value={f.all} onChange={(e) => setF({ ...f, all: e.target.value })}><option value="">Only my courses</option><option value="1">All courses of the department</option></select></label>}
       </div>
+      {evals.length > 0 && !all && (
+        <section className="card">
+          <h2 style={{ margin: 0 }}>Reviews you evaluate</h2>
+          <p className="muted" style={{ fontSize: 13, margin: '2px 0 8px' }}>You are on the evaluation panel of these. Enter your own marks for each student; the student's mark is the average of the panel's marks.</p>
+          <div className="table-wrap" style={{ border: 0 }}>
+            <table>
+              <thead><tr><th>Course</th><th>Review</th><th>Division</th><th>Your marks</th><th /></tr></thead>
+              <tbody>
+                {evals.map((e) => (
+                  <tr key={`${e.assessment}-${e.divisionKey}`}>
+                    <td><b>{e.code}</b> {e.course} <span className="muted" style={{ fontSize: 12 }}>{e.year}, sem {e.semesterNo}</span></td>
+                    <td>{e.name}</td><td>{e.division || '–'}</td>
+                    <td><span className={`chip ${e.students && e.marked >= e.students ? 'good' : e.marked ? '' : 'bad'}`}>{e.marked} of {e.students} students</span>{e.locked && <span className="chip grey" style={{ marginLeft: 4 }}>locked</span>}</td>
+                    <td><Link className="btn small primary" to={`/course/${e.offering}/assess/${e.assessment}?div=${e.divisionKey}`}>Enter marks</Link></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
       <div className="table-wrap">
         <table>
           <thead><tr><th>Sem</th><th>Course</th><th>Category</th><th>{all ? 'Coordinator and divisions' : 'Your part'}</th><th style={{ width: 180 }}>Progress</th><th /></tr></thead>

@@ -17,7 +17,7 @@ function pickDivision(all, mine, wanted, last) {
   return mine[0] ?? all[0] ?? null;
 }
 
-const ROLE_TEXT = { admin: 'Admin', coordinator: 'Course coordinator', member: 'Faculty', viewer: 'View only' };
+const ROLE_TEXT = { admin: 'Admin', coordinator: 'Course coordinator', member: 'Faculty', viewer: 'View only', evaluator: 'Evaluator (your own review marks)' };
 const REF_TAB = { wk: 'wk', pso: 'pso', details: 'po', po: 'po', '': 'cos', justify: 'cos', final: 'cos' };
 
 function Reference({ data, open, onClose, tab, setTab }) {
@@ -193,7 +193,7 @@ export default function CourseShell() {
           </nav>
         )}
         {page && owner !== 'course' && page !== 'attainment' && div && !data.myDivisions.includes(div) && (
-          <p className="notice info">You are viewing division {div}{divInfo?.faculty ? `, taught by ${divInfo.faculty.name}` : ''}. Only its faculty member can change it; others view and monitor it.</p>
+          <p className="notice info">You are viewing division {div}{divInfo?.faculty ? `, taught by ${divInfo.faculty.name}` : ''}.{role === 'evaluator' ? ' As an evaluator you enter only your own marks in the reviews whose panel you are on.' : ' Only its faculty member can change it; others view and monitor it.'}</p>
         )}
         <Outlet context={{ data: view, reload, oid, go, div }} />
       </section>

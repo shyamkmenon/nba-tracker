@@ -9,6 +9,7 @@ import multer from 'multer';
 import mongoose from 'mongoose';
 import { z } from 'zod';
 import { Offering, Assessment, Mark, Student, User } from '../../models/index.js';
+import { notifyUser } from '../../services/notify.js';
 import { normalizeTemplate } from '../../services/obe/toolTree.js';
 import { asyncHandler, validate, httpError } from '../../middleware/common.js';
 import { load, logAction, lettersOf, myDivisionsOf, canEditDivision, saveChecklist, reply } from './course.js';
@@ -54,6 +55,18 @@ async function classOf(off, div) {
 // ------------------------------------------------------------------ evaluation panels (project reviews …)
 
 const panelOf = (a, div) => (a.panel?.[div || ''] || []).filter((e) => e && e.id);
+/** This user's place on the panel of a division (null when they are not on it). */
+const myEntry = (a, div, user) => panelOf(a, div).find((e) => e.user && S(e.user) === S(user._id)) || null;
+/** May this user enter evaluator evId's marks? The division's faculty (for anyone), or the evaluator themselves. */
+const mayMark = (ctx, user, a, div, evId) => !ctx.off.isLocked && (canEditDivision(ctx, user, div) || Boolean(evId && myEntry(a, div, user)?.id === evId));
+/** An evaluator who is not otherwise on the course sees and marks only their own column. */
+function evaluatorScope(ctx, user, a, div, wanted) {
+  const panel = panelOf(a, div);
+  if (ctx.role !== 'evaluator') return { panel, ev: panel.find((e) => e.id === wanted) || null, onlyMine: false };
+  const mine = myEntry(a, div, user);
+  if (!mine) throw httpError(403, `You are not on the evaluation panel of ${lettersOf(ctx.off).length > 1 ? `division ${div}` : 'this course'} for ${a.name}.`);
+  return { panel: [mine], ev: mine, onlyMine: true };
+}
 /** student id → division letter ('' with one division: the panel of a one-division course is kept under its letter). */
 const divisionMap = (off) => { const one = lettersOf(off).length === 1 ? lettersOf(off)[0] : null; return new Map((off.students || []).map((s) => [S(s.student), one ?? s.division])); };
 
@@ -167,6 +180,7 @@ router.put('/assess/:aid/panel', validate(panelSchema), asyncHandler(async (req,
   const div = req.body.div;
   if (!lettersOf(ctx.off).includes(div)) throw httpError(400, `There is no division ${div}.`);
   const old = new Set(panelOf(a, div).map((e) => e.id));
+  const oldUsers = new Set(panelOf(a, div).map((e) => S(e.user)).filter(Boolean));
   const users = new Map((await User.find({ _id: { $in: req.body.evaluators.map((e) => e.user).filter(isId) } }).select('name').lean()).map((u) => [S(u._id), u.name]));
   const errors = []; const seen = new Set(); const list = [];
   req.body.evaluators.forEach((e, i) => {
@@ -186,6 +200,14 @@ router.put('/assess/:aid/panel', validate(panelSchema), asyncHandler(async (req,
   const ids = (ctx.off.students || []).filter((s) => lettersOf(ctx.off).length === 1 || s.division === div).map((s) => s.student);
   await recompute(a, ctx.off, ids);
   await refreshUpload(ctx, a, div, req.user);
+  // evaluators with an account: told where to enter their marks
+  const added = list.filter((e) => e.user && !oldUsers.has(S(e.user)) && S(e.user) !== S(req.user._id));
+  if (added.length) {
+    const code = ctx.off.course?.code || ''; const link = `/course/${S(ctx.off._id)}/assess/${S(a._id)}?div=${div}`;
+    for (const u of await User.find({ _id: { $in: added.map((e) => e.user) } }).select('name email').lean()) {
+      await notifyUser(u, { type: 'evaluation', title: `Evaluator: ${code} ${a.name}`, message: `You are on the evaluation panel of ${code} ${ctx.off.course?.name || ''}, ${a.name}${lettersOf(ctx.off).length > 1 ? `, division ${div}` : ''}. Enter your marks for each student on this page.`, link }).catch(() => {});
+    }
+  }
   logAction(ctx.off._id, req.user, 'assessment:panel', `${a.name}${lettersOf(ctx.off).length > 1 ? `, division ${div}` : ''}: ${list.map((e) => e.name).join(', ') || 'no panel'}`);
   reply(res, ctx, [{ t: 'ok', m: list.length ? `Panel of ${list.length} evaluator${list.length === 1 ? '' : 's'} saved${lettersOf(ctx.off).length > 1 ? ` for division ${div}` : ''}. Each student's mark is the average of the evaluators' marks.` : 'Panel removed: marks are entered directly again.' }]);
 }));
@@ -199,19 +221,19 @@ router.get('/assess/:aid/rubric/marks', asyncHandler(async (req, res) => {
   const multi = lettersOf(ctx.off).length > 1;
   const students = await classOf(ctx.off, multi ? div : null);
   const docs = new Map((await Mark.find({ assessment: a._id, student: { $in: students.map((s) => s._id) } }).lean()).map((d) => [S(d.student), d]));
-  const panel = panelOf(a, div);
-  const ev = panel.find((e) => e.id === req.query.evaluator) || null;
+  const { panel, ev, onlyMine } = evaluatorScope(ctx, req.user, a, div, req.query.evaluator);
   const rows = students.map((s) => {
     const d = docs.get(S(s._id));
     const totals = Object.fromEntries(a.items.map((it) => [S(it._id), d?.marks?.[S(it._id)] ?? null]));
-    return { student: S(s._id), regNo: s.regNo, name: s.name, scores: (ev ? d?.panel?.[ev.id] : d?.rubric) || {}, totals,
+    return { student: S(s._id), regNo: s.regNo, name: s.name, scores: (ev ? d?.panel?.[ev.id] : d?.rubric) || {}, totals: onlyMine ? {} : totals,
       // how many of the panel have marked the student (for each task)
       marked: panel.length ? Object.fromEntries(a.items.map((it) => [S(it._id), panel.filter((e) => Object.values(d?.panel?.[e.id]?.[S(it._id)] || {}).some((v) => !blank(v))).length])) : null, final: finalMark(a.rubric, a.items.map((it) => ({ mark: totals[S(it._id)], max: it.maxMarks }))) };
   });
   // class summary of each task's criteria (this division)
   const stats = Object.fromEntries(a.items.map((it) => [S(it._id), criterionStats(rows.map((r) => r.scores), setOf(a.rubric, it), S(it._id), ctx.rules.target_pct)]));
   const finals = rows.map((r) => r.final).filter((v) => v !== null);
-  res.json({ div, multi, panel, evaluator: ev?.id || null, canMarks: canEditDivision(ctx, req.user, div) && (!panel.length || Boolean(ev)), rows, stats, finalAvg: finals.length ? xround(finals.reduce((x, y) => x + y, 0) / finals.length, 2) : null });
+  if (onlyMine) for (const row of rows) { row.final = null; row.marked = null; }
+  res.json({ div, multi, panel, evaluator: ev?.id || null, onlyMine, myEvaluator: myEntry(a, div, req.user)?.id || null, canMarks: panel.length ? Boolean(ev) && mayMark(ctx, req.user, a, div, ev.id) : canEditDivision(ctx, req.user, div), rows, stats, finalAvg: !onlyMine && finals.length ? xround(finals.reduce((x, y) => x + y, 0) / finals.length, 2) : null });
 }));
 
 const marksSchema = z.object({
@@ -244,6 +266,7 @@ async function saveMarks(ctx, a, div, user, rows, evaluator = '') {
       id = S(st._id);
     }
     const was = enrolled.get(id);
+    if (!was && ctx.role === 'evaluator') { warnings.push(`${r.regNo || 'A student'} is not in the class list; an evaluator cannot add students.`); continue; }
     if (!was) { enrolled.set(id, { student: new mongoose.Types.ObjectId(id), division: div }); added++; }
     else if (was.division !== div) {
       if (multi) { warnings.push(`${r.regNo || 'A student'} is in division ${was.division}; their marks were not changed here.`); continue; }
@@ -276,8 +299,9 @@ async function saveMarks(ctx, a, div, user, rows, evaluator = '') {
 router.put('/assess/:aid/rubric/marks', validate(marksSchema), asyncHandler(async (req, res) => {
   const ctx = await load(req);
   const div = divOf(ctx, req.user, req.body.div);
-  if (!canEditDivision(ctx, req.user, div)) throw httpError(403, `Only the faculty member of division ${div} enters its marks.`);
   const a = await rubricAssessment(ctx, req.params.aid);
+  if (!mayMark(ctx, req.user, a, div, req.body.evaluator)) throw httpError(403, ctx.role === 'evaluator' ? 'You can enter only your own marks as an evaluator.' : `Only the faculty member of division ${div} enters its marks.`);
+  if (ctx.role === 'evaluator') req.body.rows = req.body.rows.filter((x) => x.student);   // evaluators do not add students
   if (!a.items.length) throw httpError(400, 'The coordinator has not set up the experiments of this assessment yet.');
   const r = await saveMarks(ctx, a, div, req.user, req.body.rows, req.body.evaluator);
   const evName = panelOf(a, div).find((e) => e.id === req.body.evaluator)?.name;
@@ -294,7 +318,7 @@ router.get('/assess/:aid/rubric/template.csv', asyncHandler(async (req, res) => 
   const multi = lettersOf(ctx.off).length > 1;
   const students = await classOf(ctx.off, multi ? div : null);
   const docs = new Map((await Mark.find({ assessment: a._id }).lean()).map((d) => [S(d.student), d]));
-  const ev = panelOf(a, div).find((e) => e.id === req.query.evaluator) || null;
+  const { ev } = evaluatorScope(ctx, req.user, a, div, req.query.evaluator);
   const from = (d) => (ev ? d?.panel?.[ev.id] : d?.rubric);
   const cols = a.items.flatMap((it) => setOf(a.rubric, it).criteria.map((c) => ({ it, c })));
   const head = ['Register No', 'Student Name', ...cols.map(({ it, c }) => csvHeading(it, c))];
@@ -309,8 +333,8 @@ router.get('/assess/:aid/rubric/template.csv', asyncHandler(async (req, res) => 
 router.post('/assess/:aid/rubric/upload', upload.single('file'), asyncHandler(async (req, res) => {
   const ctx = await load(req);
   const div = divOf(ctx, req.user, req.body.div);
-  if (!canEditDivision(ctx, req.user, div)) throw httpError(403, `Only the faculty member of division ${div} enters its marks.`);
   const a = await rubricAssessment(ctx, req.params.aid);
+  if (!mayMark(ctx, req.user, a, div, String(req.body.evaluator || ''))) throw httpError(403, ctx.role === 'evaluator' ? 'You can upload only your own marks as an evaluator.' : `Only the faculty member of division ${div} enters its marks.`);
   if (!a.items.length) throw httpError(400, 'The coordinator has not set up the experiments of this assessment yet.');
   const f = req.file;
   if (!f) throw httpError(400, 'Please choose a file.');
@@ -339,6 +363,7 @@ router.post('/assess/:aid/rubric/upload', upload.single('file'), asyncHandler(as
   // known students go by id, so a name spelled differently in the file does not matter
   const known = new Map((await Student.find({ regNo: { $in: list.map((x) => x.regNo.toUpperCase()) } }).select('regNo').lean()).map((s) => [s.regNo, S(s._id)]));
   for (const x of list) x.student = known.get(x.regNo.toUpperCase()) || '';
+  if (ctx.role === 'evaluator') list.splice(0, list.length, ...list.filter((x) => x.student));
   const r = await saveMarks(ctx, a, div, req.user, list, String(req.body.evaluator || ''));
   const unused = header.filter((h, i) => h && i !== reg && i !== name && !map[i]);
   logAction(ctx.off._id, req.user, 'marks:rubric-upload', `${a.name}: ${r.saved} students from ${f.originalname}`);
