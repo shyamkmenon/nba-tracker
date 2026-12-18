@@ -45,10 +45,11 @@ export function resultInputs(template) {
 export const itemLeaves = (template) => templateLeaves(template).filter((l) => (l.input ?? 'items') === 'items');
 
 /** Checklist keys that apply to this offering (a seminar has no university result, etc.). */
-export function applicableAkeys(activityKeys, template, divisionCount) {
+export function applicableAkeys(activityKeys, template, divisionCount, opts = {}) {
   const inp = resultInputs(template);
   const items = itemLeaves(template).length > 0;
   return activityKeys.filter((k) => {
+    if (k === 'co_pi_pso') return !opts.noPso;                       // a department without PSOs (first year)
     if (k === 'university') return 'university_grade' in inp || 'university_mark' in inp;
     if (k === 'exit_survey') return 'survey' in inp;
     if (k === 'assessments' || k === 'marks') return items;
@@ -71,6 +72,7 @@ export function courseProgress(checklist, applicable, templateSnapshot) {
       label = keys.length === 2 ? 'University result and survey' : (keys.includes('exit_survey') ? 'Course exit survey' : 'University result');
     }
     if (page === 'assess' && !keys.length) continue;
+    if (page === 'pso' && !keys.length) continue;                    // a department without PSOs
     let ss = keys.map((k) => st[k] || 'not_started');
     if (page === 'tools') ss = [templateSnapshot ? 'submitted' : 'not_started'];
     if (page === 'final') ss = [['submitted', 'approved'].includes(st.justification || '') ? 'submitted' : ((st.co_pi_po || 'not_started') === 'not_started' ? 'not_started' : 'in_progress')];

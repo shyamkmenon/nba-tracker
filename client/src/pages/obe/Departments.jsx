@@ -42,7 +42,7 @@ export default function Departments() {
   const [list, setList] = useState([]);
   const [users, setUsers] = useState([]);
   const [msg, setMsg] = useState(null);
-  const [nd, setNd] = useState({ code: '', name: '' });
+  const [nd, setNd] = useState({ code: '', name: '', noOutcomes: false });
   const [adding, setAdding] = useState(null);
   const load = () => {
     api('/obe/departments').then(setList).catch((e) => setMsg({ t: 'error', m: e.message }));
@@ -52,11 +52,16 @@ export default function Departments() {
 
   async function add(e) {
     e.preventDefault();
-    try { await api('/obe/departments', { method: 'POST', body: nd }); setMsg({ t: 'ok', m: `${nd.code.toUpperCase()} added.` }); setNd({ code: '', name: '' }); load(); } catch (err) { setMsg({ t: 'error', m: err.message }); }
+    try { await api('/obe/departments', { method: 'POST', body: nd }); setMsg({ t: 'ok', m: `${nd.code.toUpperCase()} added.` }); setNd({ code: '', name: '', noOutcomes: false }); load(); } catch (err) { setMsg({ t: 'error', m: err.message }); }
   }
   async function removeAdmin(d, u) {
     if (!window.confirm(`Remove ${u.name} as admin of ${d.code}? Their account stays.`)) return;
     try { await api(`/obe/departments/${d._id}/admins/${u._id}`, { method: 'DELETE' }); load(); } catch (err) { setMsg({ t: 'error', m: err.message }); }
+  }
+  async function toggleOutcomes(d) {
+    const to = !d.noOutcomes;
+    if (!window.confirm(to ? `Mark ${d.code} as a department without vision, mission, PEOs and PSOs (e.g. first year / basic sciences)? Its courses will map COs to POs only.` : `Give ${d.code} its own vision, mission, PEOs and PSOs again?`)) return;
+    try { await api(`/obe/departments/${d._id}`, { method: 'PATCH', body: { noOutcomes: to } }); load(); } catch (err) { setMsg({ t: 'error', m: err.message }); }
   }
   async function toggle(d) {
     try { await api(`/obe/departments/${d._id}`, { method: 'PATCH', body: { isActive: !d.isActive } }); load(); } catch (err) { setMsg({ t: 'error', m: err.message }); }
@@ -74,14 +79,16 @@ export default function Departments() {
             <label className="field">Name<input required placeholder="Electronics & Communication Engineering" value={nd.name} onChange={(e) => setNd({ ...nd, name: e.target.value })} /></label>
             <button type="submit" className="btn primary" style={{ alignSelf: 'end' }}>Add</button>
           </div>
+          <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 14 }}><input type="checkbox" checked={nd.noOutcomes} onChange={(e) => setNd({ ...nd, noOutcomes: e.target.checked })} />No vision, mission, PEOs or PSOs <span className="muted">(e.g. a first-year / basic sciences department handling maths, physics …: it has an HoD, staff and courses, and its courses map COs to POs only)</span></label>
         </form>
       )}
       {list.map((d) => (
         <section key={d._id} className="card" style={d.isActive ? undefined : { opacity: 0.6 }}>
           <div className="page-head">
-            <div><h2>{d.code} · {d.name}</h2><p className="muted" style={{ marginTop: 4 }}>{d.users} user(s){d.isActive ? '' : ' · inactive'}</p></div>
+            <div><h2>{d.code} · {d.name}</h2><p className="muted" style={{ marginTop: 4 }}>{d.users} user(s){d.isActive ? '' : ' · inactive'}{d.noOutcomes && <> · <span className="chip grey">no vision, mission, PEOs, PSOs</span></>}</p></div>
             <div className="pills">
-              <Link className="btn small" to={`/obe/department?id=${d._id}`}>Vision, mission and PSOs</Link>
+              <Link className="btn small" to={`/obe/department?id=${d._id}`}>{d.noOutcomes ? 'Department settings' : 'Vision, mission and PSOs'}</Link>
+              {isSuper && <button type="button" className="btn small" onClick={() => toggleOutcomes(d)}>{d.noOutcomes ? 'Add vision, mission, PEOs, PSOs' : 'No vision, mission, PEOs, PSOs'}</button>}
               {isSuper && <button type="button" className="btn small" onClick={() => toggle(d)}>{d.isActive ? 'Mark inactive' : 'Mark active'}</button>}
             </div>
           </div>

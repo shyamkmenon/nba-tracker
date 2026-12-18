@@ -23,6 +23,7 @@ import { SHORT, reviewStep, approveAll, boardCells, boardTotals, departmentAvera
 import { logAction } from './course.js';
 import { syncObeTasks } from '../../services/obe/taskSync.js';
 import { setActivity } from '../../services/obe/checklist.js';
+import { noOutcomeDepartments } from '../../services/obe/deptFlags.js';
 import { isLocked } from '../../services/obe/locks.js';
 import { notifyUser } from '../../services/notify.js';
 
@@ -102,11 +103,12 @@ deptReviewRouter.get('/progress', asyncHandler(async (req, res) => {
   if (req.query.only === 'review') offs = offs.filter((o) => (o.checklist || []).some((r) => r.status === 'submitted'));
   if (req.query.only === 'requests') offs = offs.filter((o) => (o.unlockRequests || []).some((r) => r.status === 'open'));
   const acts = ACTIVITIES.map((a) => ({ ...a, short: SHORT[a.key] || a.key }));
+  const noPso = (await noOutcomeDepartments()).has(S(d._id));
   res.json({
     years, year: yearId, cats, streams, canEdit: req.canEdit, totals, acts,
     facs: [...facs.entries()].map(([_id, name]) => ({ _id, name })).sort((a, b) => a.name.localeCompare(b.name)),
     offerings: offs.map((o) => {
-      const app = applicableAkeys(ACTIVITY_KEYS, offeringTemplate(o.templateSnapshot, o.category?.template), o.divisions.length);
+      const app = applicableAkeys(ACTIVITY_KEYS, offeringTemplate(o.templateSnapshot, o.category?.template), o.divisions.length, { noPso });
       const letters = o.divisions.map((x) => x.letter).sort(letterSort);
       return {
         _id: o._id, code: o.course?.code, name: o.course?.name, semesterNo: o.semesterNo, category: o.category?.name, isLocked: o.isLocked,
@@ -189,7 +191,7 @@ async function loadForReview(req) {
 offeringReviewRouter.get('/review', asyncHandler(async (req, res) => {
   const off = await loadForReview(req);
   const letters = off.divisions.map((d) => d.letter).sort(letterSort);
-  const app = applicableAkeys(ACTIVITY_KEYS, offeringTemplate(off.templateSnapshot, off.category?.template), off.divisions.length);
+  const app = applicableAkeys(ACTIVITY_KEYS, offeringTemplate(off.templateSnapshot, off.category?.template), off.divisions.length, { noPso: (await noOutcomeDepartments()).has(S(off.department?._id ?? off.department)) });
   const ids = [...new Set([...off.checklist, ...off.divisionChecklist].map((r) => S(r.updatedBy)).filter(Boolean))];
   const logs = await ObeLog.find({ offering: off._id }).sort({ createdAt: -1 }).limit(40).lean();
   for (const l of logs) if (l.user) ids.push(S(l.user));

@@ -3,6 +3,7 @@
 // Also /api/obe/my-courses (the faculty's list of course files).
 // Access as in the PHP module: the admin (super admin / department admin) and the coordinator change the
 // shared parts; division faculty and viewers (principal, HoD …) can read.
+import { noOutcomeDepartments } from '../../services/obe/deptFlags.js';
 import { Router } from 'express';
 import multer from 'multer';
 import mongoose from 'mongoose';
@@ -100,7 +101,8 @@ export async function load(req) {
   ctx.isHod = hasAnyRole(req.user, [ROLES.HOD]) && S(req.user.departmentRef) === S(off.department);
   ctx.canPanel = !off.isLocked && (ctx.isPC || ctx.isHod || role === 'admin');
   ctx.template = offeringTemplate(off.templateSnapshot, off.category?.template);
-  ctx.applicable = applicableAkeys(ACTIVITY_KEYS, ctx.template, off.divisions.length);
+  ctx.noOutcomes = (await noOutcomeDepartments()).has(S(off.department?._id ?? off.department));
+  ctx.applicable = applicableAkeys(ACTIVITY_KEYS, ctx.template, off.divisions.length, { noPso: ctx.noOutcomes });
   return ctx;
 }
 
@@ -541,10 +543,11 @@ myCoursesRouter.get('/', asyncHandler(async (req, res) => {
   } else q.$or = [{ coordinator: uid }, { 'divisions.faculty': uid }];
   const list = await Offering.find(q).populate('course', 'code name').populate('category', 'name template')
     .populate('divisions.faculty', 'name').populate('coordinator', 'name').lean();
+  const noOut = await noOutcomeDepartments();
   const courses = list.map((o) => {
     const role = roleIn(req.user, o);
     if (!role) return null;
-    const app = applicableAkeys(ACTIVITY_KEYS, offeringTemplate(o.templateSnapshot, o.category?.template), o.divisions.length);
+    const app = applicableAkeys(ACTIVITY_KEYS, offeringTemplate(o.templateSnapshot, o.category?.template), o.divisions.length, { noPso: noOut.has(S(o.department)) });
     const p = courseProgress(o.checklist, app, o.templateSnapshot);
     return {
       _id: o._id, code: o.course?.code, name: o.course?.name, category: o.category?.name, semesterNo: o.semesterNo, term: o.term,
