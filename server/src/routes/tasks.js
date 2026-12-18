@@ -13,6 +13,7 @@ import { asyncHandler, validate, httpError } from '../middleware/common.js';
 import { hasAnyRole, MANAGERS, ROLES } from '../utils/roles.js';
 import { todayInZone, addDays } from '../utils/dates.js';
 import { env } from '../config/env.js';
+import { noOutcomeDepartments } from '../services/obe/deptFlags.js';
 
 const router = Router();
 const OPEN = ['not_started', 'in_progress', 'rejected'];
@@ -79,7 +80,9 @@ router.get('/board', asyncHandler(async (req, res) => {
   const teamOf = new Map(teams.map((t) => [t.code, t]));
   const wsOf = new Map(wss.map((w) => [w.code, w]));
   const nba = []; const critRows = [];
-  for (const c of crits.filter((x) => x.level === 'criterion')) {
+  // A first-year department has no SAR of its own, so it carries no NBA criteria rows.
+  const noNba = (await noOutcomeDepartments()).has(S(deptId));
+  for (const c of noNba ? [] : crits.filter((x) => x.level === 'criterion')) {
     const team = teamOf.get(c.code);
     const subs = crits.filter((x) => x.parentCode === c.code).map((sub) => {
       const ws = wsOf.get(sub.code);
@@ -111,7 +114,7 @@ router.get('/board', asyncHandler(async (req, res) => {
     myCriteria: [...myCrits].sort(),
     can: { assign: mayAssign, verify: sc.isReviewer },
     people: people.map((p) => ({ _id: S(p._id), name: p.name, designation: p.designation || '' })),
-    criteria: crits.filter((c) => c.level === 'sub').map((c) => ({ code: c.code, title: c.title })),
+    criteria: noNba ? [] : crits.filter((c) => c.level === 'sub').map((c) => ({ code: c.code, title: c.title })),
     kindText: KIND_TEXT
   });
 }));

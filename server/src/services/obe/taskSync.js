@@ -41,7 +41,7 @@ export async function ensureObeTasks(offeringId, userId = null) {
     const one = {
       _id: o._id, code: o.course?.code || '', name: o.course?.name || '', coordinator: o.coordinator || null,
       divisions: o.divisions.map((d) => ({ letter: d.letter, faculty: d.faculty || null })),
-      applicable: applicableAkeys(ACTIVITY_KEYS, offeringTemplate(o.templateSnapshot, o.category?.template), o.divisions.length),
+      applicable: applicableAkeys(ACTIVITY_KEYS, offeringTemplate(o.templateSnapshot, o.category?.template), o.divisions.length, await (await import('./deptFlags.js')).applicableOpts(o)),
       labels: ACTIVITY_LABEL
     };
     const { plans } = planObeTasks({ semester: sem.toObject({ virtuals: true }), academicYear: sem.academicYear, offerings: [one] });

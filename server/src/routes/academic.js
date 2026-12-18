@@ -9,6 +9,7 @@ import { yearOfferingCount } from '../services/obe/usage.js';
 import { planSemesterTasks } from '../services/taskEngine.js';
 import { planObeTasks, OBE_COVERED_TEMPLATES } from '../services/obe/nbaLink.js';
 import { applicableAkeys, offeringTemplate } from '../services/obe/checklist.js';
+import { noOutcomeDepartments } from '../services/obe/deptFlags.js';
 import { ACTIVITY_KEYS, ACTIVITY_LABEL } from '../services/obe/activities.js';
 
 /** The OBE course files of a semester: same academic year and odd/even term, in the programme's department. */
@@ -18,10 +19,11 @@ async function semesterOfferings(semester) {
   if (!dept) return [];
   const list = await Offering.find({ department: dept._id, academicYear: semester.academicYear._id ?? semester.academicYear, term: semester.term.toLowerCase() })
     .populate('course', 'code name').populate('category', 'template').select('course category templateSnapshot coordinator divisions').lean();
+  const noPso = (await noOutcomeDepartments()).has(String(dept._id));
   return list.map((o) => ({
     _id: o._id, code: o.course?.code || '', name: o.course?.name || '', coordinator: o.coordinator || null,
     divisions: o.divisions.map((d) => ({ letter: d.letter, faculty: d.faculty || null })),
-    applicable: applicableAkeys(ACTIVITY_KEYS, offeringTemplate(o.templateSnapshot, o.category?.template), o.divisions.length),
+    applicable: applicableAkeys(ACTIVITY_KEYS, offeringTemplate(o.templateSnapshot, o.category?.template), o.divisions.length, { noPso }),
     labels: ACTIVITY_LABEL
   }));
 }

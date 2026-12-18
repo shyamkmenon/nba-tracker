@@ -3,11 +3,12 @@
 // Also /api/obe/my-courses (the faculty's list of course files).
 // Access as in the PHP module: the admin (super admin / department admin) and the coordinator change the
 // shared parts; division faculty and viewers (principal, HoD …) can read.
+import { noOutcomeDepartments, handledOfferingsQuery } from '../../services/obe/deptFlags.js';
 import { Router } from 'express';
 import multer from 'multer';
 import mongoose from 'mongoose';
 import { z } from 'zod';
-import { Offering, CoMapping, CourseDocument, ObeLog, OutcomeSet, DepartmentOutcomes, Institution, Department, User, AcademicYear } from '../../models/index.js';
+import { Offering, Assessment, Mark, CoMapping, CourseDocument, ObeLog, OutcomeSet, DepartmentOutcomes, Institution, Department, User, AcademicYear } from '../../models/index.js';
 import { asyncHandler, validate, httpError } from '../../middleware/common.js';
 import { ROLES, hasAnyRole, canManageDepartment, canReviewDepartment } from '../../utils/roles.js';
 import { rulesWith } from '../../services/obe/attainment.js';
@@ -52,6 +53,10 @@ export function roleIn(user, off) {
   if (canManageDepartment(user, off.department)) return 'viewer';
   if (hasAnyRole(user, [ROLES.PRINCIPAL, ROLES.IQAC])) return 'viewer';
   if (hasAnyRole(user, [ROLES.HOD, ROLES.VIEWER, ROLES.COORDINATOR, ROLES.OBE_COORDINATOR, ROLES.DEPT_ADMIN]) && S(user.departmentRef) === S(off.department)) return 'viewer';
+  // the HoD / PC / department admin of the department whose staff handle the course (e.g. first year: maths, physics
+  // taught in every branch) monitor it like their own department's (faculty populated with departmentRef)
+  const handlers = [off.coordinator, ...off.divisions.map((d) => d.faculty)].filter((x) => x && x.departmentRef);
+  if (user.departmentRef && hasAnyRole(user, [ROLES.HOD, ROLES.COORDINATOR, ROLES.OBE_COORDINATOR, ROLES.DEPT_ADMIN]) && handlers.some((x) => S(x.departmentRef) === S(user.departmentRef))) return 'viewer';
   return '';
 }
 
@@ -60,9 +65,11 @@ export async function load(req) {
   const off = await Offering.findById(req.params.oid)
     .populate({ path: 'course', select: 'code name ltpc semesterNo scheme courseType L T P R credits hoursPerWeek ciaMarks eseMarks', populate: [{ path: 'scheme', select: 'name' }, { path: 'courseType', select: 'code name component' }] })
     .populate('category', 'code name template').populate('academicYear', 'label')
-    .populate('divisions.faculty', 'name designation').populate('coordinator', 'name designation').lean();
+    .populate('divisions.faculty', 'name designation departmentRef').populate('coordinator', 'name designation departmentRef').lean();
   if (!off) throw httpError(404, 'Course offering not found.');
-  const role = roleIn(req.user, off);
+  let role = roleIn(req.user, off);
+  // a member of an evaluation panel (project reviews …): views the course file and marks their own column
+  if (!role && await Assessment.exists({ offering: off._id, $or: off.divisions.map((d) => ({ [`panel.${d.letter}.user`]: S(req.user._id) })) })) role = 'evaluator';
   if (!role) throw httpError(403, 'You are not assigned to this course.');
   // a core course takes its class list from the department's students list (adds the ones not in it yet)
   await syncRoster(off);
@@ -98,7 +105,8 @@ export async function load(req) {
   ctx.isHod = hasAnyRole(req.user, [ROLES.HOD]) && S(req.user.departmentRef) === S(off.department);
   ctx.canPanel = !off.isLocked && (ctx.isPC || ctx.isHod || role === 'admin');
   ctx.template = offeringTemplate(off.templateSnapshot, off.category?.template);
-  ctx.applicable = applicableAkeys(ACTIVITY_KEYS, ctx.template, off.divisions.length);
+  ctx.noOutcomes = (await noOutcomeDepartments()).has(S(off.department?._id ?? off.department));
+  ctx.applicable = applicableAkeys(ACTIVITY_KEYS, ctx.template, off.divisions.length, { noPso: ctx.noOutcomes });
   return ctx;
 }
 
@@ -501,6 +509,30 @@ router.get('/docs/:docId/file', asyncHandler(async (req, res) => {
 
 // ================================================================== my courses (dashboard.php)
 
+/** The reviews this user evaluates (evaluation panels), with how many students they have marked. */
+myCoursesRouter.get('/evaluations', asyncHandler(async (req, res) => {
+  const uid = S(req.user._id);
+  const letters = 'ABCDEFGHIJKL'.split('');
+  const list = await Assessment.find({ $or: letters.map((l) => ({ [`panel.${l}.user`]: uid })) }).select('name offering panel items heldOn').lean();
+  if (!list.length) return res.json({ items: [] });
+  const offs = new Map((await Offering.find({ _id: { $in: list.map((a) => a.offering) } }).populate('course', 'code name').populate('academicYear', 'label').select('course academicYear semesterNo students divisions isLocked').lean()).map((o) => [S(o._id), o]));
+  const items = [];
+  for (const a of list) {
+    const o = offs.get(S(a.offering));
+    if (!o) continue;
+    const one = (o.divisions || []).length <= 1;
+    for (const [div, panel] of Object.entries(a.panel || {})) {
+      const me = (panel || []).find((e) => S(e.user) === uid);
+      if (!me) continue;
+      const ids = (o.students || []).filter((s) => one || s.division === div).map((s) => s.student);
+      const marked = await Mark.countDocuments({ assessment: a._id, student: { $in: ids }, [`panel.${me.id}`]: { $exists: true } });
+      items.push({ offering: S(o._id), assessment: S(a._id), code: o.course?.code || '', course: o.course?.name || '', year: o.academicYear?.label || '', semesterNo: o.semesterNo, name: a.name, division: one ? null : div, divisionKey: div, students: ids.length, marked, locked: Boolean(o.isLocked), heldOn: a.heldOn || null });
+    }
+  }
+  items.sort((x, y) => String(y.year).localeCompare(String(x.year)) || String(x.code).localeCompare(String(y.code)) || String(x.name).localeCompare(String(y.name)));
+  res.json({ items });
+}));
+
 myCoursesRouter.get('/', asyncHandler(async (req, res) => {
   const years = await AcademicYear.find().sort({ label: -1 }).lean();
   const yearId = isId(req.query.year) ? req.query.year : (years.find((y) => y.isCurrent) || years[0])?._id;
@@ -511,17 +543,19 @@ myCoursesRouter.get('/', asyncHandler(async (req, res) => {
   if (term) q.term = term;
   const all = req.query.all === '1' && (hasAnyRole(req.user, [ROLES.SUPERADMIN, ROLES.PRINCIPAL, ROLES.IQAC]) || req.user.departmentRef);
   if (all) {
-    if (!hasAnyRole(req.user, [ROLES.SUPERADMIN, ROLES.PRINCIPAL, ROLES.IQAC])) q.department = req.user.departmentRef;
+    if (!hasAnyRole(req.user, [ROLES.SUPERADMIN, ROLES.PRINCIPAL, ROLES.IQAC])) Object.assign(q, await handledOfferingsQuery(req.user.departmentRef));
   } else q.$or = [{ coordinator: uid }, { 'divisions.faculty': uid }];
   const list = await Offering.find(q).populate('course', 'code name').populate('category', 'name template')
-    .populate('divisions.faculty', 'name').populate('coordinator', 'name').lean();
+    .populate('divisions.faculty', 'name departmentRef').populate('coordinator', 'name departmentRef').populate('department', 'code').lean();
+  const noOut = await noOutcomeDepartments();
   const courses = list.map((o) => {
     const role = roleIn(req.user, o);
     if (!role) return null;
-    const app = applicableAkeys(ACTIVITY_KEYS, offeringTemplate(o.templateSnapshot, o.category?.template), o.divisions.length);
+    const app = applicableAkeys(ACTIVITY_KEYS, offeringTemplate(o.templateSnapshot, o.category?.template), o.divisions.length, { noPso: noOut.has(S(o.department?._id ?? o.department)) });
     const p = courseProgress(o.checklist, app, o.templateSnapshot);
     return {
       _id: o._id, code: o.course?.code, name: o.course?.name, category: o.category?.name, semesterNo: o.semesterNo, term: o.term,
+      department: o.department?.code || '', otherDepartment: Boolean(req.user.departmentRef) && S(o.department?._id ?? o.department) !== S(req.user.departmentRef),
       coordinator: o.coordinator?.name || '', role,
       divisions: [...o.divisions].sort((a, b) => letterSort(a.letter, b.letter)).map((d) => ({ letter: d.letter, faculty: d.faculty?.name || '' })),
       mine: o.divisions.filter((d) => S(d.faculty) === S(uid)).map((d) => d.letter).sort(letterSort),

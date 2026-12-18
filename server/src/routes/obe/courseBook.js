@@ -105,12 +105,13 @@ async function buildBook(ctx) {
   const instVision = ys?.instVision || inst?.vision || ''; const instMission = ys?.instMission || inst?.mission || '';
   facing.address = inst?.address || '';
   begin('Vision and Mission of the Institute', [{ type: 'h', text: 'Vision' }, { type: 'p', text: instVision || '–' }, { type: 'h', text: 'Mission' }, ...(lines(instMission).length ? [{ type: 'list', items: lines(instMission) }] : [{ type: 'p', text: '–' }])]);
-  begin('Vision and Mission of the Department', [{ type: 'h', text: 'Vision' }, { type: 'p', text: ys?.deptVision || dept.vision || '–' }, { type: 'h', text: 'Mission' }, ...(lines(ys?.deptMission || dept.mission).length ? [{ type: 'list', items: lines(ys?.deptMission || dept.mission) }] : [{ type: 'p', text: '–' }])]);
+  // a first-year / basic sciences department has no vision, mission, PEOs or PSOs of its own
+  if (!ctx.noOutcomes) begin('Vision and Mission of the Department', [{ type: 'h', text: 'Vision' }, { type: 'p', text: ys?.deptVision || dept.vision || '–' }, { type: 'h', text: 'Mission' }, ...(lines(ys?.deptMission || dept.mission).length ? [{ type: 'list', items: lines(ys?.deptMission || dept.mission) }] : [{ type: 'p', text: '–' }])]);
   const peos = ys?.peos?.length ? ys.peos : (ver?.outcomes || []).filter((o) => o.type === 'PEO').sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0));
-  begin('Programme Educational Objectives (PEOs)', [peos.length ? { type: 'table', head: ['PEO', 'Statement'], rows: peos.map((p) => [c(p.code, 'co'), c(p.statement, 'txt')]) } : { type: 'p', text: '–' }]);
+  if (!ctx.noOutcomes) begin('Programme Educational Objectives (PEOs)', [peos.length ? { type: 'table', head: ['PEO', 'Statement'], rows: peos.map((p) => [c(p.code, 'co'), c(p.statement, 'txt')]) } : { type: 'p', text: '–' }]);
   const pos = ctx.tree.filter((o) => o.type === 'PO'); const psos = ctx.tree.filter((o) => o.type === 'PSO');
   begin('Programme Outcomes (POs)', [{ type: 'table', head: ['PO', 'Outcome', 'Statement'], rows: pos.map((p) => [c(p.code, 'co'), c(p.title, 'txt'), c(p.statement, 'txt')]) }]);
-  begin('Programme Specific Outcomes (PSOs)', [psos.length ? { type: 'table', head: ['PSO', 'Statement'], rows: psos.map((p) => [c(p.code, 'co'), c(p.title ? `${p.title}: ${p.statement}` : p.statement, 'txt')]) } : { type: 'p', text: '–' }]);
+  if (!ctx.noOutcomes) begin('Programme Specific Outcomes (PSOs)', [psos.length ? { type: 'table', head: ['PSO', 'Statement'], rows: psos.map((p) => [c(p.code, 'co'), c(p.title ? `${p.title}: ${p.statement}` : p.statement, 'txt')]) } : { type: 'p', text: '–' }]);
 
   // 6–7: the course and its outcomes
   begin('Course Details', [{ type: 'kv', rows: [
@@ -131,11 +132,11 @@ async function buildBook(ctx) {
     const blocks = [];
     if (ctx.wks.length) blocks.push({ type: 'h', text: 'CO – WK mapping' }, { type: 'table', ...R.wkT, small: true }, { type: 'p', text: ctx.wks.map((w) => `${w.code}: ${String(w.statement).replace(/\s*\([\s\S]*$/, '')}`).join('\n'), size: 7.5, muted: true });
     if (R.wkPo?.rows?.length) blocks.push({ type: 'h', text: 'CO – PO mapping with respect to WK' }, { type: 'table', ...R.wkPo, small: true });
-    blocks.push({ type: 'h', text: 'Final CO – PO – PSO mapping' }, { type: 'table', head: R.final.head, rows: R.final.avg?.length ? [...R.final.rows, R.final.avg] : R.final.rows, small: true },
+    blocks.push({ type: 'h', text: ctx.noOutcomes ? 'Final CO – PO mapping' : 'Final CO – PO – PSO mapping' }, { type: 'table', head: R.final.head, rows: R.final.avg?.length ? [...R.final.rows, R.final.avg] : R.final.rows, small: true },
       { type: 'p', text: `3 – High, 2 – Medium${rules.ignore_low_mapping ? '' : ', 1 – Low'}, "-" – No correlation (from the % of performance indicators mapped).`, size: 8, muted: true });
     if (R.just.rows.length) blocks.push({ type: 'h', text: 'Justification for the mapping' }, { type: 'table', ...R.just });
-    begin('CO – PO – PSO Mapping', blocks, { landscape: true });
-  } else begin('CO – PO – PSO Mapping', [{ type: 'p', text: 'The COs are not entered yet.', italic: true, muted: true }], { missing: true });
+    begin((ctx.noOutcomes ? 'CO – PO Mapping' : 'CO – PO – PSO Mapping'), blocks, { landscape: true });
+  } else begin((ctx.noOutcomes ? 'CO – PO Mapping' : 'CO – PO – PSO Mapping'), [{ type: 'p', text: 'The COs are not entered yet.', italic: true, muted: true }], { missing: true });
 
   // 10–11: course plans, one per division
   for (const [type, title] of [['proposed_plan', 'Course Plan (proposed)'], ['actual_plan', 'Course Plan (actual)']]) {
