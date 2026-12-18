@@ -157,6 +157,16 @@ function TopNav({ menu, here }) {
     const k = (e) => { if (e.key === '/' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName) && !document.activeElement?.isContentEditable) { e.preventDefault(); setOpen('find'); } };
     document.addEventListener('keydown', k); return () => document.removeEventListener('keydown', k);
   }, []);
+  /** keeps an open section panel inside the window, however many sections the person's menu has */
+  const fitInView = (el) => {
+    if (!el) return;
+    el.style.left = '0px'; el.style.right = 'auto';
+    const r = el.getBoundingClientRect(); const vw = document.documentElement.clientWidth; const gap = 12;
+    let shift = 0;
+    if (r.right > vw - gap) shift = vw - gap - r.right;
+    if (r.left + shift < gap) shift = gap - r.left;
+    el.style.left = `${shift}px`;
+  };
   // "My account" lives in the person's button at the right, not in the bar
   const bar = menu.filter((s) => s.key !== 'account');
   const isSection = open && bar.some((s) => s.key === open);
@@ -177,7 +187,7 @@ function TopNav({ menu, here }) {
                 <Icon name={s.icon} size={16} /><span>{s.short || s.label}</span><span className="chev"><Icon name="down" size={14} /></span>
               </button>
               {isOpen && (
-                <div className={`tnav-panel ${wide ? 'wide' : ''} ${n >= bar.length - 2 ? 'right' : ''}`}>
+                <div ref={fitInView} className={`tnav-panel ${wide ? 'wide' : ''}`}>
                   <div className="tnav-panel-title">{s.label}</div>
                   <div className="tnav-panel-items">
                     {s.items.map((i) => (
