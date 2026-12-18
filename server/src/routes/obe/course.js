@@ -60,6 +60,27 @@ export function roleIn(user, off) {
   return '';
 }
 
+/**
+ * An evaluator who has no other part in the course opens only the reviews whose panel they are on: the page of the
+ * review and its marks (their own column), plus the frame of the course file. Everything else is refused.
+ */
+const EVALUATOR_ROUTES = [
+  ['GET', /^\/$/],
+  ['GET', /^\/assess\/([^/]+)$/],
+  ['GET', /^\/assess\/([^/]+)\/panel$/],
+  ['GET', /^\/assess\/([^/]+)\/rubric\/marks$/],
+  ['PUT', /^\/assess\/([^/]+)\/rubric\/marks$/],
+  ['GET', /^\/assess\/([^/]+)\/rubric\/template\.csv$/],
+  ['POST', /^\/assess\/([^/]+)\/rubric\/upload$/]
+];
+function evaluatorGate(req, reviews) {
+  const path = req.path.replace(/\/+$/, '') || '/';
+  const hit = EVALUATOR_ROUTES.find(([m, re]) => m === req.method && re.test(path));
+  const aid = hit && path.match(hit[1])[1];
+  if (hit && (!aid || reviews.some((r) => S(r._id) === aid))) return;
+  throw httpError(403, 'As an evaluator you can open only the reviews whose panel you are on.');
+}
+
 export async function load(req) {
   if (!isId(req.params.oid)) throw httpError(404, 'Course offering not found.');
   const off = await Offering.findById(req.params.oid)
@@ -68,8 +89,12 @@ export async function load(req) {
     .populate('divisions.faculty', 'name designation departmentRef').populate('coordinator', 'name designation departmentRef').lean();
   if (!off) throw httpError(404, 'Course offering not found.');
   let role = roleIn(req.user, off);
-  // a member of an evaluation panel (project reviews …): views the course file and marks their own column
-  if (!role && await Assessment.exists({ offering: off._id, $or: off.divisions.map((d) => ({ [`panel.${d.letter}.user`]: S(req.user._id) })) })) role = 'evaluator';
+  // a member of an evaluation panel (project reviews …) with no other part in the course: opens only those reviews
+  let reviews = null;
+  if (!role) {
+    reviews = await Assessment.find({ offering: off._id, $or: off.divisions.map((d) => ({ [`panel.${d.letter}.user`]: S(req.user._id) })) }).select('name heldOn').sort({ heldOn: 1, name: 1 }).lean();
+    if (reviews.length) { role = 'evaluator'; evaluatorGate(req, reviews); }
+  }
   if (!role) throw httpError(403, 'You are not assigned to this course.');
   // a core course takes its class list from the department's students list (adds the ones not in it yet)
   await syncRoster(off);
@@ -84,7 +109,7 @@ export async function load(req) {
   // COs frozen for this course from an earlier (or this) year come in here
   const coLock = await applyFrozen(off);
   const ctx = {
-    coLock,
+    coLock, reviews,
     off, role,
     canEdit: !off.isLocked && (role === 'admin' || role === 'coordinator'),
     canReview: canReviewDepartment(req.user, off.department),
@@ -209,6 +234,7 @@ router.get('/', asyncHandler(async (req, res) => {
       batch: off.batch || '', isLocked: off.isLocked, divisions, coordinator: off.coordinator ? { _id: S(off.coordinator), name: off.coordinator.name } : null, department: off.department
     },
     role: ctx.role, canEdit: ctx.canEdit, canReview: ctx.canReview, myDivisions, faculty,
+    reviews: ctx.reviews ? ctx.reviews.map((a) => ({ _id: S(a._id), name: a.name })) : null,
     locked: lockedPages(off), lockPages: LOCK_PAGES,
     requests: openRequests(off).map((r) => ({ _id: r._id, page: r.page, reason: r.reason, at: r.at, by: names[S(r.by)] || '' })),
     // point 9: every division's plans, marks, results, survey and attainment at a glance (for monitoring)

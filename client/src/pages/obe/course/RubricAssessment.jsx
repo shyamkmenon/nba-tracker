@@ -352,7 +352,7 @@ function Results({ d }) {
 }
 
 export default function RubricAssessment({ d, reload }) {
-  const { oid, div } = useCourse();
+  const { oid, div, data } = useCourse();
   const a = d.assessment;
   const [meta, setMeta] = useState({ name: a.name, heldOn: a.heldOn ? a.heldOn.slice(0, 10) : '', weight: a.weight ?? '' });
   const { msgs, busy, save } = useSave();
@@ -363,7 +363,7 @@ export default function RubricAssessment({ d, reload }) {
   const roMeta = !d.canCourse;
   return (
     <>
-      <p style={{ margin: 0 }}><Link to={`/course/${oid}/assess${q}`}>← All assessments</Link> · <Link to={`/course/${oid}/assess/internal${q}`}>Internal marks sheet</Link></p>
+      {data.role !== 'evaluator' && <p style={{ margin: 0 }}><Link to={`/course/${oid}/assess${q}`}>← All assessments</Link> · <Link to={`/course/${oid}/assess/internal${q}`}>Internal marks sheet</Link></p>}
       <form className="card" style={{ padding: '12px 16px' }} onSubmit={saveMeta}><div className="pills" style={{ alignItems: 'end' }}>
         <label className="field">Name<input disabled={roMeta} value={meta.name} onChange={(e) => setMeta({ ...meta, name: e.target.value })} /></label>
         <label className="field">Date<input type="date" disabled={roMeta} value={meta.heldOn} onChange={(e) => setMeta({ ...meta, heldOn: e.target.value })} /></label>
