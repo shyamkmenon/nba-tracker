@@ -59,7 +59,7 @@ export default function Progress() {
               <tbody>
                 {d.offerings.map((o) => (
                   <tr key={o._id}>
-                    <td style={{ minWidth: 200 }}><Link to={`/obe/review/${o._id}`}><b>{o.code}</b></Link> <span style={{ fontSize: 13 }}>{o.name}</span>
+                    <td style={{ minWidth: 200 }}><Link to={o.department ? `/course/${o._id}` : `/obe/review/${o._id}`} title={o.department ? `A ${o.department} course handled by your staff: you view and monitor it; ${o.department} reviews it` : undefined}><b>{o.code}</b></Link> <span style={{ fontSize: 13 }}>{o.name}</span>{o.department && <span className="chip grey" style={{ marginLeft: 4 }}>{o.department}</span>}
                       <div className="muted" style={{ fontSize: 12 }}>S{o.semesterNo} · {o.category} · {o.divisions}{o.isLocked && <> · <span className="chip grey">locked</span></>}{o.requests > 0 && <> · <Link className="chip warn" to={`/obe/review/${o._id}#requests`}>{o.requests} correction request{o.requests > 1 ? 's' : ''}</Link></>}</div></td>
                     <td style={{ fontSize: 13 }}>{o.coordinator}</td>
                     {d.acts.map((a) => { const c = o.cells[a.key]; return c.applicable

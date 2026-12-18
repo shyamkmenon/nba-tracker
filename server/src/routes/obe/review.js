@@ -23,7 +23,7 @@ import { SHORT, reviewStep, approveAll, boardCells, boardTotals, departmentAvera
 import { logAction } from './course.js';
 import { syncObeTasks } from '../../services/obe/taskSync.js';
 import { setActivity } from '../../services/obe/checklist.js';
-import { noOutcomeDepartments } from '../../services/obe/deptFlags.js';
+import { noOutcomeDepartments, handledOfferingsQuery } from '../../services/obe/deptFlags.js';
 import { isLocked } from '../../services/obe/locks.js';
 import { notifyUser } from '../../services/notify.js';
 
@@ -89,8 +89,8 @@ deptReviewRouter.get('/progress', asyncHandler(async (req, res) => {
     Stream.find({ department: d._id, isActive: true }).select('code name').sort({ code: 1 }).lean()
   ]);
   if (!yearId) return res.json({ years, year: null, acts: [], offerings: [], totals: {}, cats, streams, facs: [], canEdit: req.canEdit });
-  const all = await Offering.find({ department: d._id, academicYear: yearId })
-    .populate({ path: 'course', select: 'code name stream' }).populate('category', 'name template')
+  const all = await Offering.find({ ...(await handledOfferingsQuery(d._id)), academicYear: yearId })
+    .populate({ path: 'course', select: 'code name stream' }).populate('category', 'name template').populate('department', 'code')
     .populate('coordinator', 'name').populate('divisions.faculty', 'name').lean();
   const facs = new Map();
   for (const o of all) { if (o.coordinator) facs.set(S(o.coordinator), o.coordinator.name); for (const x of o.divisions) if (x.faculty) facs.set(S(x.faculty), x.faculty.name); }
@@ -103,15 +103,16 @@ deptReviewRouter.get('/progress', asyncHandler(async (req, res) => {
   if (req.query.only === 'review') offs = offs.filter((o) => (o.checklist || []).some((r) => r.status === 'submitted'));
   if (req.query.only === 'requests') offs = offs.filter((o) => (o.unlockRequests || []).some((r) => r.status === 'open'));
   const acts = ACTIVITIES.map((a) => ({ ...a, short: SHORT[a.key] || a.key }));
-  const noPso = (await noOutcomeDepartments()).has(S(d._id));
+  const noOut = await noOutcomeDepartments();
   res.json({
     years, year: yearId, cats, streams, canEdit: req.canEdit, totals, acts,
     facs: [...facs.entries()].map(([_id, name]) => ({ _id, name })).sort((a, b) => a.name.localeCompare(b.name)),
     offerings: offs.map((o) => {
-      const app = applicableAkeys(ACTIVITY_KEYS, offeringTemplate(o.templateSnapshot, o.category?.template), o.divisions.length, { noPso });
+      const app = applicableAkeys(ACTIVITY_KEYS, offeringTemplate(o.templateSnapshot, o.category?.template), o.divisions.length, { noPso: noOut.has(S(o.department?._id ?? o.department)) });
       const letters = o.divisions.map((x) => x.letter).sort(letterSort);
       return {
         _id: o._id, code: o.course?.code, name: o.course?.name, semesterNo: o.semesterNo, category: o.category?.name, isLocked: o.isLocked,
+        department: S(o.department?._id ?? o.department) !== S(d._id) ? (o.department?.code || '') : '',      // handled for another department
         requests: (o.unlockRequests || []).filter((r) => r.status === 'open').length,
         divisions: letters.length > 1 ? `${letters.length} divisions` : `Div ${letters[0] || '—'}`, coordinator: o.coordinator?.name || '—',
         ...boardCells({ checklist: o.checklist || [], divisionChecklist: o.divisionChecklist || [] }, ACTIVITIES, app)

@@ -15,3 +15,14 @@ export const clearDepartmentFlags = () => { cache = null; };
 export async function applicableOpts(off) {
   return { noPso: (await noOutcomeDepartments()).has(String(off.department?._id ?? off.department)) };
 }
+
+/**
+ * Offerings a department looks after: its own and, for a department without its own programme (first year), the course
+ * files of other departments that its staff handle (as coordinator or division faculty).
+ */
+export async function handledOfferingsQuery(deptId) {
+  if (!(await noOutcomeDepartments()).has(String(deptId))) return { department: deptId };
+  const { User } = await import('../../models/index.js');
+  const staff = (await User.find({ departmentRef: deptId }).select('_id').lean()).map((u) => u._id);
+  return { $or: [{ department: deptId }, { coordinator: { $in: staff } }, { 'divisions.faculty': { $in: staff } }] };
+}

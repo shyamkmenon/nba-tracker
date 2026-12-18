@@ -50,7 +50,7 @@ export default function MyCourses() {
           <tbody>
             {(data?.courses || []).map((c) => (
               <tr key={c._id}>
-                <td>{c.semesterNo}</td><td><b>{c.code}</b> {c.name}</td><td>{c.category}</td>
+                <td>{c.semesterNo}</td><td><b>{c.code}</b> {c.name}{c.otherDepartment && c.department && <span className="chip grey" style={{ marginLeft: 4 }} title={`A ${c.department} course`}>{c.department}</span>}</td><td>{c.category}</td>
                 <td style={{ fontSize: 13 }}>
                   {all ? (<>{c.coordinator ? <>{c.coordinator} <span className="chip blue">coordinator</span></> : <span className="chip grey">no coordinator</span>}<div>{c.divisions.map((d) => `${d.letter}: ${d.faculty || '—'}`).join(' · ')}</div></>)
                     : (<>{c.role === 'coordinator' && <span className="chip blue">Coordinator</span>} {c.mine.length ? `Division ${c.mine.join(', ')}` : (c.role === 'coordinator' ? '' : 'View only')}{c.role !== 'coordinator' && c.coordinator && <div className="muted">Coordinator: {c.coordinator}</div>}</>)}
