@@ -20,7 +20,7 @@ import { applyChoice } from '../../services/obe/attainment.js';
 import { itemLeaves } from '../../services/obe/checklist.js';
 import { xround, toFloat } from '../../services/obe/php.js';
 import { byRoll } from '../../services/obe/roster.js';
-import { schemeOf, toolFraction, INTERNAL_METHODS, internalGroup, attainmentWeightsFrom } from '../../services/obe/internalScheme.js';
+import { schemeOf, toolFraction, INTERNAL_METHODS, internalGroup, applyInternalWeights } from '../../services/obe/internalScheme.js';
 import {
   METHODS, TASK_WORDS, readRubricForm, rubricItems, setOf, scoreTask, finalMark, csvHeading, matchColumns, idColumns, criterionStats
 } from '../../services/obe/rubric.js';
@@ -381,7 +381,7 @@ export async function sheet(ctx, div) {
   const byTool = Object.fromEntries(scheme.tools.map((t) => [t.key, listOf(t.key).filter((a) => !out.has(S(a._id)))]));
   const view = (t) => {
     const list = listOf(t.key);
-    return { _id: t.key, key: t.key, name: t.label, kind: 'tool', outOf: t.marks, method: t.method, methodText: INTERNAL_METHODS[t.method], optional: t.optional, included: t.included,
+    return { _id: t.key, key: t.key, name: t.label, group: t.group || '', kind: 'tool', outOf: t.marks, method: t.method, methodText: INTERNAL_METHODS[t.method], optional: t.optional, included: t.included,
       assessments: list.map((a) => ({ _id: S(a._id), name: a.name, included: !out.has(S(a._id)), counted: !out.has(S(a._id)) && countsFor(a, div, multi) })) };
   };
   const cols = scheme.tools.map(view);
@@ -426,11 +426,7 @@ function syncInternalWeights(ctx, scheme) {
   const tree = normalizeTemplate(ctx.template, code);
   const g = internalGroup(tree);
   if (!g) return null;
-  const w = attainmentWeightsFrom(scheme);
-  if (!Object.keys(w).length) return null;
-  const walk = (n) => { if (n.key !== undefined && w[n.key] !== undefined) n.weight = w[n.key]; (n.children || []).forEach(walk); };
-  walk(g);
-  return tree;
+  return applyInternalWeights(g, scheme) ? tree : null;
 }
 
 const schemeSchema = z.object({

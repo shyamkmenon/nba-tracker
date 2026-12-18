@@ -1,6 +1,8 @@
 // Tools-and-weights editor (React version of render_tool_tree() in ToolTree.php).
 // It does not change the tree itself: it collects the edits in the same shape as the PHP form
-//   { w: { path: weight }, l: { path: label }, min: { path: n }, del: { path: 1 }, new: { path: {...} } }
+//   { w: { path: weight }, l: { path: label }, min: { path: n }, del: { path: 1 }, new: { path: {...} },
+//     grp: { path: { label, weight, tool: {...} } }  (a new group inside a group),
+//     mv: { toolPath: groupPath | 'new:<path>' }    (move a tool to another group, or to a group added in this save) }
 // and the server applies them with the same rules (services/obe/toolTree.js).
 
 const INPUT_TYPES = {
@@ -14,7 +16,7 @@ const ROLE_INPUTS = { direct: ['items', 'university_grade', 'university_mark', '
 const isLeaf = (n) => !n.children || n.children.length === 0;
 const num = (v) => { const x = Math.round(Number(v || 0) * 10000) / 10000; return String(x); };
 
-export function emptyEdits() { return { w: {}, l: {}, min: {}, del: {}, new: {} }; }
+export function emptyEdits() { return { w: {}, l: {}, min: {}, del: {}, new: {}, grp: {}, mv: {} }; }
 
 function leavesByKey(n, out = {}) {
   if (isLeaf(n)) { if (n.key) out[n.key] = n; return out; }
@@ -22,16 +24,37 @@ function leavesByKey(n, out = {}) {
   return out;
 }
 
-export default function ToolTreeEditor({ tree, edits, onChange, readOnly = false, base = null, used = [] }) {
+export default function ToolTreeEditor({ tree, edits: given, onChange, readOnly = false, base = null, used = [] }) {
+  const edits = { ...emptyEdits(), ...given };
   const baseLeaves = base ? leavesByKey(base) : {};
+  const baseGroups = new Set();
+  const walkBase = (n) => { if (!isLeaf(n)) { baseGroups.add(String(n.label).toLowerCase()); n.children.forEach(walkBase); } };
+  if (base) walkBase(base);
   const set = (part, path, value) => onChange({ ...edits, [part]: { ...edits[part], [path]: value } });
+  // every group with its path, role and full name ("Direct › Internal › Theory part"), for "move to"
+  const groupList = [];
+  const collect = (n, p, role, names) => { const r = n.role ?? role; if (isLeaf(n)) return; if (p !== 'r') groupList.push({ p, role: r, name: [...names, n.label].join(' › '), node: n }); n.children.forEach((c, i) => collect(c, `${p}.${i}`, r, p === 'r' ? [] : [...names, n.label])); };
+  collect(tree, 'r', null, []);
+  const pendingGroups = Object.entries(edits.grp).filter(([, g]) => g?.label?.trim()).map(([p, g]) => ({ p: `new:${p}`, role: groupList.find((x) => x.p === p)?.role ?? null, name: `${groupList.find((x) => x.p === p)?.name ?? ''} › ${g.label.trim()} (new)` }));
+  const parentPath = (p) => p.split('.').slice(0, -1).join('.');
   const weightOf = (n, p) => (edits.w[p] !== undefined ? edits.w[p] : n.weight ?? (p === 'r' ? 1 : 0));
 
   // weights of the children of every group (for the "adds up to" line)
+  const leafPaths = [];
+  const lp = (n, p) => { if (isLeaf(n)) leafPaths.push({ p, n }); else n.children.forEach((c, i) => lp(c, `${p}.${i}`)); };
+  lp(tree, 'r');
   const sumOf = (n, p) => {
-    const kids = (n.children || []).map((c, i) => Number(weightOf(c, `${p}.${i}`)) || 0);
+    const kids = (n.children || []).map((c, i) => (edits.mv[`${p}.${i}`] && edits.mv[`${p}.${i}`] !== p ? 0 : Number(weightOf(c, `${p}.${i}`)) || 0));
     const added = edits.new[p]?.label?.trim() ? Number(edits.new[p].weight) || 0 : 0;
-    return Math.round((kids.reduce((a, b) => a + b, 0) + added) * 10000) / 10000;
+    const grp = edits.grp[p]?.label?.trim() ? Number(edits.grp[p].weight) || 0 : 0;
+    const movedIn = leafPaths.filter((x) => edits.mv[x.p] === p && parentPath(x.p) !== p).reduce((a, x) => a + (Number(weightOf(x.n, x.p)) || 0), 0);
+    return Math.round((kids.reduce((a, b) => a + b, 0) + added + grp + movedIn) * 10000) / 10000;
+  };
+  /** The weights inside a group being added: its first tool and the tools moved into it. */
+  const newGroupSum = (p) => {
+    const g = edits.grp[p];
+    const first = g?.tool?.label?.trim() ? Number(g.tool.weight) || 0 : 0;
+    return Math.round((first + leafPaths.filter((x) => edits.mv[x.p] === `new:${p}`).reduce((a, x) => a + (Number(weightOf(x.n, x.p)) || 0), 0)) * 10000) / 10000;
   };
   const sumLine = (n, p, prefix = 'weights here add up to ') => {
     const s = sumOf(n, p); const good = Math.abs(s - 1) < 0.0001;
@@ -59,6 +82,28 @@ export default function ToolTreeEditor({ tree, edits, onChange, readOnly = false
     );
   };
 
+  const addGroupRow = (p, role) => {
+    if (readOnly || role === 'indirect') return null;
+    const v = edits.grp[p] || { label: '', weight: '', tool: { label: '', weight: '', input: 'items' } };
+    const upd = (k, val) => set('grp', p, { ...v, [k]: val });
+    const open = v.label !== '' || v._open;
+    if (!open) return <li key={`addg-${p}`} className="toolrow add"><button type="button" className="btn small" onClick={() => upd('_open', true)}>+ Add a group here</button><span className="muted">e.g. "Theory part" and "Project part" of a PBL course, each with its own tools and weight</span></li>;
+    const s = newGroupSum(p); const good = Math.abs(s - 1) < 0.0001;
+    return (
+      <li key={`addg-${p}`} className="toolrow add newgroup">
+        <span className="muted">New group:</span>
+        <input className="w" type="number" step="0.01" min="0" max="1" placeholder="weight" aria-label="Weight of the new group" value={v.weight} onChange={(e) => upd('weight', e.target.value)} />
+        <input className="nm" placeholder="e.g. Project part" aria-label="Name of the new group" value={v.label} onChange={(e) => upd('label', e.target.value)} style={{ fontWeight: 600 }} />
+        <span className="muted">first tool (optional):</span>
+        <input className="w" type="number" step="0.01" min="0" max="1" placeholder="weight" aria-label="Weight of the first tool of the new group" value={v.tool?.weight ?? ''} onChange={(e) => upd('tool', { ...v.tool, weight: e.target.value })} />
+        <input className="nm" placeholder="e.g. Review 1" aria-label="First tool of the new group" value={v.tool?.label ?? ''} onChange={(e) => upd('tool', { ...v.tool, label: e.target.value })} />
+        <span className={`chip ${good ? 'good' : 'bad'}`}>inside: {s}{good ? ' ✓' : ' (must be 1)'}</span>
+        <button type="button" className="btn small" onClick={() => onChange({ ...edits, grp: { ...edits.grp, [p]: undefined }, mv: Object.fromEntries(Object.entries(edits.mv).filter(([, t]) => t !== `new:${p}`)) })}>Cancel</button>
+        <span className="muted" style={{ flexBasis: '100%' }}>Move tools into it with "move to" on each tool, then save.</span>
+      </li>
+    );
+  };
+
   const node = (n, p, role) => {
     const r = n.role ?? role;
     const tool = isLeaf(n);
@@ -77,15 +122,27 @@ export default function ToolTreeEditor({ tree, edits, onChange, readOnly = false
                 <label className="muted">required <input className="mn" type="number" min={floor} max={n.multiple ? 10 : 1} disabled={readOnly} value={edits.min[p] ?? n.min ?? 0} onChange={(e) => set('min', p, e.target.value)} /></label>
               )}
               {n.split && <span className="muted" title="How the weight is shared when there are 2, 3 or 4 of them">split {Object.entries(n.split).map(([k, v]) => `${k}: ${v.map(num).join('/')}`).join('; ')}</span>}
+              {!readOnly && (() => {
+                const here = parentPath(p);
+                const opts = [...groupList.filter((g) => g.role === r && g.p !== here), ...pendingGroups.filter((g) => g.role === r)];
+                if (!opts.length) return null;
+                return <select aria-label={`Move ${n.label} to`} value={edits.mv[p] || ''} onChange={(e) => set('mv', p, e.target.value)} title="Move this tool to another group; it keeps its assessments and marks"><option value="">move to…</option>{opts.map((g) => <option key={g.p} value={g.p}>{g.name}</option>)}</select>;
+              })()}
               {removable && <label className="muted"><input type="checkbox" checked={removed} onChange={(e) => set('del', p, e.target.checked ? 1 : 0)} /> remove</label>}
               {base && baseLeaves[n.key] && <span className="muted">from the category</span>}
             </>
-          ) : <span className="muted">group</span>}
+          ) : (
+            <>
+              <span className="muted">group</span>
+              {!readOnly && p.split('.').length >= 3 && !baseGroups.has(String(n.label).toLowerCase()) && <label className="muted" title="Move its tools out first"><input type="checkbox" checked={Boolean(edits.del[p])} onChange={(e) => set('del', p, e.target.checked ? 1 : 0)} /> remove group</label>}
+            </>
+          )}
         </div>
         {!tool && (
           <ul className="tooltree">
             {n.children.map((c, i) => node(c, `${p}.${i}`, r))}
             {addRow(p, r)}
+            {addGroupRow(p, r)}
             <li key={`sum-${p}`}>{sumLine(n, p)}</li>
           </ul>
         )}
@@ -115,6 +172,7 @@ export default function ToolTreeEditor({ tree, edits, onChange, readOnly = false
             <ul className="tooltree">
               {(g.children || []).map((c, j) => node(c, `${p}.${j}`, role))}
               {addRow(p, role)}
+              {addGroupRow(p, role)}
             </ul>
           </section>
         );

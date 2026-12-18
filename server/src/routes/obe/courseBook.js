@@ -227,7 +227,7 @@ async function buildBook(ctx) {
       { type: 'p', text: 'The internal (CIA) marks of each student: attendance, each internal tool (its assessments taken from the marks entered, averaged or the best, and scaled to the tool\'s marks), grace marks and the total. The same tools, without attendance, make the Internal part of the CO attainment.' },
       { type: 'table', head: ['Parameter', 'Marks', 'From'], rows: [
         [c('Attendance', 'txt'), c(n2(s0.attendanceMax)), c('Attendance of the student', 'txt')],
-        ...s0.cols.map((x) => [c(x.name, 'txt'), c(n2(x.outOf)), c(`${x.methodText}: ${x.assessments.filter((a) => a.included).map((a) => a.name).join(', ') || '–'}${x.assessments.some((a) => !a.included) ? ` (not counted: ${x.assessments.filter((a) => !a.included).map((a) => a.name).join(', ')})` : ''}`, 'txt')]),
+        ...s0.cols.map((x) => [c(x.group ? `${x.group} › ${x.name}` : x.name, 'txt'), c(n2(x.outOf)), c(`${x.methodText}: ${x.assessments.filter((a) => a.included).map((a) => a.name).join(', ') || '–'}${x.assessments.some((a) => !a.included) ? ` (not counted: ${x.assessments.filter((a) => !a.included).map((a) => a.name).join(', ')})` : ''}`, 'txt')]),
         ...(s0.graceMax > 0 ? [[c('Grace', 'txt'), c(`up to ${n2(s0.graceMax)}`), c('', 'txt')]] : []),
         [c('Total', 'txt'), c(n2(s0.maxTotal)), c('', 'txt')]
       ] }
