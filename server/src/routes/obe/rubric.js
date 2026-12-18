@@ -9,6 +9,7 @@ import multer from 'multer';
 import mongoose from 'mongoose';
 import { z } from 'zod';
 import { Offering, Assessment, Mark, Student } from '../../models/index.js';
+import { normalizeTemplate } from '../../services/obe/toolTree.js';
 import { asyncHandler, validate, httpError } from '../../middleware/common.js';
 import { load, logAction, lettersOf, myDivisionsOf, canEditDivision, saveChecklist, reply } from './course.js';
 import { touchStep } from '../../services/obe/checklist.js';
@@ -19,6 +20,7 @@ import { applyChoice } from '../../services/obe/attainment.js';
 import { itemLeaves } from '../../services/obe/checklist.js';
 import { xround, toFloat } from '../../services/obe/php.js';
 import { byRoll } from '../../services/obe/roster.js';
+import { schemeOf, toolFraction, INTERNAL_METHODS, internalGroup, attainmentWeightsFrom } from '../../services/obe/internalScheme.js';
 import {
   METHODS, TASK_WORDS, readRubricForm, rubricItems, setOf, scoreTask, finalMark, csvHeading, matchColumns, idColumns, criterionStats
 } from '../../services/obe/rubric.js';
@@ -259,8 +261,8 @@ router.post('/assess/:aid/rubric/upload', upload.single('file'), asyncHandler(as
 
 // ================================================================== internal (CIA) marks sheet
 
-/** A question paper's converted mark for one student: (total after choices) / max total × outOf. */
-function paperMark(a, div, row) {
+/** A question paper's mark for one student as a fraction of its maximum (after choices); null when not written. */
+function paperFraction(a, div, row) {
   const its = scopeItems(a.items, div); const eng = engineItems(its, a.groups);
   const qmeta = new Map(eng.map((it) => [it.id, { option: it.option_no, group: it.choice_group_id ? `G${it.choice_group_id}` : null }]));
   const groups = {}; for (const it of eng) if (it.choice_group_id) groups[`G${it.choice_group_id}`] = { answer: Math.trunc(toFloat(it.answer_count)) };
@@ -269,43 +271,112 @@ function paperMark(a, div, row) {
   const clean = Object.keys(groups).length ? applyChoice(full, qmeta, groups) : full;
   const total = Object.values(clean).filter((v) => !blank(v)).reduce((x, v) => x + toFloat(v), 0);
   const max = a.mode === 'division' ? toFloat(a.maxTotals?.[div]) : toFloat(a.maxTotal);
-  return max > 0 ? xround((total / max) * toFloat(a.outOf), 2) : null;
+  return max > 0 ? Math.min(1, total / max) : null;
 }
 
+/** Does an assessment count for this division yet? (its marks are in) */
+const countsFor = (a, div, multi) => (a.kind === 'rubric' ? true : (a.uploads || []).some((u) => !multi || u.division === div));
+
+/**
+ * The internal marks sheet of one division (div; null = all): attendance, each internal tool (its assessments taken
+ * automatically, averaged or the best, scaled to the tool's marks), grace and the total.
+ */
 export async function sheet(ctx, div) {
   const { off } = ctx;
   const multi = lettersOf(off).length > 1;
   const students = await classOf(off, multi ? div : null);
-  const order = itemLeaves(ctx.template).map((l) => l.key);
-  const list = (await Assessment.find({ offering: off._id }).lean())
-    .sort((x, y) => (order.indexOf(x.componentKey) - order.indexOf(y.componentKey)) || ((x.seqNo ?? 0) - (y.seqNo ?? 0)));
-  const cols = list.map((a) => ({ _id: S(a._id), name: a.name, kind: a.kind || 'questions', outOf: a.kind === 'rubric' ? toFloat(a.rubric?.outOf) || null : (a.outOf ?? null), method: a.kind === 'rubric' ? `${METHODS[a.rubric?.method] || ''}${a.rubric?.method === 'best' ? ` (N = ${a.rubric.bestN})` : ''}` : 'Total of the paper, converted' }));
-  const marks = await Mark.find({ assessment: { $in: list.map((a) => a._id) }, student: { $in: students.map((s) => s._id) } }).lean();
+  const all = (await Assessment.find({ offering: off._id }).lean()).sort((x, y) => (x.seqNo ?? 0) - (y.seqNo ?? 0));
+  const scheme = schemeOf(off, ctx.template, all);
+  const byTool = Object.fromEntries(scheme.tools.map((t) => [t.key, all.filter((a) => a.componentKey === t.key)]));
+  const cols = scheme.tools.map((t) => {
+    const list = byTool[t.key];
+    const counted = list.filter((a) => countsFor(a, div, multi));
+    return { _id: t.key, key: t.key, name: t.label, kind: 'tool', outOf: t.marks, method: t.method, methodText: INTERNAL_METHODS[t.method], assessments: list.map((a) => ({ _id: S(a._id), name: a.name, counted: counted.includes(a) })) };
+  });
+  const marks = await Mark.find({ assessment: { $in: all.map((a) => a._id) }, student: { $in: students.map((s) => s._id) } }).lean();
   const at = new Map(marks.map((m) => [`${S(m.assessment)}:${S(m.student)}`, m.marks || {}]));
   const cia = off.cia || {};
-  const attendanceMax = cia.attendanceMax ?? 5; const graceMax = cia.graceMax ?? 0;
   const rows = students.map((s) => {
-    const vals = {};
-    for (const a of list) {
-      const row = at.get(`${S(a._id)}:${S(s._id)}`);
-      const col = cols.find((c) => c._id === S(a._id));
-      if (!col.outOf) { vals[S(a._id)] = null; continue; }
-      vals[S(a._id)] = a.kind === 'rubric'
-        ? (row ? finalMark(a.rubric, a.items.map((it) => ({ mark: row[S(it._id)] ?? null, max: it.maxMarks }))) : null)
-        : paperMark(a, s.division, row);
+    const vals = {}; const parts = {};
+    for (const t of scheme.tools) {
+      const fr = [];
+      for (const a of byTool[t.key].filter((x) => countsFor(x, div, multi))) {
+        const row = at.get(`${S(a._id)}:${S(s._id)}`);
+        let f;
+        if (a.kind === 'rubric') {
+          const fm = row ? finalMark(a.rubric, a.items.map((it) => ({ mark: row[S(it._id)] ?? null, max: it.maxMarks }))) : null;
+          f = fm === null ? null : (toFloat(a.rubric?.outOf) > 0 ? fm / toFloat(a.rubric.outOf) : null);
+          if (f === null && !row) continue;                     // no rubric marks yet for this student: not counted
+        } else f = paperFraction(a, s.division, row);
+        fr.push(f === null ? 0 : f);                            // absent in a counted assessment = 0
+        (parts[t.key] = parts[t.key] || []).push({ name: a.name, pct: f === null ? null : xround(f * 100, 1) });
+      }
+      const k = toolFraction(fr, t.method);
+      vals[t.key] = k === null ? null : xround(k * t.marks, 2);
     }
     const attendance = cia.attendance?.[S(s._id)] ?? null; const grace = cia.grace?.[S(s._id)] ?? null;
-    const parts = [attendance, grace, ...Object.values(vals)].filter((v) => !blank(v)).map(toFloat);
-    return { student: S(s._id), regNo: s.regNo, name: s.name, division: s.division, attendance, grace, vals, total: parts.length ? xround(parts.reduce((x, y) => x + y, 0), 2) : null };
+    const got = [attendance, grace, ...Object.values(vals)].filter((v) => !blank(v)).map(toFloat);
+    return { student: S(s._id), regNo: s.regNo, name: s.name, division: s.division, attendance, grace, vals, parts, total: got.length ? xround(got.reduce((x, y) => x + y, 0), 2) : null };
   });
-  const maxTotal = xround(attendanceMax + cols.reduce((x, c) => x + (c.outOf || 0), 0), 2);
-  return { cols, rows, attendanceMax, graceMax, maxTotal, ciaMarks: off.course?.ciaMarks ?? null, multi, div };
+  return { cols, rows, attendanceMax: scheme.attendanceMax, graceMax: scheme.graceMax, maxTotal: scheme.maxTotal, ciaMarks: scheme.ciaMarks, schemeSaved: scheme.saved, multi, div };
 }
 
 router.get('/internal', asyncHandler(async (req, res) => {
   const ctx = await load(req);
   const div = divOf(ctx, req.user, req.query.div);
-  res.json({ ...(await sheet(ctx, div)), canDiv: canEditDivision(ctx, req.user, div), canCourse: ctx.canEdit, divisions: lettersOf(ctx.off) });
+  res.json({ ...(await sheet(ctx, div)), canDiv: canEditDivision(ctx, req.user, div), canCourse: ctx.canEdit, canScheme: ctx.canWeights, hasInternalGroup: Boolean(internalGroup(ctx.template)), divisions: lettersOf(ctx.off) });
+}));
+
+/** Put the internal scheme's proportions (attendance left out) as the weights of the Internal group of the tools. */
+function syncInternalWeights(ctx, scheme) {
+  const code = ctx.off.category?.code || '';
+  const tree = normalizeTemplate(ctx.template, code);
+  const g = internalGroup(tree);
+  if (!g) return null;
+  const w = attainmentWeightsFrom(scheme);
+  if (!Object.keys(w).length) return null;
+  const walk = (n) => { if (n.key !== undefined && w[n.key] !== undefined) n.weight = w[n.key]; (n.children || []).forEach(walk); };
+  walk(g);
+  return tree;
+}
+
+const schemeSchema = z.object({
+  attendanceMax: z.union([z.string(), z.number()]), graceMax: z.union([z.string(), z.number()]).default(0),
+  tools: z.record(z.object({ marks: z.union([z.string(), z.number()]), method: z.enum(['average', 'best']).default('average') })),
+  syncWeights: z.boolean().default(true)
+});
+
+/** The internal scheme: marks of attendance and of each internal tool, and how a tool's assessments combine. */
+router.put('/internal/scheme', validate(schemeSchema), asyncHandler(async (req, res) => {
+  const ctx = await load(req);
+  lockedCheck(ctx);
+  if (!ctx.canWeights) throw httpError(403, 'Only the course coordinator or the programme coordinator (PC) sets the internal mark scheme.');
+  const all = await Assessment.find({ offering: ctx.off._id }).select('componentKey kind outOf').lean();
+  const current = schemeOf(ctx.off, ctx.template, all);
+  const errors = [];
+  const num = (v, what) => { const n = Number(String(v).trim()); if (String(v).trim() === '' || !Number.isFinite(n) || n < 0) { errors.push(`${what}: give a mark of 0 or more.`); return 0; } return n; };
+  const attendanceMax = num(req.body.attendanceMax, 'Attendance');
+  const graceMax = num(req.body.graceMax, 'Grace');
+  const scheme = {};
+  for (const t of current.tools) {
+    const v = req.body.tools[t.key];
+    scheme[t.key] = { marks: v ? num(v.marks, t.label) : t.marks, method: v?.method || t.method };
+  }
+  const total = attendanceMax + Object.values(scheme).reduce((x, t) => x + t.marks, 0);
+  const cia = ctx.off.course?.ciaMarks;
+  if (cia != null && Math.abs(total - cia) > 1e-6) errors.push(`Attendance and the tools add up to ${xround(total, 2)}, but the course's internal (CIA) marks are ${cia}.`);
+  if (errors.length) return res.status(400).json({ error: 'Not saved. Please correct the points below.', errors: [...new Set(errors)] });
+  const next = { attendance: {}, grace: {}, ...(ctx.off.cia || {}), attendanceMax, graceMax, scheme };
+  const set = { cia: next };
+  ctx.off.cia = next;
+  let synced = false;
+  if (req.body.syncWeights) {
+    const tree = syncInternalWeights(ctx, schemeOf(ctx.off, ctx.template, all));
+    if (tree) { set.templateSnapshot = tree; ctx.off.templateSnapshot = tree; synced = true; }
+  }
+  await Offering.updateOne({ _id: ctx.off._id }, { $set: set });
+  logAction(ctx.off._id, req.user, 'internal:scheme', `attendance ${attendanceMax}, ${current.tools.map((t) => `${t.label} ${scheme[t.key].marks} (${scheme[t.key].method})`).join(', ')}${synced ? '; attainment weights updated' : ''}`);
+  reply(res, ctx, [{ t: 'ok', m: `Internal mark scheme saved${synced ? ', and the Internal tools\u2019 attainment weights now follow it' : ''}.` }]);
 }));
 
 const ciaSchema = z.object({
@@ -321,7 +392,7 @@ router.put('/internal', validate(ciaSchema), asyncHandler(async (req, res) => {
   const cia = { attendanceMax: 5, graceMax: 0, attendance: {}, grace: {}, ...(ctx.off.cia || {}) };
   const errors = [];
   if (req.body.attendanceMax !== undefined || req.body.graceMax !== undefined) {
-    if (!ctx.canEdit) throw httpError(403, 'Only the coordinator sets the maximum marks of the internal sheet.');
+    if (!ctx.canWeights) throw httpError(403, 'Only the course coordinator or the PC sets the maximum marks of the internal sheet.');
     const am = toFloat(req.body.attendanceMax ?? cia.attendanceMax); const gm = toFloat(req.body.graceMax ?? cia.graceMax);
     if (am < 0 || gm < 0) errors.push('Maximum marks cannot be negative.');
     cia.attendanceMax = am; cia.graceMax = gm;

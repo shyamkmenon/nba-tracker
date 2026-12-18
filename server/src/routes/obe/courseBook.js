@@ -162,9 +162,9 @@ async function buildBook(ctx) {
   const order = leaves.map((l) => l.key);
   all.sort((a, b) => (order.indexOf(a.componentKey) - order.indexOf(b.componentKey)) || ((a.seqNo ?? 0) - (b.seqNo ?? 0)));
   const toolName = Object.fromEntries(leaves.map((l) => [l.key, l.label]));
-  begin('Assessments', [{ type: 'table', head: ['Assessment', 'Tool', 'Held on', 'Type', 'Maximum', 'Converted to', 'COs', 'Marks of'], rows: all.map((a) => [
+  begin('Assessments', [{ type: 'table', head: ['Assessment', 'Tool', 'Held on', 'Type', 'Maximum', 'COs', 'Marks of'], rows: all.map((a) => [
     c(a.name, 'txt'), c(toolName[a.componentKey] || a.componentKey, 'txt'), c(dateText(a.heldOn)), c(a.kind === 'rubric' ? 'Rubric' : (a.mode === 'division' ? 'Own paper per division' : 'Common paper')),
-    c(a.kind === 'rubric' ? '–' : n2(a.maxTotal)), c(a.kind === 'rubric' ? n2(a.rubric?.outOf) : n2(a.outOf)),
+    c(a.kind === 'rubric' ? n2(a.rubric?.outOf) : n2(a.maxTotal)),
     c([...new Set((a.items || []).flatMap((it) => it.cos || []).concat(a.cos || []))].sort((x, y) => x - y).map((k) => `CO${k}`).join(', ')),
     c((a.uploads || []).map((u) => u.division).sort(letterSort).join(', ') || '–')
   ]) }]);
@@ -176,7 +176,7 @@ async function buildBook(ctx) {
     const byStudent = new Map(marks.map((m) => [S(m.student), m.marks || {}]));
     const setup = [];
     setup.push({ type: 'kv', rows: [['Tool', toolName[a.componentKey] || a.componentKey], ['Held on', dateText(a.heldOn) || '–'], ['Weight in its tool', a.weight != null ? n2(a.weight) : 'as the template'],
-      ...(a.kind === 'rubric' ? [['Final mark', `${METHODS[a.rubric?.method] || a.rubric?.method || ''}${a.rubric?.method === 'best' ? ` (N = ${a.rubric?.bestN})` : ''}, out of ${n2(a.rubric?.outOf)}`]] : [['Maximum marks', n2(a.maxTotal)], ['Converted to (internal marks)', a.outOf != null ? n2(a.outOf) : '–']])] });
+      ...(a.kind === 'rubric' ? [['Final mark', `${METHODS[a.rubric?.method] || a.rubric?.method || ''}${a.rubric?.method === 'best' ? ` (N = ${a.rubric?.bestN})` : ''}, out of ${n2(a.rubric?.outOf)}`]] : [['Maximum marks', n2(a.maxTotal)]])] });
     if (a.kind === 'rubric') {
       setup.push({ type: 'h', text: `${a.rubric?.taskWord || 'Task'}s` }, { type: 'table', head: ['No.', 'Title', 'COs', 'Rubric', 'Maximum'], rows: (a.items || []).map((it) => [c(it.qno, 'co'), c(it.title, 'txt'), c((it.cos || []).map((k) => `CO${k}`).join(', ')), c(setOf(a.rubric, it).name || '', 'txt'), c(n2(it.maxMarks))]) });
       for (const s of a.rubric?.sets || []) setup.push({ type: 'h', text: `Rubric: ${s.name}` }, { type: 'table', head: ['Criterion', 'Maximum'], rows: (s.criteria || []).map((k) => [c(k.label, 'txt'), c(n2(k.max))]) });
@@ -217,7 +217,18 @@ async function buildBook(ctx) {
   }
 
   // 14: internal marks sheet per division
-  begin('Internal Marks', [{ type: 'p', text: 'The internal (CIA) marks of each student: attendance, each assessment converted to its internal mark, grace marks and the total.' }]);
+  {
+    const s0 = await internalSheet(ctx, letters[0] ?? null);
+    begin('Internal Marks', [
+      { type: 'p', text: 'The internal (CIA) marks of each student: attendance, each internal tool (its assessments taken from the marks entered, averaged or the best, and scaled to the tool\'s marks), grace marks and the total. The same tools, without attendance, make the Internal part of the CO attainment.' },
+      { type: 'table', head: ['Parameter', 'Marks', 'From'], rows: [
+        [c('Attendance', 'txt'), c(n2(s0.attendanceMax)), c('Attendance of the student', 'txt')],
+        ...s0.cols.map((x) => [c(x.name, 'txt'), c(n2(x.outOf)), c(`${x.methodText}: ${x.assessments.map((a) => a.name).join(', ') || '–'}`, 'txt')]),
+        ...(s0.graceMax > 0 ? [[c('Grace', 'txt'), c(`up to ${n2(s0.graceMax)}`), c('', 'txt')]] : []),
+        [c('Total', 'txt'), c(n2(s0.maxTotal)), c('', 'txt')]
+      ] }
+    ]);
+  }
   for (const l of letters) {
     const s = await internalSheet(ctx, l);
     const cols = s.cols.filter((x) => x.outOf);
