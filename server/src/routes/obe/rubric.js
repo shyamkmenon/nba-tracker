@@ -18,6 +18,7 @@ import { csvLine, scopeItems, engineItems } from '../../services/obe/assessments
 import { applyChoice } from '../../services/obe/attainment.js';
 import { itemLeaves } from '../../services/obe/checklist.js';
 import { xround, toFloat } from '../../services/obe/php.js';
+import { byRoll } from '../../services/obe/roster.js';
 import {
   METHODS, TASK_WORDS, readRubricForm, rubricItems, setOf, scoreTask, finalMark, csvHeading, matchColumns, idColumns, criterionStats
 } from '../../services/obe/rubric.js';
@@ -45,7 +46,7 @@ async function rubricAssessment(ctx, aid) {
 async function classOf(off, div) {
   const ids = (off.students || []).filter((s) => div === null || s.division === div).map((s) => s.student);
   const divOfStudent = Object.fromEntries((off.students || []).map((s) => [S(s.student), s.division]));
-  return (await Student.find({ _id: { $in: ids } }).select('regNo name').lean()).sort(byReg).map((s) => ({ ...s, division: divOfStudent[S(s._id)] }));
+  return (await Student.find({ _id: { $in: ids } }).select('regNo name rollNo').lean()).sort(byRoll).map((s) => ({ ...s, division: divOfStudent[S(s._id)] }));
 }
 
 /** After rubric or marks changes: each task's total again from its criteria; tasks no longer there are dropped. */

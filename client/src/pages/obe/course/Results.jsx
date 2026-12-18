@@ -1,8 +1,19 @@
 // University result (grades or end-semester marks) and the course exit survey, per division (course/results.php).
 import { useEffect, useState } from 'react';
-import { api } from '../../../api.js';
+import { api, downloadFile } from '../../../api.js';
 import { useCourse, useSave, Messages } from './CourseShell.jsx';
-import TemplateButton from '../../../components/TemplateButton.jsx';
+
+/** The file to fill in, with the class list of the course (or division) already in it. */
+function ClassFileButton({ oid, kind, div }) {
+  const [err, setErr] = useState('');
+  return (
+    <>
+      <button type="button" className="btn small" title="Register numbers and names of the class are filled in; add only the results"
+        onClick={() => { setErr(''); downloadFile(`/obe/offerings/${oid}/results/template.csv?kind=${kind}${div ? `&div=${div}` : ''}`).catch((e) => setErr(e.message)); }}>⇩ File with the class list</button>
+      {err && <span role="alert" style={{ color: 'var(--bad)', fontSize: 13 }}> {err}</span>}
+    </>
+  );
+}
 
 const n2 = (v) => (v === null || v === undefined || v === '' ? '' : String(Math.round(Number(v) * 100) / 100));
 
@@ -79,7 +90,7 @@ function SurveyCard({ t, d, oid, labels, statusS, run, onUpload, preview, setPre
             <>
               <form className="pills" style={{ alignItems: 'center' }} onSubmit={(e) => { e.preventDefault(); onUpload(file, t.key); e.target.reset(); }}>
                 <span className="muted" style={{ fontSize: 13 }}>Upload the survey responses (e.g. Google Forms → Download responses, .xlsx or .csv):</span>
-                <input type="file" accept=".xlsx,.csv" required aria-label={`${t.label} responses file`} onChange={(e) => setFile(e.target.files[0])} /><button type="submit" className="btn primary">Upload and check</button><TemplateButton name="survey" query={`cos=${d.cos.length}`} />
+                <input type="file" accept=".xlsx,.csv" required aria-label={`${t.label} responses file`} onChange={(e) => setFile(e.target.files[0])} /><button type="submit" className="btn primary">Upload and check</button><ClassFileButton oid={oid} kind="survey" div={d.multi ? d.div : ""} />
               </form>
               <details><summary style={{ fontSize: 13 }}><b>…or enter how many students gave each rating</b> (survey taken on paper)</summary>
                 <table className="grid-tbl" style={{ maxWidth: 620, marginTop: 8 }}>
@@ -149,7 +160,7 @@ export default function Results() {
             <>
               <form className="pills" style={{ alignItems: 'center' }} onSubmit={upUni}>
                 <span className="muted" style={{ fontSize: 13 }}>Upload the result sheet from the exam cell (.xlsx or .csv):</span>
-                <input type="file" accept=".xlsx,.csv" required aria-label="Result sheet" onChange={(e) => setFile(e.target.files[0])} /><button type="submit" className="btn primary">Upload and check</button><TemplateButton name={d.uniKind === 'mark' ? 'university-mark' : 'university-grade'} />
+                <input type="file" accept=".xlsx,.csv" required aria-label="Result sheet" onChange={(e) => setFile(e.target.files[0])} /><button type="submit" className="btn primary">Upload and check</button><ClassFileButton oid={oid} kind={d.uniKind === 'mark' ? 'mark' : 'grade'} div={d.multi ? d.div : ''} />
               </form>
               {d.classList.length > 0 && (
                 <details><summary style={{ fontSize: 13 }}><b>…or type the result for the class list ({d.classList.length} students)</b></summary>

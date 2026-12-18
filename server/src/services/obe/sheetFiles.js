@@ -27,7 +27,7 @@ export function readSheetRows(buffer, originalName = '') {
 
 /** Rows of a CSV file (comma or semicolon), like PHP fgetcsv(). */
 export function csvRows(buffer) {
-  let text = Buffer.isBuffer(buffer) ? buffer.toString('utf8') : String(buffer);
+  let text = (Buffer.isBuffer(buffer) ? buffer.toString('utf8') : String(buffer)).replace(/^\uFEFF/, '');
   const firstLine = text.split('\n', 1)[0];
   const delim = (firstLine.split(';').length - 1) > (firstLine.split(',').length - 1) ? ';' : ',';
   const rows = [];

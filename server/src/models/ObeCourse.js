@@ -166,11 +166,22 @@ courseDocumentSchema.index({ offering: 1, docType: 1, division: 1, versionNo: -1
 courseDocumentSchema.plugin(tracked, { name: 'CourseDocument' });
 
 // ---------- Students (by register number) ----------
+// The department's students list (PC / HoD upload it): a course file of a core course takes its class list from here,
+// by batch and division. Students first seen in a marks file have only regNo and name.
 const studentSchema = new mongoose.Schema({
-  regNo: { type: String, required: true, unique: true, uppercase: true, trim: true },
+  regNo: { type: String, required: true, unique: true, uppercase: true, trim: true },   // university register number
   name: { type: String, required: true, trim: true },
-  batch: { type: String, default: '' }
+  batch: { type: String, default: '' },                                                 // 2025-2029 (year of joining S1)
+  department: { type: ObjectId, ref: 'Department', default: null },
+  rollNo: { type: String, default: '', trim: true },                                    // class roll number
+  srNo: { type: String, default: '', trim: true },                                      // SR / admission number
+  division: { type: String, default: '', uppercase: true, trim: true },                 // A, B, C …
+  entry: { type: String, enum: ['regular', 'lateral'], default: 'regular' },
+  email: { type: String, default: '', trim: true, lowercase: true },
+  phone: { type: String, default: '', trim: true },
+  status: { type: String, enum: ['active', 'left'], default: 'active' }
 }, { timestamps: true });
+studentSchema.index({ department: 1, batch: 1, division: 1 });
 
 // ---------- Assessments: internal exams, assignments, reviews … with their questions ----------
 const itemSchema = new mongoose.Schema({

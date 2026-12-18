@@ -21,6 +21,7 @@ import {
 } from '../../services/obe/assessments.js';
 import { saveFile } from '../../services/storage.js';
 import { defaultRubric, looksRubric, looksTest, METHODS, TASK_WORDS } from '../../services/obe/rubric.js';
+import { byRoll } from '../../services/obe/roster.js';
 
 const router = Router({ mergeParams: true });
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 6 * 1024 * 1024, files: 1 } });
@@ -407,7 +408,7 @@ router.get('/assess/:aid/template.csv', asyncHandler(async (req, res) => {
   const a = await ownAssessment(ctx, req.params.aid);
   const div = divOf(ctx, req.user, req.query.div);
   const ids = [...divisionStudents(ctx.off, div)];
-  const students = (await Student.find({ _id: { $in: ids } }).select('regNo name').lean()).sort((x, y) => (x.regNo < y.regNo ? -1 : x.regNo > y.regNo ? 1 : 0));
+  const students = (await Student.find({ _id: { $in: ids } }).select('regNo name rollNo').lean()).sort(byRoll);
   const multi = lettersOf(ctx.off).length > 1;
   res.setHeader('Content-Type', 'text/csv; charset=utf-8');
   res.setHeader('Content-Disposition', `attachment; filename="${templateFilename(ctx.off.course?.code || 'course', a.name, div, multi)}"`);

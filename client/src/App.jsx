@@ -15,6 +15,7 @@ import MyDepartment from './pages/obe/MyDepartment.jsx';
 import Categories from './pages/obe/Categories.jsx';
 import Years from './pages/obe/Years.jsx';
 import Faculty from './pages/obe/Faculty.jsx';
+import Students from './pages/obe/Students.jsx';
 import Streams from './pages/obe/Streams.jsx';
 import CourseTypes from './pages/obe/CourseTypes.jsx';
 import Courses from './pages/obe/Courses.jsx';
@@ -101,6 +102,7 @@ export default function App() {
         <Route path="obe/categories" element={<Categories />} />
         <Route path="obe/years" element={<Years />} />
         <Route path="obe/faculty" element={<Faculty />} />
+        <Route path="obe/students" element={<Students />} />
         <Route path="obe/streams" element={<Streams />} />
         <Route path="obe/course-types" element={<CourseTypes />} />
         <Route path="obe/courses" element={<Courses />} />

@@ -14,7 +14,7 @@ import { setActivity, touchStep, statusOf, resultInputs } from '../../services/o
 import { templateLeaves } from '../../services/obe/toolTree.js';
 import { readSheetRows } from '../../services/obe/sheetFiles.js';
 import { normGrade, VALID_GRADES, inspectResultSheet, resultRows, universitySummary, surveySummary, parseRating, inspectSurveySheet } from '../../services/obe/results.js';
-import { summaryOf, toolShortfalls, scopeItems } from '../../services/obe/assessments.js';
+import { summaryOf, toolShortfalls, scopeItems, csvLine } from '../../services/obe/assessments.js';
 import { buildAttainment, attainmentTables, divisionComparison } from '../../services/obe/attainmentBuild.js';
 import { currentDivision } from '../../services/obe/documents.js';
 import { tableWord, reportDocument, esc } from '../../services/obe/courseFile.js';
@@ -22,6 +22,7 @@ import { wordCount } from '../../services/obe/mapping.js';
 import { letterSort } from '../../services/obe/offerings.js';
 import { isNumeric, toFloat, num } from '../../services/obe/php.js';
 import { item as itemResult } from '../../services/obe/attainment.js';
+import { byRoll } from '../../services/obe/roster.js';
 
 const router = Router({ mergeParams: true });
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 6 * 1024 * 1024, files: 1 } });
@@ -41,9 +42,9 @@ const studentsOf = (off, div) => new Set((off.students || []).filter((s) => div 
 /** Class list: { REGNO: { _id, regNo, name, division } } (class_list). */
 async function classList(off, div = null) {
   const enrol = (off.students || []).filter((s) => div === null || s.division === div);
-  const st = await Student.find({ _id: { $in: enrol.map((s) => s.student) } }).select('regNo name').lean();
+  const st = await Student.find({ _id: { $in: enrol.map((s) => s.student) } }).select('regNo name rollNo').lean();
   const divOfS = Object.fromEntries(enrol.map((s) => [S(s.student), s.division]));
-  return Object.fromEntries(st.sort((a, b) => (a.regNo < b.regNo ? -1 : 1)).map((s) => [s.regNo.toUpperCase(), { _id: S(s._id), regNo: s.regNo, name: s.name, division: divOfS[S(s._id)] }]));
+  return Object.fromEntries(st.sort(byRoll).map((s) => [s.regNo.toUpperCase(), { _id: S(s._id), regNo: s.regNo, name: s.name, division: divOfS[S(s._id)] }]));
 }
 
 /** student_id(): find or add the student by register number and put them in the division. */
@@ -121,6 +122,28 @@ router.get('/results', asyncHandler(async (req, res) => {
     uni, classList: cls, have, grades: GRADES,
     rules: { target_pct: rules.target_pct, survey_min: rules.survey_min, grade_marks: rules.grade_marks, grade_other: rules.grade_other }
   });
+}));
+
+/** University result or exit survey file with the class list already in it (Register No, Name): only the results to fill in. */
+router.get('/results/template.csv', asyncHandler(async (req, res) => {
+  const ctx = await load(req);
+  const kind = ['grade', 'mark', 'survey'].includes(req.query.kind) ? req.query.kind : 'grade';
+  const div = typeof req.query.div === 'string' && lettersOf(ctx.off).includes(req.query.div) ? req.query.div : null;
+  const list = Object.values(await classList(ctx.off, div));
+  const cos = ctx.cos.map((c) => c.co_no).sort((a, b) => a - b);
+  const short = (t) => { const w = String(t || '').trim().split(/\s+/); return w.length > 12 ? `${w.slice(0, 12).join(' ')} …` : w.join(' '); };
+  const head = kind === 'survey'
+    ? ['Timestamp', 'Register No', 'Student Name', ...cos.map((n) => `CO${n}: ${short(ctx.cos.find((c) => c.co_no === n)?.statement) || `How well can you … (CO${n})`}`)]
+    : ['Register No', 'Student Name', kind === 'mark' ? 'Mark' : 'Grade'];
+  const body = list.map((s) => csvLine(kind === 'survey' ? ['', s.regNo, s.name, ...cos.map(() => '')] : [s.regNo, s.name, ''])).join('');
+  const help = kind === 'survey' ? '# Fill a rating 1-5 (or Strongly disagree … Strongly agree) for each CO; leave a student\'s row empty if they did not answer.'
+    : kind === 'mark' ? '# Fill the end-semester (external) mark; AB for absent. Empty rows are skipped.'
+      : '# Fill the grade: O, A+, A, B+, B, C, P, F, FE or Ab. Empty rows are skipped.';
+  const note = list.length ? '' : csvLine(['# The class list of this course is empty: ask the PC or HoD to upload the students list, or type the register numbers.']);
+  const name = `${ctx.off.course?.code || 'course'}_${kind === 'survey' ? 'exit_survey' : `university_${kind}s`}${div ? `_div${div}` : ''}`.replace(/[^\w.-]+/g, '_');
+  res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+  res.setHeader('Content-Disposition', `attachment; filename="${name}.csv"`);
+  res.send(`\uFEFF${csvLine(head)}${body}${csvLine([help])}${note}`);
 }));
 
 router.post('/results/uni/upload', upload.single('file'), asyncHandler(async (req, res) => {

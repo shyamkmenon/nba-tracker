@@ -32,6 +32,7 @@ import { applyFrozen, openVersion, versionsOf } from '../../services/obe/coVersi
 import { outcomesFor } from '../../services/obe/deptOutcomes.js';
 import { LOCK_PAGES, LOCK_MESSAGE, lockedPages, isLocked, openRequests, requestProblem } from '../../services/obe/locks.js';
 import { notifyUser } from '../../services/notify.js';
+import { syncRoster } from '../../services/obe/roster.js';
 
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 50 * 1024 * 1024, files: 1 } });
 
@@ -63,6 +64,8 @@ export async function load(req) {
   if (!off) throw httpError(404, 'Course offering not found.');
   const role = roleIn(req.user, off);
   if (!role) throw httpError(403, 'You are not assigned to this course.');
+  // a core course takes its class list from the department's students list (adds the ones not in it yet)
+  await syncRoster(off);
   const [set, deptOut, inst, cells, dept] = await Promise.all([
     OutcomeSet.findById(off.outcomeSet).lean(),
     outcomesFor(off.department, off.outcomeSet, off.academicYear?.label),
