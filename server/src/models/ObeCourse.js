@@ -218,7 +218,10 @@ const assessmentSchema = new mongoose.Schema({
   items: { type: [itemSchema], default: [] },
   groups: { type: [new mongoose.Schema({ label: String, answerCount: { type: Number, default: 1 }, division: { type: String, default: null } }, { _id: false })], default: [] },
   maxTotals: { type: Mixed, default: {} },        // division mode: { A: total, B: total }
-  uploads: { type: [new mongoose.Schema({ division: String, uploadedBy: { type: ObjectId, ref: 'User' }, uploadedAt: Date, students: Number }, { _id: false })], default: [] }
+  uploads: { type: [new mongoose.Schema({ division: String, uploadedBy: { type: ObjectId, ref: 'User' }, uploadedAt: Date, students: Number }, { _id: false })], default: [] },
+  // rubric kind (project reviews …): the evaluation panel of each division, set by the PC / HoD:
+  // { A: [{ id: 'v1a2b', name, user: userId | null }] }. Each evaluator marks; a student's mark is their average.
+  panel: { type: Mixed, default: undefined }
 }, { timestamps: true, minimize: false });
 assessmentSchema.plugin(tracked, { name: 'Assessment' });
 
@@ -228,7 +231,8 @@ const markSchema = new mongoose.Schema({
   offering: { type: ObjectId, ref: 'Offering', required: true },
   student: { type: ObjectId, ref: 'Student', required: true },
   marks: { type: Mixed, default: {} },
-  rubric: { type: Mixed, default: {} }            // rubric kind: { itemId: { criterionKey: mark } }; marks holds each task's total
+  rubric: { type: Mixed, default: {} },           // rubric kind: { itemId: { criterionKey: mark } }; marks holds each task's total
+  panel: { type: Mixed, default: undefined }       // rubric kind with a panel: { evaluatorId: { itemId: { criterionKey: mark } } }; rubric = their average
 }, { timestamps: true, minimize: false });
 markSchema.index({ assessment: 1, student: 1 }, { unique: true });
 

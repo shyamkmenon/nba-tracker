@@ -181,6 +181,8 @@ async function buildBook(ctx) {
       ...(a.kind === 'rubric' ? [['Final mark', `${METHODS[a.rubric?.method] || a.rubric?.method || ''}${a.rubric?.method === 'best' ? ` (N = ${a.rubric?.bestN})` : ''}, out of ${n2(a.rubric?.outOf)}`]] : [['Maximum marks', n2(a.maxTotal)]])] });
     if (a.kind === 'rubric') {
       setup.push({ type: 'h', text: `${a.rubric?.taskWord || 'Task'}s` }, { type: 'table', head: ['No.', 'Title', 'COs', 'Rubric', 'Maximum'], rows: (a.items || []).map((it) => [c(it.qno, 'co'), c(it.title, 'txt'), c(coList(it)), c(setOf(a.rubric, it).name || '', 'txt'), c(n2(it.maxMarks))]) });
+      const panels = Object.entries(a.panel || {}).filter(([, l]) => (l || []).length);
+      if (panels.length) setup.push({ type: 'h', text: 'Evaluation panel' }, { type: 'p', text: "A student's mark is the average of the evaluators' marks, criterion by criterion." }, { type: 'table', head: ['Division', 'Evaluators'], rows: panels.sort(([x], [y]) => letterSort(x, y)).map(([l, list]) => [c(multi ? divTitle(l) : 'All students', 'txt'), c(list.map((e) => e.name).join(', '), 'txt')]) });
       for (const s of a.rubric?.sets || []) setup.push({ type: 'h', text: `Rubric: ${s.name}` }, { type: 'table', head: ['Criterion', 'Maximum'], rows: (s.criteria || []).map((k) => [c(k.label, 'txt'), c(n2(k.max))]) });
     } else {
       const groups = Object.fromEntries((a.groups || []).map((g) => [`${g.division ?? ''}|${g.label}`, g.answerCount]));

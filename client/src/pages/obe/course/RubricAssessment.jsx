@@ -147,18 +147,74 @@ function Setup({ d, oid, aid, ro, onSaved }) {
   );
 }
 
+/** The evaluation panel of each division (project reviews …): set by the PC / HoD; shown to everyone. */
+function Panel({ d, oid, aid, onSaved }) {
+  const [p, setP] = useState(null);
+  const [edit, setEdit] = useState({});           // { div: [{ id, name, user }] }
+  const { msgs, busy, save } = useSave();
+  const load = () => api(`/obe/offerings/${oid}/assess/${aid}/panel`).then((r) => { setP(r); setEdit({}); }).catch(() => setP(null));
+  useEffect(() => { load(); }, [oid, aid]); // eslint-disable-line react-hooks/exhaustive-deps
+  if (!p) return null;
+  const any = p.divisions.some((l) => p.panel[l]?.length);
+  if (!p.canPanel && !any) return null;
+  const word = (d.assessment.rubric?.taskWord || 'Review').toLowerCase();
+  const list = (l) => edit[l] ?? p.panel[l] ?? [];
+  const setList = (l, v) => setEdit({ ...edit, [l]: v });
+  const byName = new Map(p.faculty.map((u) => [u.name.toLowerCase(), u._id]));
+  const send = (l) => save(() => api(`/obe/offerings/${oid}/assess/${aid}/panel`, { method: 'PUT', body: { div: l, evaluators: list(l).map((e) => ({ id: e.id || '', name: e.name, user: byName.get(String(e.name).trim().toLowerCase()) || null })) } }), async () => { await load(); onSaved(); });
+  return (
+    <div className="card">
+      <h2>Evaluation panel</h2>
+      <p className="muted" style={{ fontSize: 13, margin: 0 }}>When {/^[aeiou]/.test(word) ? 'an' : 'a'} {word} is marked by a panel, each evaluator's marks are entered separately and a student's mark is the average of the evaluators' marks, criterion by criterion (an evaluator who leaves a box empty is not counted for it). {p.canPanel ? 'The PC or the HoD sets the evaluators of each division.' : ''}</p>
+      <Messages list={msgs} />
+      <datalist id="panel-faculty">{p.faculty.map((u) => <option key={u._id} value={u.name} />)}</datalist>
+      <div className="pills" style={{ alignItems: 'flex-start' }}>
+        {p.divisions.map((l) => (
+          <div key={l} className="panel-div">
+            <b>{p.divisions.length > 1 ? `Division ${l}` : 'Evaluators'}</b> <span className="muted" style={{ fontSize: 12 }}>{list(l).length ? `${list(l).length} evaluator${list(l).length === 1 ? '' : 's'}` : 'no panel: marks entered directly'}</span>
+            <ol style={{ margin: '6px 0', paddingLeft: 20 }}>
+              {list(l).map((e, i) => (
+                <li key={e.id || `n${i}`} style={{ marginBottom: 4 }}>
+                  {p.canPanel
+                    ? <><input list="panel-faculty" aria-label={`Evaluator ${i + 1}${p.divisions.length > 1 ? ` of division ${l}` : ''}`} value={e.name} placeholder="Name (pick a faculty member or type)" style={{ width: 240, height: 30 }} onChange={(ev) => setList(l, list(l).map((x, j) => (j === i ? { ...x, name: ev.target.value } : x)))} />
+                      <button type="button" className="btn small" aria-label="Remove evaluator" style={{ marginLeft: 4 }} onClick={() => setList(l, list(l).filter((_, j) => j !== i))}>×</button></>
+                    : e.name}
+                </li>
+              ))}
+            </ol>
+            {p.canPanel && (
+              <div className="pills">
+                <button type="button" className="btn small" onClick={() => setList(l, [...list(l), { id: '', name: '', user: null }])}>Add evaluator</button>
+                <button type="button" className="btn small primary" disabled={busy || edit[l] === undefined} onClick={() => send(l)}>Save{p.divisions.length > 1 ? ` division ${l}` : ''}</button>
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 /** Marks of one division, criterion by criterion. */
 function Marks({ d, oid, aid, onSaved }) {
   const a = d.assessment;
   const [m, setM] = useState(null);
   const [task, setTask] = useState(d.items[0]?._id || '');
+  const [evaluator, setEvaluator] = useState(null);   // null = the first evaluator once loaded; '' = the average
   const [edit, setEdit] = useState({});            // { studentId: { itemId: { key: value } } }
   const [news, setNews] = useState([]);            // new students: { _k, regNo, name, scores }
   const [file, setFile] = useState(null);
   const { msgs, setMsgs, busy, save } = useSave();
-  const q = d.div ? `?div=${encodeURIComponent(d.div)}` : '';
-  const load = () => api(`/obe/offerings/${oid}/assess/${aid}/rubric/marks${q}`).then((r) => { setM(r); setEdit({}); setNews([]); }).catch((e) => setMsgs([{ t: 'error', m: e.message }]));
-  useEffect(() => { load(); }, [oid, aid, d.div, d.items.length]); // eslint-disable-line react-hooks/exhaustive-deps
+  const qs = (ev) => { const u = new URLSearchParams(); if (d.div) u.set('div', d.div); if (ev) u.set('evaluator', ev); const t = u.toString(); return t ? `?${t}` : ''; };
+  const load = (ev = evaluator) => api(`/obe/offerings/${oid}/assess/${aid}/rubric/marks${qs(ev)}`).then((r) => {
+    // a division with a panel: open the first evaluator's marks
+    if (ev === null && r.panel?.length) { setEvaluator(r.panel[0].id); return load(r.panel[0].id); }
+    if (ev && !r.panel?.some((e) => e.id === ev)) { setEvaluator(null); return load(null); }
+    setM(r); setEdit({}); setNews([]);
+    return undefined;
+  }).catch((e) => setMsgs([{ t: 'error', m: e.message }]));
+  useEffect(() => { setEvaluator(null); load(null); }, [oid, aid, d.div, d.items.length, d.panelVersion]); // eslint-disable-line react-hooks/exhaustive-deps
+  const q = qs(evaluator);
   useEffect(() => { if (!d.items.some((it) => it._id === task)) setTask(d.items[0]?._id || ''); }, [d.items]); // eslint-disable-line react-hooks/exhaustive-deps
   const setsBy = useMemo(() => Object.fromEntries((a.rubric?.sets || []).map((s) => [s.key, s])), [a.rubric]);
   if (!d.items.length) return null;
@@ -173,15 +229,17 @@ function Marks({ d, oid, aid, onSaved }) {
   const dirty = Object.keys(edit).length > 0 || news.some((x) => x.regNo.trim());
   const send = () => save(() => api(`/obe/offerings/${oid}/assess/${aid}/rubric/marks`, {
     method: 'PUT',
-    body: { div: d.div || '', rows: [...Object.entries(edit).map(([student, scores]) => ({ student, scores })), ...news.filter((x) => x.regNo.trim()).map((x) => ({ student: '', regNo: x.regNo, name: x.name, scores: { [it._id]: x.scores } }))] }
+    body: { div: d.div || '', evaluator: evaluator || '', rows: [...Object.entries(edit).map(([student, scores]) => ({ student, scores })), ...news.filter((x) => x.regNo.trim()).map((x) => ({ student: '', regNo: x.regNo, name: x.name, scores: { [it._id]: x.scores } }))] }
   }), async () => { await load(); onSaved(); });
   const blankCsv = () => downloadFile(`/obe/offerings/${oid}/assess/${aid}/rubric/template.csv${q}`).catch((x) => setMsgs([{ t: 'error', m: x.message }]));
   const uploadFile = (e) => {
     e.preventDefault();
-    const fd = new FormData(); fd.append('file', file); fd.append('div', d.div || '');
+    const fd = new FormData(); fd.append('file', file); fd.append('div', d.div || ''); fd.append('evaluator', evaluator || '');
     const form = e.target;
     save(() => api(`/obe/offerings/${oid}/assess/${aid}/rubric/upload`, { method: 'POST', form: fd }), async () => { form.reset(); setFile(null); await load(); onSaved(); });
   };
+  const pickEvaluator = (id) => { if (dirty && !window.confirm('You have marks not saved yet. Switch anyway? They are lost.')) return; setEvaluator(id); load(id); };
+  const evName = m.panel?.find((e) => e.id === evaluator)?.name;
   const switchTo = (id) => { if (dirty && !window.confirm('You have marks not saved yet. Switch anyway? They stay in the form until you save.')) return; setTask(id); };
   const stats = m.stats[it._id] || [];
   return (
@@ -191,13 +249,21 @@ function Marks({ d, oid, aid, onSaved }) {
         <span className="muted" style={{ fontSize: 13 }}>{m.rows.length} students{m.finalAvg !== null && <> · class average {f2(m.finalAvg)} / {n2(a.rubric?.outOf)}</>}</span>
       </div>
       <Messages list={msgs} />
+      {m.panel?.length > 0 && (
+        <div className="pills panel-tabs" role="tablist" aria-label="Evaluator" style={{ alignItems: 'center' }}>
+          <span className="muted" style={{ fontSize: 13 }}>Marks of</span>
+          {m.panel.map((e) => <button type="button" key={e.id} role="tab" aria-selected={evaluator === e.id} className={`btn small ${evaluator === e.id ? 'primary' : ''}`} onClick={() => pickEvaluator(e.id)}>{e.name}</button>)}
+          <button type="button" role="tab" aria-selected={!evaluator} className={`btn small ${!evaluator ? 'primary' : ''}`} onClick={() => pickEvaluator('')}>Average (final)</button>
+        </div>
+      )}
+      {m.panel?.length > 0 && !evaluator && <p className="muted" style={{ fontSize: 13, margin: 0 }}>The average of the {m.panel.length} evaluators: this is the mark used for the internal marks and the attainment. Choose an evaluator above to enter their marks.</p>}
       <div className="pills" role="tablist" aria-label={word}>
         {d.items.map((x) => <button type="button" key={x._id} role="tab" aria-selected={x._id === it._id} className={`btn small ${x._id === it._id ? 'primary' : ''}`} title={x.title || ''} onClick={() => switchTo(x._id)}>{x.qno}</button>)}
       </div>
       <p style={{ margin: 0 }}><b>{word} {it.qno.replace(/^\D+/, '')}{it.title ? `: ${it.title}` : ''}</b> <span className="muted" style={{ fontSize: 13 }}>{coText(it)} · {set.name} · out of {n2(it.maxMarks)}</span></p>
       <div className="table-wrap" style={{ border: 0, maxHeight: 560 }}>
         <table className="grid-tbl">
-          <thead><tr><th>Register No</th><th>Name</th>{set.criteria.map((c) => <th key={c.key} className="c">{c.label}<div className="muted" style={{ fontSize: 11, fontWeight: 400 }}>/ {n2(c.max)}</div></th>)}<th className="c">Total</th><th className="c" title={`${d.methods[a.rubric?.method] || ''}, converted`}>Mark / {n2(a.rubric?.outOf)}</th></tr></thead>
+          <thead><tr><th>Register No</th><th>Name</th>{set.criteria.map((c) => <th key={c.key} className="c">{c.label}<div className="muted" style={{ fontSize: 11, fontWeight: 400 }}>/ {n2(c.max)}</div></th>)}<th className="c">Total</th>{m.panel?.length > 0 && !evaluator && <th className="c">Marked by</th>}<th className="c" title={`${d.methods[a.rubric?.method] || ''}, converted`}>Mark / {n2(a.rubric?.outOf)}</th></tr></thead>
           <tbody>
             {m.rows.map((r) => (
               <tr key={r.student}>
@@ -207,6 +273,7 @@ function Marks({ d, oid, aid, onSaved }) {
                   return <td key={c.key} className="c">{ro ? n2(v) || <span className="muted">–</span> : <input aria-label={`${r.regNo} ${c.label}`} type="number" min="0" max={c.max} step="0.5" value={v ?? ''} style={{ width: 64, height: 30, ...(over ? { borderColor: '#c0392b', background: '#fdecea' } : {}) }} onChange={(e) => put(r.student, c.key, e.target.value)} />}</td>;
                 })}
                 <td className="c"><b>{rowTotal((k) => val(r.student, k))}</b></td>
+                {m.panel?.length > 0 && !evaluator && <td className="c">{r.marked?.[it._id] ?? 0} / {m.panel.length}</td>}
                 <td className="c">{f2(r.final)}</td>
               </tr>
             ))}
@@ -230,17 +297,17 @@ function Marks({ d, oid, aid, onSaved }) {
       </div>
       {!ro && (
         <div className="pills" style={{ alignItems: 'center' }}>
-          <button type="button" className="btn primary" disabled={busy || !dirty} onClick={send}>Save marks of {it.qno}</button>
+          <button type="button" className="btn primary" disabled={busy || !dirty} onClick={send}>Save marks of {it.qno}{evName ? ` by ${evName}` : ''}</button>
           <button type="button" className="btn" onClick={() => setNews([...news, { _k: uid(), regNo: '', name: '', scores: {} }])}>Add a student</button>
           <span className="muted" style={{ fontSize: 13 }}>Leave a box empty if the student did not do the {word.toLowerCase()}.</span>
         </div>
       )}
       <div className="pills" style={{ alignItems: 'center', borderTop: '1px solid #eef0f4', paddingTop: 10 }}>
-        <button type="button" className="btn" onClick={blankCsv}>Download marks sheet (all {word.toLowerCase()}s)</button>
+        <button type="button" className="btn" onClick={blankCsv}>Download marks sheet (all {word.toLowerCase()}s{evName ? `, ${evName}` : ''})</button>
         {!ro && (
           <form className="pills" style={{ alignItems: 'center' }} onSubmit={uploadFile}>
             <input type="file" accept=".xlsx,.csv" required aria-label="Filled marks sheet" onChange={(e) => setFile(e.target.files[0])} />
-            <button type="submit" className="btn" disabled={busy || !file}>Upload filled sheet</button>
+            <button type="submit" className="btn" disabled={busy || !file}>Upload filled sheet{evName ? ` of ${evName}` : ''}</button>
           </form>
         )}
         <span className="muted" style={{ fontSize: 13 }}>The sheet has one column per {word.toLowerCase()} and criterion (e.g. "{d.items[0].qno} {a.rubric?.sets?.[0]?.criteria?.[0]?.label} [{n2(a.rubric?.sets?.[0]?.criteria?.[0]?.max)}]"). Fill it in Excel and upload it; empty cells leave marks unchanged.</span>
@@ -288,6 +355,7 @@ export default function RubricAssessment({ d, reload }) {
   const a = d.assessment;
   const [meta, setMeta] = useState({ name: a.name, heldOn: a.heldOn ? a.heldOn.slice(0, 10) : '', weight: a.weight ?? '' });
   const { msgs, busy, save } = useSave();
+  const [panelVersion, setPanelVersion] = useState(0);
   useEffect(() => { setMeta({ name: a.name, heldOn: a.heldOn ? a.heldOn.slice(0, 10) : '', weight: a.weight ?? '' }); }, [d]); // eslint-disable-line react-hooks/exhaustive-deps
   const q = div ? `?div=${encodeURIComponent(div)}` : '';
   const saveMeta = (e) => { e.preventDefault(); save(() => api(`/obe/offerings/${oid}/assess/${a._id}`, { method: 'PATCH', body: { ...meta, weight: meta.weight === '' ? null : meta.weight } }), reload); };
@@ -303,10 +371,11 @@ export default function RubricAssessment({ d, reload }) {
         <span className="chip grey">Marked on rubrics</span>
       </div></form>
       <Messages list={msgs} />
-      <Setup d={d} oid={oid} aid={a._id} ro={!d.canCourse} onSaved={reload} />
+      <Setup d={d} oid={oid} aid={a._id} ro={!d.canCourse && !d.canPanel} onSaved={reload} />
       {!d.items.length && <p className="notice info">{d.canCourse ? `Add the ${(a.rubric?.taskWord || 'experiment').toLowerCase()}s above, tick the CO of each, and save. Each division can then enter its marks.` : 'The coordinator has not set up the experiments yet.'}</p>}
       <QuestionPaper oid={oid} aid={a._id} div={d.div} />
-      <Marks d={d} oid={oid} aid={a._id} onSaved={reload} />
+      {d.items.length > 0 && <Panel d={d} oid={oid} aid={a._id} onSaved={() => setPanelVersion((v) => v + 1)} />}
+      <Marks d={{ ...d, panelVersion }} oid={oid} aid={a._id} onSaved={reload} />
       <Results d={d} />
     </>
   );
