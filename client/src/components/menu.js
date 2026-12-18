@@ -52,6 +52,7 @@ export const MENU = [
     items: [
       { to: '/obe/department', label: 'My department', hint: 'Vision, mission, PEOs, PSOs, indicators', roles: ['dept_admin', 'hod'] },
       { to: '/obe/faculty', label: 'Faculty', hint: 'Faculty accounts and passwords', roles: ADMINS },
+      { to: '/obe/students', label: 'Students', hint: 'Students list of each batch and division (Excel / CSV upload); class lists of the courses', roles: [...ADMINS, 'coordinator'] },
       { to: '/obe/streams', label: 'Streams', hint: 'Streams and minors of the programme', roles: ADMINS },
       { to: '/obe/course-types', label: 'Course types', hint: 'BSC, PCC, PCC-PBL, ESC … (all departments)', roles: ADMINS },
       { to: '/obe/courses', label: 'Courses', hint: 'Course list, import from CSV', roles: ADMINS },

@@ -6,7 +6,9 @@ import multer from 'multer';
 import bcrypt from 'bcryptjs';
 import mongoose from 'mongoose';
 import { z } from 'zod';
-import { COMPONENT_KEYS, Department, User, Stream, Course, CourseType, Offering, CourseCategory, Scheme, OutcomeSet, AcademicYear, YearStatements } from '../../models/index.js';
+import { COMPONENT_KEYS, Department, User, Stream, Course, CourseType, Offering, CourseCategory, Scheme, OutcomeSet, AcademicYear, YearStatements, Student, Mark } from '../../models/index.js';
+import { parseStudentRows, syncRoster, byRoll, normBatch, normDivision, LIST_COLUMNS } from '../../services/obe/roster.js';
+import { csvLine } from '../../services/obe/assessments.js';
 import { asyncHandler, validate, httpError } from '../../middleware/common.js';
 import { ROLES, hasAnyRole, canManageDepartment } from '../../utils/roles.js';
 import { readSheetRows } from '../../services/obe/sheetFiles.js';
@@ -28,7 +30,7 @@ const idOrNull = z.string().nullable().optional().transform((v) => (v ? v : null
 // ------------------------------------------------------------------ access
 
 /** Loads the department; read = super admin, principal or a member; write = canManageDepartment. */
-router.use(['/faculty', '/faculty-options', '/streams', '/courses', '/course-types', '/offerings'], asyncHandler(async (req, _res, next) => {
+router.use(['/faculty', '/faculty-options', '/streams', '/courses', '/course-types', '/offerings', '/students'], asyncHandler(async (req, _res, next) => {
   if (!isId(req.params.deptId)) throw httpError(404, 'Department not found.');
   const dept = await Department.findById(req.params.deptId);
   if (!dept) throw httpError(404, 'Department not found.');
@@ -36,6 +38,8 @@ router.use(['/faculty', '/faculty-options', '/streams', '/courses', '/course-typ
   if (!all && String(req.user.departmentRef) !== String(dept._id)) throw httpError(403, 'Not your department.');
   req.dept = dept;
   req.canEdit = canManageDepartment(req.user, dept._id);
+  // the students list: also the department's HoD and programme coordinator (PC)
+  req.canStudents = req.canEdit || (String(req.user.departmentRef) === String(dept._id) && hasAnyRole(req.user, [ROLES.HOD, ROLES.COORDINATOR]));
   next();
 }));
 const write = (req, _res, next) => (req.canEdit ? next() : next(httpError(403, 'Only the department admin can change this.')));
@@ -466,6 +470,134 @@ router.post('/offerings/copy', write, validate(z.object({ from: z.string().defau
     n++;
   }
   res.json({ ok: true, message: `${n} offering(s) copied with their divisions.` + (withFaculty ? ' Check the faculty, as they may have changed.' : ' Now assign faculty to each division.') });
+}));
+
+// ================================================================== students list (PC / HoD)
+
+const studentsWrite = (req, _res, next) => (req.canStudents ? next() : next(httpError(403, 'Only the HoD, the programme coordinator or the department admin can change the students list.')));
+const studentView = (s) => ({ _id: s._id, regNo: s.regNo, name: s.name, rollNo: s.rollNo || '', srNo: s.srNo || '', batch: s.batch || '', division: s.division || '', entry: s.entry || 'regular', email: s.email || '', phone: s.phone || '', status: s.status || 'active' });
+
+/** "2025-2029" in 2026-27 → "S3 / S4" (the year of study of the batch). */
+function semestersOf(batch, yearLabel) {
+  const joined = parseInt(batch, 10); const now = parseInt(String(yearLabel || ''), 10);
+  if (!joined || !now) return '';
+  const y = now - joined + 1;
+  return y >= 1 && y <= 4 ? `S${2 * y - 1} / S${2 * y}` : (y > 4 ? 'passed out' : '');
+}
+
+/** Fills the class lists of the department's open core course files from the list. Returns how many course files changed. */
+async function syncDepartmentRosters(deptId) {
+  const offs = await Offering.find({ department: deptId, isLocked: { $ne: true }, isDeleted: { $ne: true } })
+    .populate({ path: 'course', select: 'courseType', populate: { path: 'courseType', select: 'component' } })
+    .populate('academicYear', 'label').select('department course academicYear semesterNo batch divisions students isLocked').lean();
+  let changed = 0;
+  for (const o of offs) if (await syncRoster(o)) changed++;
+  return changed;
+}
+
+router.get('/students', asyncHandler(async (req, res) => {
+  const [groups, year] = await Promise.all([
+    Student.aggregate([{ $match: { department: req.dept._id } }, { $group: { _id: { b: '$batch', d: '$division' }, n: { $sum: 1 } } }]),
+    AcademicYear.findOne({ isCurrent: true }).select('label').lean()
+  ]);
+  const map = {};
+  for (const g of groups) {
+    const b = g._id.b || ''; (map[b] = map[b] || { batch: b, n: 0, divisions: {} });
+    map[b].n += g.n; map[b].divisions[g._id.d || '–'] = g.n;
+  }
+  const batches = Object.values(map).sort((a, b) => b.batch.localeCompare(a.batch)).map((b) => ({ ...b, semesters: semestersOf(b.batch, year?.label) }));
+  const batch = typeof req.query.batch === 'string' && map[req.query.batch] ? req.query.batch : (batches[0]?.batch ?? null);
+  const students = batch === null ? [] : (await Student.find({ department: req.dept._id, batch }).lean()).sort((a, b) => (a.division || '').localeCompare(b.division || '') || byRoll(a, b)).map(studentView);
+  res.json({ canEdit: req.canStudents, year: year?.label || '', batches, batch, students, columns: LIST_COLUMNS });
+}));
+
+/** CSV or Excel with a heading row: Roll No, SR No, Register No, Name, Batch, Division, Entry, Email, Phone (any order). */
+router.post('/students/import', studentsWrite, upload.single('file'), asyncHandler(async (req, res) => {
+  if (!req.file) throw httpError(400, 'Choose a CSV or Excel file.');
+  const parsed = parseStudentRows(readSheetRows(req.file.buffer, req.file.originalname).map(([, cells]) => cells), { batch: req.body.batch || '', division: req.body.division || '' });
+  if (parsed.error) throw httpError(400, parsed.error);
+  const skipped = [...parsed.skipped];
+  const noBatch = parsed.rows.filter((r) => !r.batch);
+  if (noBatch.length) throw httpError(400, `${noBatch.length} student(s) have no batch (e.g. ${noBatch[0].regNo}). Add a Batch column (2025-2029) or choose the batch above the file.`);
+  const found = new Map((await Student.find({ regNo: { $in: parsed.rows.map((r) => r.regNo) } }).lean()).map((s) => [s.regNo, s]));
+  // a student first seen in a marks file under their SR (admission) number: same person, so their register number is corrected
+  const bySr = new Map((await Student.find({ regNo: { $in: parsed.rows.filter((r) => r.srNo && !found.has(r.regNo)).map((r) => r.srNo.toUpperCase()) } }).lean()).map((s) => [s.regNo, s]));
+  const ops = []; let added = 0; let updated = 0; const renamed = [];
+  for (const r of parsed.rows) {
+    let old = found.get(r.regNo);
+    const viaSr = !old && r.srNo ? bySr.get(r.srNo.toUpperCase()) : null;
+    if (viaSr && (!viaSr.department || String(viaSr.department) === String(req.dept._id)) && !viaSr.srNo) {
+      old = viaSr; renamed.push(`${viaSr.regNo} → ${r.regNo}`);
+    }
+    if (old?.department && String(old.department) !== String(req.dept._id)) { skipped.push(`${r.regNo} (in another department's list)`); continue; }
+    // empty cells do not wipe what is already known
+    const set = { department: req.dept._id, name: r.name, batch: r.batch, entry: r.entry, status: r.status };
+    for (const k of ['rollNo', 'srNo', 'division', 'email', 'phone']) if (r[k] !== '') set[k] = r[k];
+    if (old) { ops.push({ updateOne: { filter: { _id: old._id }, update: { $set: old.regNo !== r.regNo ? { ...set, regNo: r.regNo } : set } } }); updated++; }
+    else { ops.push({ insertOne: { document: { regNo: r.regNo, ...set } } }); added++; }
+  }
+  if (ops.length) await Student.bulkWrite(ops, { ordered: false });
+  const courses = ops.length ? await syncDepartmentRosters(req.dept._id) : 0;
+  const message = `${added} student(s) added, ${updated} updated.` + (courses ? ` The class lists of ${courses} course file(s) now include them.` : '')
+    + (renamed.length ? ` ${renamed.length} student(s) known by their SR number now have their register number (${renamed.slice(0, 5).join(', ')}${renamed.length > 5 ? ' …' : ''}); their marks stay with them.` : '')
+    + (skipped.length ? ` Skipped ${skipped.length}: ${skipped.slice(0, 10).join('; ')}${skipped.length > 10 ? ' …' : ''}` : '');
+  res.status(ops.length ? 200 : 400).json({ ok: ops.length > 0, message, error: ops.length ? undefined : message });
+}));
+
+const studentBody = z.object({
+  regNo: z.string().trim().min(1, 'Give the register number.').transform((v) => v.toUpperCase().replace(/\s+/g, '')),
+  name: z.string().trim().min(2, 'Give the name.'),
+  rollNo: z.string().trim().default(''), srNo: z.string().trim().default(''),
+  batch: z.string().trim().min(4, 'Give the batch, e.g. 2025-2029.').transform(normBatch),
+  division: z.string().trim().default('').transform(normDivision),
+  entry: z.enum(['regular', 'lateral']).default('regular'),
+  email: z.string().trim().toLowerCase().default(''), phone: z.string().trim().default(''),
+  status: z.enum(['active', 'left']).default('active')
+});
+
+router.post('/students', studentsWrite, validate(studentBody), asyncHandler(async (req, res) => {
+  const old = await Student.findOne({ regNo: req.body.regNo });
+  if (old?.department && String(old.department) !== String(req.dept._id)) throw httpError(409, `${req.body.regNo} is in another department's list.`);
+  if (old?.department) throw httpError(409, `${req.body.regNo} (${old.name}) is already in the list.`);
+  if (old) await Student.updateOne({ _id: old._id }, { $set: { ...req.body, department: req.dept._id } });
+  else await Student.create({ ...req.body, department: req.dept._id });
+  const courses = await syncDepartmentRosters(req.dept._id);
+  res.status(201).json({ ok: true, message: `${req.body.name} added.${courses ? ` Added to the class lists of ${courses} course file(s).` : ''}` });
+}));
+
+async function ownStudent(req) {
+  if (!isId(req.params.sid)) throw httpError(404, 'Student not found.');
+  const s = await Student.findOne({ _id: req.params.sid, department: req.dept._id });
+  if (!s) throw httpError(404, 'This student is not in this department\'s list.');
+  return s;
+}
+
+router.patch('/students/:sid', studentsWrite, validate(studentBody.partial()), asyncHandler(async (req, res) => {
+  const s = await ownStudent(req);
+  if (req.body.regNo && req.body.regNo !== s.regNo && await Student.exists({ regNo: req.body.regNo })) throw httpError(409, `Another student already has register number ${req.body.regNo}.`);
+  Object.assign(s, req.body);
+  await s.save();
+  const courses = await syncDepartmentRosters(req.dept._id);
+  res.json({ ok: true, message: `Saved.${courses ? ` Class lists of ${courses} course file(s) updated.` : ''}` });
+}));
+
+/** A student with marks or in a course file is only marked "left" (their marks stay); others are removed. */
+router.delete('/students/:sid', studentsWrite, asyncHandler(async (req, res) => {
+  const s = await ownStudent(req);
+  const used = await Mark.exists({ student: s._id }) || await Offering.exists({ 'students.student': s._id });
+  if (used) { s.status = 'left'; await s.save(); return res.json({ ok: true, message: `${s.name} has marks or is in a course file, so the entry is kept and marked as left. New course files will not include them.` }); }
+  await Student.deleteOne({ _id: s._id });
+  res.json({ ok: true, message: `${s.name} removed from the list.` });
+}));
+
+/** The list of one batch as a file in the template's columns: edit it and upload it again. */
+router.get('/students/export.csv', asyncHandler(async (req, res) => {
+  const batch = String(req.query.batch || '');
+  const list = (await Student.find({ department: req.dept._id, ...(batch ? { batch } : {}) }).lean()).sort((a, b) => (a.batch || '').localeCompare(b.batch || '') || (a.division || '').localeCompare(b.division || '') || byRoll(a, b));
+  const body = list.map((s, i) => csvLine([i + 1, s.rollNo || '', s.srNo || '', s.regNo, s.name, s.batch || '', s.division || '', s.entry === 'lateral' ? 'Lateral' : 'Regular', s.email || '', s.phone || ''])).join('');
+  res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+  res.setHeader('Content-Disposition', `attachment; filename="${`${req.dept.code}_students${batch ? `_${batch}` : ''}`.replace(/[^\w.-]+/g, '_')}.csv"`);
+  res.send(`﻿${csvLine(LIST_COLUMNS)}${body}`);
 }));
 
 export default router;

@@ -15,6 +15,7 @@ import MyDepartment from './pages/obe/MyDepartment.jsx';
 import Categories from './pages/obe/Categories.jsx';
 import Years from './pages/obe/Years.jsx';
 import Faculty from './pages/obe/Faculty.jsx';
+import Students from './pages/obe/Students.jsx';
 import Streams from './pages/obe/Streams.jsx';
 import CourseTypes from './pages/obe/CourseTypes.jsx';
 import Courses from './pages/obe/Courses.jsx';
@@ -57,6 +58,7 @@ import CourseInternal from './pages/obe/course/Internal.jsx';
 import CourseResults from './pages/obe/course/Results.jsx';
 import CourseAttainment from './pages/obe/course/Attainment.jsx';
 import CourseGaps from './pages/obe/course/Gaps.jsx';
+import CourseBook from './pages/obe/course/CourseBook.jsx';
 
 function RequireAuth({ children }) {
   const { user, loading } = useAuth();
@@ -101,6 +103,7 @@ export default function App() {
         <Route path="obe/categories" element={<Categories />} />
         <Route path="obe/years" element={<Years />} />
         <Route path="obe/faculty" element={<Faculty />} />
+        <Route path="obe/students" element={<Students />} />
         <Route path="obe/streams" element={<Streams />} />
         <Route path="obe/course-types" element={<CourseTypes />} />
         <Route path="obe/courses" element={<Courses />} />
@@ -127,6 +130,7 @@ export default function App() {
           <Route path="results" element={<CourseResults />} />
           <Route path="attainment" element={<CourseAttainment />} />
           <Route path="gaps" element={<CourseGaps />} />
+          <Route path="book" element={<CourseBook />} />
         </Route>
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />

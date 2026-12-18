@@ -7,6 +7,7 @@ import { CourseCategory, CourseType, Stream } from '../models/index.js';
 import { asyncHandler, httpError } from '../middleware/common.js';
 import { csvLine } from '../services/obe/assessments.js';
 import { DEFAULT_MASTER } from '../services/nbaMaster.js';
+import { LIST_COLUMNS } from '../services/obe/roster.js';
 
 const router = Router();
 const note = (text) => csvLine([`# ${text}`]);
@@ -21,6 +22,17 @@ const TEMPLATES = {
       + example(['Ms. Priya Thomas', 'priya.thomas@college.ac.in', 'Assistant Professor'])
       + note('designation: Professor, Associate Professor, Assistant Professor, Professor of Practice or Other (Asst. Prof. etc. are understood)')
       + note('New people get a temporary password, shown once after the import. Rows starting with # are ignored.')
+  },
+  students: {
+    file: 'students_list_template.csv',
+    build: async () => csvLine(LIST_COLUMNS)
+      + example(['1', '1', '12345', '24CS001', 'Aby Joseph', '2024-2028', 'A', 'Regular', 'aby@example.com', '9876543210'])
+      + example(['2', '2', '12346', '24CS002', 'Anna Mary', '2024-2028', 'A', 'Regular', '', ''])
+      + example(['61', '61', '13001', 'L24CS061', 'Rahul K', '2024-2028', 'A', 'Lateral', '', ''])
+      + note('Required: Register No and Name. Batch = the years of the B.Tech (2024-2028; 2024 alone also works) - or choose the batch on the page before uploading.')
+      + note('Division: A, B, C … (CSE A or S3 CSE-B also work). Entry: Regular or Lateral (lateral entry students join in S3 but belong to the same batch).')
+      + note('Roll No orders the class lists and the files the faculty download. Sl. No is not read. Columns may be in any order; Email and Phone may be empty.')
+      + note('Uploading again updates the students already in the list (by Register No); empty cells do not erase what is there.')
   },
   courses: {
     file: 'courses_template.csv',
