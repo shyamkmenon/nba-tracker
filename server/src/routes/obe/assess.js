@@ -315,7 +315,7 @@ router.get('/assess/:aid', asyncHandler(async (req, res) => {
     methods: METHODS, taskWords: TASK_WORDS,
     items: own.map((it) => itemView(it, groups)), answers: formAnswers(scopeAnswers(groups, scope)),
     coCount, div, multi, divisions: letters.map((l) => ({ letter: l, faculty: names[l] })),
-    canCourse: ctx.canEdit, canDiv: canEditDivision(ctx, req.user, div), canQuestions: canSetQuestions(ctx, req.user, a, div),
+    canCourse: ctx.canEdit, canPanel: ctx.canPanel, canDiv: canEditDivision(ctx, req.user, div), canQuestions: canSetQuestions(ctx, req.user, a, div),
     noQuestions: own.length ? null : noQuestionsMessage(a, div),
     myUpload: myUp ? { uploadedAt: myUp.uploadedAt, students: myUp.students, by: uploader } : null,
     byDivision, all, summary, groupsList: GROUPS,

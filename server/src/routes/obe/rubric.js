@@ -8,7 +8,7 @@ import path from 'node:path';
 import multer from 'multer';
 import mongoose from 'mongoose';
 import { z } from 'zod';
-import { Offering, Assessment, Mark, Student } from '../../models/index.js';
+import { Offering, Assessment, Mark, Student, User } from '../../models/index.js';
 import { normalizeTemplate } from '../../services/obe/toolTree.js';
 import { asyncHandler, validate, httpError } from '../../middleware/common.js';
 import { load, logAction, lettersOf, myDivisionsOf, canEditDivision, saveChecklist, reply } from './course.js';
@@ -20,7 +20,7 @@ import { applyChoice } from '../../services/obe/attainment.js';
 import { itemLeaves } from '../../services/obe/checklist.js';
 import { xround, toFloat } from '../../services/obe/php.js';
 import { byRoll } from '../../services/obe/roster.js';
-import { schemeOf, toolFraction, INTERNAL_METHODS, internalGroup, attainmentWeightsFrom } from '../../services/obe/internalScheme.js';
+import { schemeOf, toolFraction, INTERNAL_METHODS, internalGroup, applyInternalWeights } from '../../services/obe/internalScheme.js';
 import {
   METHODS, TASK_WORDS, readRubricForm, rubricItems, setOf, scoreTask, finalMark, csvHeading, matchColumns, idColumns, criterionStats
 } from '../../services/obe/rubric.js';
@@ -51,16 +51,46 @@ async function classOf(off, div) {
   return (await Student.find({ _id: { $in: ids } }).select('regNo name rollNo').lean()).sort(byRoll).map((s) => ({ ...s, division: divOfStudent[S(s._id)] }));
 }
 
+// ------------------------------------------------------------------ evaluation panels (project reviews …)
+
+const panelOf = (a, div) => (a.panel?.[div || ''] || []).filter((e) => e && e.id);
+/** student id → division letter ('' with one division: the panel of a one-division course is kept under its letter). */
+const divisionMap = (off) => { const one = lettersOf(off).length === 1 ? lettersOf(off)[0] : null; return new Map((off.students || []).map((s) => [S(s.student), one ?? s.division])); };
+
+/**
+ * A student's scores as the average of their division's evaluators, criterion by criterion (an evaluator who left a
+ * criterion empty is not counted for it). null when the division has no panel or no evaluator has marked the student.
+ */
+function averaged(a, doc, div) {
+  const ev = panelOf(a, div);
+  if (!ev.length || !doc.panel) return null;
+  const given = ev.map((e) => doc.panel[e.id]).filter(Boolean);
+  if (!given.length) return null;
+  const out = {};
+  for (const it of a.items) {
+    const id = S(it._id);
+    // a task no evaluator has marked keeps the marks it has (entered before the panel was set)
+    if (!given.some((g) => Object.values(g[id] || {}).some((v) => !blank(v)))) { out[id] = doc.rubric?.[id] || {}; continue; }
+    for (const c of setOf(a.rubric, it).criteria) {
+      const vals = given.map((g) => g[id]?.[c.key]).filter((v) => !blank(v)).map(Number).filter(Number.isFinite);
+      (out[id] = out[id] || {})[c.key] = vals.length ? xround(vals.reduce((x, y) => x + y, 0) / vals.length, 2) : null;
+    }
+  }
+  return out;
+}
+
 /** After rubric or marks changes: each task's total again from its criteria; tasks no longer there are dropped. */
-async function recompute(a, studentIds = null) {
+async function recompute(a, off, studentIds = null) {
   const q = { assessment: a._id }; if (studentIds) q.student = { $in: studentIds };
   const docs = await Mark.find(q).lean();
   const ops = [];
+  const divOf = divisionMap(off);
   for (const d of docs) {
     const rub = {}; const marks = {};
+    const avg = averaged(a, d, divOf.get(S(d.student)));
     for (const it of a.items) {
       const id = S(it._id);
-      const r = scoreTask(setOf(a.rubric, it), d.rubric?.[id] || {});
+      const r = scoreTask(setOf(a.rubric, it), (avg ? avg[id] : d.rubric?.[id]) || {});
       rub[id] = r.scores; marks[id] = r.total;
     }
     ops.push({ updateOne: { filter: { _id: d._id }, update: { $set: { rubric: rub, marks } } } });
@@ -88,13 +118,13 @@ const setupSchema = z.object({
   taskWord: z.string().default('Experiment'), method: z.string().default('average'), bestN: z.coerce.number().default(1),
   outOf: z.union([z.string(), z.number()]).default(''), blankAsZero: z.boolean().default(true),
   sets: z.array(z.object({ key: z.string().default(''), name: z.string().default(''), criteria: z.array(z.object({ key: z.string().default(''), label: z.string().default(''), max: z.union([z.string(), z.number()]).default('') })).default([]) })).default([]),
-  tasks: z.array(z.object({ id: z.string().nullable().default(''), title: z.string().default(''), cos: z.array(z.coerce.number()).default([]), set: z.string().default('') })).default([])
+  tasks: z.array(z.object({ id: z.string().nullable().default(''), title: z.string().default(''), cos: z.array(z.coerce.number()).default([]), coWeights: z.record(z.union([z.string(), z.number(), z.null()])).optional(), set: z.string().default('') })).default([])
 });
 
 router.put('/assess/:aid/rubric', validate(setupSchema), asyncHandler(async (req, res) => {
   const ctx = await load(req);
   lockedCheck(ctx);
-  if (!ctx.canEdit) throw httpError(403, 'Only the coordinator sets the experiments and rubrics.');
+  if (!ctx.canEdit && !ctx.canPanel) throw httpError(403, 'Only the coordinator, the PC or the HoD sets the experiments / reviews and rubrics.');
   const a = await rubricAssessment(ctx, req.params.aid);
   const { rubric, tasks, errors } = readRubricForm(req.body, ctx.cos.length);
   const known = new Set(a.items.map((it) => S(it._id)));
@@ -106,11 +136,58 @@ router.put('/assess/:aid/rubric', validate(setupSchema), asyncHandler(async (req
   await Assessment.updateOne({ _id: a._id }, { $set: { rubric, items, maxTotal, status, mode: 'common' } });
   const removed = a.items.filter((it) => !items.some((x) => S(x._id) === S(it._id)));
   a.rubric = rubric; a.items = items;
-  await recompute(a);                    // totals again from the criteria; removed tasks' marks go
+  await recompute(a, ctx.off);                    // totals again from the criteria; removed tasks' marks go
   touchStep(ctx.off, 'assessments', req.user._id);
   await saveChecklist(ctx);
   logAction(ctx.off._id, req.user, 'assessment:rubric', `${a.name}: ${items.length} ${rubric.taskWord.toLowerCase()}(s), ${rubric.sets.length} rubric(s), ${METHODS[rubric.method]}${rubric.method === 'best' ? ` ${rubric.bestN}` : ''}, out of ${rubric.outOf}`);
   reply(res, ctx, [{ t: 'ok', m: `Saved: ${items.length} ${rubric.taskWord.toLowerCase()}${items.length === 1 ? '' : 's'}${removed.length ? `; the marks of ${removed.length} removed one(s) were deleted` : ''}.` }]);
+}));
+
+// ================================================================== evaluation panel (PC / HoD)
+
+/** The panel of every division and the department's faculty to pick from. */
+router.get('/assess/:aid/panel', asyncHandler(async (req, res) => {
+  const ctx = await load(req);
+  const a = await rubricAssessment(ctx, req.params.aid);
+  const faculty = ctx.canPanel ? await User.find({ departmentRef: ctx.off.department, isActive: { $ne: false } }).select('name').sort({ name: 1 }).lean() : [];
+  res.json({ canPanel: ctx.canPanel, divisions: lettersOf(ctx.off), panel: Object.fromEntries(lettersOf(ctx.off).map((l) => [l, panelOf(a, l)])), faculty: faculty.map((u) => ({ _id: S(u._id), name: u.name })) });
+}));
+
+const panelSchema = z.object({
+  div: z.string(),
+  evaluators: z.array(z.object({ id: z.string().default(''), name: z.string().default(''), user: z.string().nullable().default(null) })).max(12)
+});
+
+/** Set the evaluators of one division. Marks of an evaluator who stays are kept; the students' marks are averaged again. */
+router.put('/assess/:aid/panel', validate(panelSchema), asyncHandler(async (req, res) => {
+  const ctx = await load(req);
+  lockedCheck(ctx);
+  if (!ctx.canPanel) throw httpError(403, 'Only the programme coordinator (PC) or the HoD sets the evaluation panel.');
+  const a = await rubricAssessment(ctx, req.params.aid);
+  const div = req.body.div;
+  if (!lettersOf(ctx.off).includes(div)) throw httpError(400, `There is no division ${div}.`);
+  const old = new Set(panelOf(a, div).map((e) => e.id));
+  const users = new Map((await User.find({ _id: { $in: req.body.evaluators.map((e) => e.user).filter(isId) } }).select('name').lean()).map((u) => [S(u._id), u.name]));
+  const errors = []; const seen = new Set(); const list = [];
+  req.body.evaluators.forEach((e, i) => {
+    const user = e.user && users.has(e.user) ? e.user : null;
+    const name = (e.name || '').replace(/\s+/g, ' ').trim().slice(0, 80) || (user ? users.get(user) : '');
+    if (!name) { errors.push(`Evaluator ${i + 1}: give a name.`); return; }
+    if (seen.has(name.toLowerCase())) { errors.push(`${name} is in the panel twice.`); return; }
+    seen.add(name.toLowerCase());
+    const id = e.id && old.has(e.id) ? e.id : `v${new mongoose.Types.ObjectId().toString().slice(-8)}`;
+    list.push({ id, name, user });
+  });
+  if (errors.length) return res.status(400).json({ error: 'Not saved. Please correct the points below.', errors });
+  const panel = { ...(a.panel || {}), [div]: list };
+  if (!list.length) delete panel[div];
+  await Assessment.updateOne({ _id: a._id }, { $set: { panel } });
+  a.panel = panel;
+  const ids = (ctx.off.students || []).filter((s) => lettersOf(ctx.off).length === 1 || s.division === div).map((s) => s.student);
+  await recompute(a, ctx.off, ids);
+  await refreshUpload(ctx, a, div, req.user);
+  logAction(ctx.off._id, req.user, 'assessment:panel', `${a.name}${lettersOf(ctx.off).length > 1 ? `, division ${div}` : ''}: ${list.map((e) => e.name).join(', ') || 'no panel'}`);
+  reply(res, ctx, [{ t: 'ok', m: list.length ? `Panel of ${list.length} evaluator${list.length === 1 ? '' : 's'} saved${lettersOf(ctx.off).length > 1 ? ` for division ${div}` : ''}. Each student's mark is the average of the evaluators' marks.` : 'Panel removed: marks are entered directly again.' }]);
 }));
 
 // ================================================================== marks (each division's faculty)
@@ -122,19 +199,23 @@ router.get('/assess/:aid/rubric/marks', asyncHandler(async (req, res) => {
   const multi = lettersOf(ctx.off).length > 1;
   const students = await classOf(ctx.off, multi ? div : null);
   const docs = new Map((await Mark.find({ assessment: a._id, student: { $in: students.map((s) => s._id) } }).lean()).map((d) => [S(d.student), d]));
+  const panel = panelOf(a, div);
+  const ev = panel.find((e) => e.id === req.query.evaluator) || null;
   const rows = students.map((s) => {
     const d = docs.get(S(s._id));
     const totals = Object.fromEntries(a.items.map((it) => [S(it._id), d?.marks?.[S(it._id)] ?? null]));
-    return { student: S(s._id), regNo: s.regNo, name: s.name, scores: d?.rubric || {}, totals, final: finalMark(a.rubric, a.items.map((it) => ({ mark: totals[S(it._id)], max: it.maxMarks }))) };
+    return { student: S(s._id), regNo: s.regNo, name: s.name, scores: (ev ? d?.panel?.[ev.id] : d?.rubric) || {}, totals,
+      // how many of the panel have marked the student (for each task)
+      marked: panel.length ? Object.fromEntries(a.items.map((it) => [S(it._id), panel.filter((e) => Object.values(d?.panel?.[e.id]?.[S(it._id)] || {}).some((v) => !blank(v))).length])) : null, final: finalMark(a.rubric, a.items.map((it) => ({ mark: totals[S(it._id)], max: it.maxMarks }))) };
   });
   // class summary of each task's criteria (this division)
   const stats = Object.fromEntries(a.items.map((it) => [S(it._id), criterionStats(rows.map((r) => r.scores), setOf(a.rubric, it), S(it._id), ctx.rules.target_pct)]));
   const finals = rows.map((r) => r.final).filter((v) => v !== null);
-  res.json({ div, multi, canMarks: canEditDivision(ctx, req.user, div), rows, stats, finalAvg: finals.length ? xround(finals.reduce((x, y) => x + y, 0) / finals.length, 2) : null });
+  res.json({ div, multi, panel, evaluator: ev?.id || null, canMarks: canEditDivision(ctx, req.user, div) && (!panel.length || Boolean(ev)), rows, stats, finalAvg: finals.length ? xround(finals.reduce((x, y) => x + y, 0) / finals.length, 2) : null });
 }));
 
 const marksSchema = z.object({
-  div: z.string().default(''),
+  div: z.string().default(''), evaluator: z.string().default(''),
   rows: z.array(z.object({
     student: z.string().nullable().default(''), regNo: z.string().default(''), name: z.string().default(''),
     scores: z.record(z.record(z.union([z.string(), z.number(), z.null()]))).default({})
@@ -142,7 +223,11 @@ const marksSchema = z.object({
 });
 
 /** Save marks: only the tasks and criteria sent are changed; a new register number adds the student to this division. */
-async function saveMarks(ctx, a, div, user, rows) {
+async function saveMarks(ctx, a, div, user, rows, evaluator = '') {
+  const panel = panelOf(a, div);
+  if (panel.length && !panel.some((e) => e.id === evaluator)) throw httpError(400, `Division ${div} is marked by a panel: choose the evaluator whose marks these are.`);
+  if (!panel.length) evaluator = '';
+  const base = evaluator ? `panel.${evaluator}` : 'rubric';
   const multi = lettersOf(ctx.off).length > 1;
   const enrolled = new Map((ctx.off.students || []).map((s) => [S(s.student), s]));
   const regs = [...new Set(rows.filter((r) => !r.student && r.regNo.trim()).map((r) => r.regNo.trim().toUpperCase()))];
@@ -173,7 +258,7 @@ async function saveMarks(ctx, a, div, user, rows) {
         if (!(c.key in given)) continue;
         const sc = scoreTask({ criteria: [c] }, { [c.key]: given[c.key] });
         if (sc.errors.length) warnings.push(`${r.regNo || r.name}, ${it.qno}: ${sc.errors.join(' ')}`);
-        set[`rubric.${itemId}.${c.key}`] = sc.scores[c.key];
+        set[`${base}.${itemId}.${c.key}`] = sc.scores[c.key];
       }
     }
     if (!Object.keys(set).length) continue;
@@ -183,7 +268,7 @@ async function saveMarks(ctx, a, div, user, rows) {
   if (ops.length) await Mark.bulkWrite(ops, { ordered: false });
   if (added || moved) { ctx.off.students = [...enrolled.values()]; await Offering.updateOne({ _id: ctx.off._id }, { $set: { students: ctx.off.students } }); }
   else ctx.off.students = [...enrolled.values()];
-  if (touched.length) await recompute(a, touched);
+  if (touched.length) await recompute(a, ctx.off, touched);
   const n = await refreshUpload(ctx, a, div, user);
   return { saved: touched.length, added, warnings, n };
 }
@@ -194,8 +279,9 @@ router.put('/assess/:aid/rubric/marks', validate(marksSchema), asyncHandler(asyn
   if (!canEditDivision(ctx, req.user, div)) throw httpError(403, `Only the faculty member of division ${div} enters its marks.`);
   const a = await rubricAssessment(ctx, req.params.aid);
   if (!a.items.length) throw httpError(400, 'The coordinator has not set up the experiments of this assessment yet.');
-  const r = await saveMarks(ctx, a, div, req.user, req.body.rows);
-  logAction(ctx.off._id, req.user, 'marks:rubric', `${a.name}: ${r.saved} students${lettersOf(ctx.off).length > 1 ? ` (division ${div})` : ''}`);
+  const r = await saveMarks(ctx, a, div, req.user, req.body.rows, req.body.evaluator);
+  const evName = panelOf(a, div).find((e) => e.id === req.body.evaluator)?.name;
+  logAction(ctx.off._id, req.user, 'marks:rubric', `${a.name}: ${r.saved} students${lettersOf(ctx.off).length > 1 ? ` (division ${div})` : ''}${evName ? `, evaluator ${evName}` : ''}`);
   const msgs = [{ t: 'ok', m: `Marks saved for ${r.saved} student${r.saved === 1 ? '' : 's'}${r.added ? ` (${r.added} added to the class list)` : ''}.` }];
   if (r.warnings.length) msgs.push({ t: 'error', m: 'Please check:', list: r.warnings.slice(0, 30) });
   reply(res, ctx, msgs);
@@ -208,13 +294,16 @@ router.get('/assess/:aid/rubric/template.csv', asyncHandler(async (req, res) => 
   const multi = lettersOf(ctx.off).length > 1;
   const students = await classOf(ctx.off, multi ? div : null);
   const docs = new Map((await Mark.find({ assessment: a._id }).lean()).map((d) => [S(d.student), d]));
+  const ev = panelOf(a, div).find((e) => e.id === req.query.evaluator) || null;
+  const from = (d) => (ev ? d?.panel?.[ev.id] : d?.rubric);
   const cols = a.items.flatMap((it) => setOf(a.rubric, it).criteria.map((c) => ({ it, c })));
   const head = ['Register No', 'Student Name', ...cols.map(({ it, c }) => csvHeading(it, c))];
-  const body = students.map((s) => csvLine([s.regNo, s.name, ...cols.map(({ it, c }) => docs.get(S(s._id))?.rubric?.[S(it._id)]?.[c.key] ?? '')])).join('');
-  const file = `${ctx.off.course?.code || 'course'}_${a.name}${multi ? `_div${div}` : ''}_rubric_marks.csv`.replace(/[^\w.-]+/g, '_');
+  const body = students.map((s) => csvLine([s.regNo, s.name, ...cols.map(({ it, c }) => from(docs.get(S(s._id)))?.[S(it._id)]?.[c.key] ?? '')])).join('');
+  const help = ev ? csvLine([`# Marks given by ${ev.name}. Upload this file on the marks page with ${ev.name} chosen as the evaluator.`]) : '';
+  const file = `${ctx.off.course?.code || 'course'}_${a.name}${multi ? `_div${div}` : ''}${ev ? `_${ev.name}` : ''}_rubric_marks.csv`.replace(/[^\w.-]+/g, '_');
   res.setHeader('Content-Type', 'text/csv; charset=utf-8');
   res.setHeader('Content-Disposition', `attachment; filename="${file}"`);
-  res.send(`﻿${csvLine(head)}${body}`);
+  res.send(`﻿${csvLine(head)}${body}${help}`);
 }));
 
 router.post('/assess/:aid/rubric/upload', upload.single('file'), asyncHandler(async (req, res) => {
@@ -250,7 +339,7 @@ router.post('/assess/:aid/rubric/upload', upload.single('file'), asyncHandler(as
   // known students go by id, so a name spelled differently in the file does not matter
   const known = new Map((await Student.find({ regNo: { $in: list.map((x) => x.regNo.toUpperCase()) } }).select('regNo').lean()).map((s) => [s.regNo, S(s._id)]));
   for (const x of list) x.student = known.get(x.regNo.toUpperCase()) || '';
-  const r = await saveMarks(ctx, a, div, req.user, list);
+  const r = await saveMarks(ctx, a, div, req.user, list, String(req.body.evaluator || ''));
   const unused = header.filter((h, i) => h && i !== reg && i !== name && !map[i]);
   logAction(ctx.off._id, req.user, 'marks:rubric-upload', `${a.name}: ${r.saved} students from ${f.originalname}`);
   const msgs = [{ t: 'ok', m: `Marks read from ${f.originalname}: ${r.saved} student${r.saved === 1 ? '' : 's'}${r.added ? ` (${r.added} added to the class list)` : ''}, ${Object.keys(map).length} criterion columns.` }];
@@ -287,12 +376,16 @@ export async function sheet(ctx, div) {
   const students = await classOf(off, multi ? div : null);
   const all = (await Assessment.find({ offering: off._id }).lean()).sort((x, y) => (x.seqNo ?? 0) - (y.seqNo ?? 0));
   const scheme = schemeOf(off, ctx.template, all);
-  const byTool = Object.fromEntries(scheme.tools.map((t) => [t.key, all.filter((a) => a.componentKey === t.key)]));
-  const cols = scheme.tools.map((t) => {
-    const list = byTool[t.key];
-    const counted = list.filter((a) => countsFor(a, div, multi));
-    return { _id: t.key, key: t.key, name: t.label, kind: 'tool', outOf: t.marks, method: t.method, methodText: INTERNAL_METHODS[t.method], assessments: list.map((a) => ({ _id: S(a._id), name: a.name, counted: counted.includes(a) })) };
-  });
+  const out = new Set(scheme.excluded);
+  const listOf = (key) => all.filter((a) => a.componentKey === key);
+  const byTool = Object.fromEntries(scheme.tools.map((t) => [t.key, listOf(t.key).filter((a) => !out.has(S(a._id)))]));
+  const view = (t) => {
+    const list = listOf(t.key);
+    return { _id: t.key, key: t.key, name: t.label, group: t.group || '', kind: 'tool', outOf: t.marks, method: t.method, methodText: INTERNAL_METHODS[t.method], optional: t.optional, included: t.included,
+      assessments: list.map((a) => ({ _id: S(a._id), name: a.name, included: !out.has(S(a._id)), counted: !out.has(S(a._id)) && countsFor(a, div, multi) })) };
+  };
+  const cols = scheme.tools.map(view);
+  const allTools = scheme.allTools.map(view);
   const marks = await Mark.find({ assessment: { $in: all.map((a) => a._id) }, student: { $in: students.map((s) => s._id) } }).lean();
   const at = new Map(marks.map((m) => [`${S(m.assessment)}:${S(m.student)}`, m.marks || {}]));
   const cia = off.cia || {};
@@ -318,7 +411,7 @@ export async function sheet(ctx, div) {
     const got = [attendance, grace, ...Object.values(vals)].filter((v) => !blank(v)).map(toFloat);
     return { student: S(s._id), regNo: s.regNo, name: s.name, division: s.division, attendance, grace, vals, parts, total: got.length ? xround(got.reduce((x, y) => x + y, 0), 2) : null };
   });
-  return { cols, rows, attendanceMax: scheme.attendanceMax, graceMax: scheme.graceMax, maxTotal: scheme.maxTotal, ciaMarks: scheme.ciaMarks, schemeSaved: scheme.saved, multi, div };
+  return { cols, allTools, rows, attendanceMax: scheme.attendanceMax, graceMax: scheme.graceMax, maxTotal: scheme.maxTotal, ciaMarks: scheme.ciaMarks, schemeSaved: scheme.saved, multi, div };
 }
 
 router.get('/internal', asyncHandler(async (req, res) => {
@@ -333,16 +426,13 @@ function syncInternalWeights(ctx, scheme) {
   const tree = normalizeTemplate(ctx.template, code);
   const g = internalGroup(tree);
   if (!g) return null;
-  const w = attainmentWeightsFrom(scheme);
-  if (!Object.keys(w).length) return null;
-  const walk = (n) => { if (n.key !== undefined && w[n.key] !== undefined) n.weight = w[n.key]; (n.children || []).forEach(walk); };
-  walk(g);
-  return tree;
+  return applyInternalWeights(g, scheme) ? tree : null;
 }
 
 const schemeSchema = z.object({
   attendanceMax: z.union([z.string(), z.number()]), graceMax: z.union([z.string(), z.number()]).default(0),
-  tools: z.record(z.object({ marks: z.union([z.string(), z.number()]), method: z.enum(['average', 'best']).default('average') })),
+  tools: z.record(z.object({ marks: z.union([z.string(), z.number()]).default(0), method: z.enum(['average', 'best']).default('average'), included: z.boolean().default(true) })),
+  excluded: z.array(z.string()).default([]),
   syncWeights: z.boolean().default(true)
 });
 
@@ -351,22 +441,26 @@ router.put('/internal/scheme', validate(schemeSchema), asyncHandler(async (req, 
   const ctx = await load(req);
   lockedCheck(ctx);
   if (!ctx.canWeights) throw httpError(403, 'Only the course coordinator or the programme coordinator (PC) sets the internal mark scheme.');
-  const all = await Assessment.find({ offering: ctx.off._id }).select('componentKey kind outOf').lean();
+  const all = await Assessment.find({ offering: ctx.off._id }).select('componentKey kind outOf name').lean();
   const current = schemeOf(ctx.off, ctx.template, all);
   const errors = [];
   const num = (v, what) => { const n = Number(String(v).trim()); if (String(v).trim() === '' || !Number.isFinite(n) || n < 0) { errors.push(`${what}: give a mark of 0 or more.`); return 0; } return n; };
   const attendanceMax = num(req.body.attendanceMax, 'Attendance');
   const graceMax = num(req.body.graceMax, 'Grace');
   const scheme = {};
-  for (const t of current.tools) {
+  for (const t of current.allTools) {
     const v = req.body.tools[t.key];
-    scheme[t.key] = { marks: v ? num(v.marks, t.label) : t.marks, method: v?.method || t.method };
+    const included = !t.optional || (v ? v.included !== false : t.included);
+    scheme[t.key] = { marks: !included ? 0 : v ? num(v.marks, t.label) : t.marks, method: v?.method || t.method, included };
   }
+  if (!Object.values(scheme).some((t) => t.included)) errors.push('Choose at least one tool for the internal mark.');
+  const ids = new Set(all.map((a) => S(a._id)));
+  const excluded = [...new Set(req.body.excluded.filter((x) => ids.has(x)))];
   const total = attendanceMax + Object.values(scheme).reduce((x, t) => x + t.marks, 0);
   const cia = ctx.off.course?.ciaMarks;
   if (cia != null && Math.abs(total - cia) > 1e-6) errors.push(`Attendance and the tools add up to ${xround(total, 2)}, but the course's internal (CIA) marks are ${cia}.`);
   if (errors.length) return res.status(400).json({ error: 'Not saved. Please correct the points below.', errors: [...new Set(errors)] });
-  const next = { attendance: {}, grace: {}, ...(ctx.off.cia || {}), attendanceMax, graceMax, scheme };
+  const next = { attendance: {}, grace: {}, ...(ctx.off.cia || {}), attendanceMax, graceMax, scheme, excluded };
   const set = { cia: next };
   ctx.off.cia = next;
   let synced = false;
@@ -375,7 +469,7 @@ router.put('/internal/scheme', validate(schemeSchema), asyncHandler(async (req, 
     if (tree) { set.templateSnapshot = tree; ctx.off.templateSnapshot = tree; synced = true; }
   }
   await Offering.updateOne({ _id: ctx.off._id }, { $set: set });
-  logAction(ctx.off._id, req.user, 'internal:scheme', `attendance ${attendanceMax}, ${current.tools.map((t) => `${t.label} ${scheme[t.key].marks} (${scheme[t.key].method})`).join(', ')}${synced ? '; attainment weights updated' : ''}`);
+  logAction(ctx.off._id, req.user, 'internal:scheme', `attendance ${attendanceMax}, ${current.allTools.filter((t) => scheme[t.key].included).map((t) => `${t.label} ${scheme[t.key].marks} (${scheme[t.key].method})`).join(', ')}${excluded.length ? `; ${excluded.length} assessment(s) left out` : ''}${synced ? '; attainment weights updated' : ''}`);
   reply(res, ctx, [{ t: 'ok', m: `Internal mark scheme saved${synced ? ', and the Internal tools\u2019 attainment weights now follow it' : ''}.` }]);
 }));
 

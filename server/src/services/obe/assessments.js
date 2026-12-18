@@ -98,7 +98,7 @@ export function engineItems(items, groups) {
   // a choice group belongs to one scope: group A of division A is not group A of division B
   const key = (label, div) => `${div ?? ''}:${label}`;
   const ans = Object.fromEntries((groups || []).map((g) => [key(g.label, g.division ?? null), g.answerCount]));
-  return items.map((it) => ({ id: String(it._id), option_no: it.optionNo, choice_group_id: it.group ? key(it.group, it.division ?? null) : null, answer_count: it.group ? ans[key(it.group, it.division ?? null)] ?? 1 : null, max_marks: it.maxMarks, cos: it.cos }));
+  return items.map((it) => ({ id: String(it._id), option_no: it.optionNo, choice_group_id: it.group ? key(it.group, it.division ?? null) : null, answer_count: it.group ? ans[key(it.group, it.division ?? null)] ?? 1 : null, max_marks: it.maxMarks, cos: it.cos, co_weights: it.coWeights || null }));
 }
 
 /** Steps 1 and 2 for one assessment: marks = [{ itemId: mark | null }] one per student. */
