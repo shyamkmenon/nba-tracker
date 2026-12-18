@@ -1,5 +1,6 @@
-// The internal (CIA) marks sheet of a course file: attendance, each assessment converted to its internal mark
-// (rubric assessments by their method; question papers by their "converted to" mark), grace and the total.
+// The internal (CIA) marks of a course file. The coordinator / PC sets the scheme: attendance and each tool of the
+// Internal group of the course's tools, with its marks and how its assessments combine (average or best). The marks
+// of the assessments come in automatically; the same tools (without attendance) make the Internal part of the attainment.
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api, downloadFile } from '../../../api.js';
@@ -12,46 +13,74 @@ export default function Internal() {
   const [d, setD] = useState(null);
   const [err, setErr] = useState('');
   const [edit, setEdit] = useState({});
-  const [max, setMax] = useState({ attendanceMax: '', graceMax: '' });
+  const [sch, setSch] = useState(null);
   const [file, setFile] = useState(null);
   const { msgs, setMsgs, busy, save } = useSave();
   const q = div ? `?div=${encodeURIComponent(div)}` : '';
-  const load = () => api(`/obe/offerings/${oid}/internal${q}`).then((r) => { setD(r); setEdit({}); setMax({ attendanceMax: r.attendanceMax, graceMax: r.graceMax }); }).catch((e) => setErr(e.message));
+  const load = () => api(`/obe/offerings/${oid}/internal${q}`).then((r) => { setD(r); setEdit({}); setSch({ attendanceMax: r.attendanceMax, graceMax: r.graceMax, syncWeights: true, tools: Object.fromEntries(r.cols.map((c) => [c.key, { marks: c.outOf, method: c.method }])) }); }).catch((e) => setErr(e.message));
   useEffect(() => { load(); }, [oid, div]); // eslint-disable-line react-hooks/exhaustive-deps
   if (err) return <div className="notice error">{err}</div>;
   if (!d) return <div className="empty">Loading…</div>;
   const counted = d.cols.filter((c) => c.outOf);
-  const skipped = d.cols.filter((c) => !c.outOf);
   const v = (r, k) => edit[r.student]?.[k] ?? (r[k] ?? '');
   const put = (r, k, x) => setEdit({ ...edit, [r.student]: { attendance: v(r, 'attendance'), grace: v(r, 'grace'), ...edit[r.student], [k]: x } });
   const saveRows = () => save(() => api(`/obe/offerings/${oid}/internal`, { method: 'PUT', body: { div: d.div || '', rows: Object.entries(edit).map(([student, x]) => ({ student, attendance: x.attendance === '' ? null : x.attendance, grace: x.grace === '' ? null : x.grace })) } }), load);
-  const saveMax = (e) => { e.preventDefault(); save(() => api(`/obe/offerings/${oid}/internal`, { method: 'PUT', body: { div: d.div || '', ...max } }), load); };
+  const saveScheme = (e) => { e.preventDefault(); save(() => api(`/obe/offerings/${oid}/internal/scheme`, { method: 'PUT', body: { ...sch, syncWeights: d.hasInternalGroup && sch.syncWeights } }), load); };
+  const setTool = (k, x) => setSch({ ...sch, tools: { ...sch.tools, [k]: { ...sch.tools[k], ...x } } });
+  const schTotal = sch ? Number(sch.attendanceMax || 0) + Object.values(sch.tools).reduce((x, t) => x + Number(t.marks || 0), 0) : 0;
+  const schToolSum = sch ? Object.values(sch.tools).reduce((x, t) => x + Number(t.marks || 0), 0) : 0;
+  // the same rounding as the server: 2 decimals, the last tool with marks takes what is left so they add up to 1
+  const attW = {};
+  if (sch && schToolSum > 0) { const ks = d.cols.map((c) => c.key).filter((k) => Number(sch.tools[k].marks || 0) > 0); let acc = 0; ks.forEach((k, i) => { const w = i === ks.length - 1 ? Math.round((1 - acc) * 100) / 100 : Math.round((Number(sch.tools[k].marks) / schToolSum) * 100) / 100; attW[k] = w; acc += w; }); }
   const tpl = () => downloadFile(`/obe/offerings/${oid}/internal/template.csv${q}`).catch((x) => setMsgs([{ t: 'error', m: x.message }]));
   const upload = (e) => { e.preventDefault(); const form = e.target; const fd = new FormData(); fd.append('file', file); fd.append('div', d.div || ''); save(() => api(`/obe/offerings/${oid}/internal/upload`, { method: 'POST', form: fd }), async () => { form.reset(); setFile(null); await load(); }); };
   const csv = () => downloadFile(`/obe/offerings/${oid}/internal.csv${q}`).catch((x) => setMsgs([{ t: 'error', m: x.message }]));
-  const off = d.ciaMarks !== null && Math.abs(d.ciaMarks - d.maxTotal) > 0.001;
   return (
     <>
       <p style={{ margin: 0 }}><Link to={`/course/${oid}/assess${q}`}>← All assessments</Link></p>
-      <div className="howto">How the internal mark is made up{d.multi ? ` (division ${d.div})` : ''}:
-        <ul style={{ margin: '4px 0 0' }}>
-          <li>Attendance, out of {f2(d.attendanceMax)}: entered below.</li>
-          {counted.map((c) => <li key={c._id}><b>{c.name}</b>, out of {f2(c.outOf)}: {c.method}.</li>)}
-          {d.graceMax > 0 && <li>Grace marks, up to {f2(d.graceMax)}: entered below (not part of the maximum).</li>}
-        </ul>
-        {skipped.length > 0 && <div className="muted" style={{ fontSize: 13, marginTop: 4 }}>Not counted (no "converted to" mark set on the assessment): {skipped.map((c) => c.name).join(', ')}.</div>}
-      </div>
+      <div className="howto">The internal mark is attendance + each <b>Internal</b> tool of the course's <Link to={`/course/${oid}/tools${q}`}>tools</Link> + grace.
+        The marks of a tool's assessments are taken from the marks entered (as a fraction of each paper's maximum), averaged or the best, and scaled to the tool's marks; a student absent in a counted assessment gets 0 for it.
+        The same tools, without attendance, are used for the Internal part of the CO attainment.</div>
       <Messages list={msgs} />
-      <div className="pills" style={{ alignItems: 'center' }}>
-        <span>Maximum: <b>{f2(d.maxTotal)}</b></span>
-        {d.ciaMarks !== null && <span className={`chip ${off ? 'bad' : 'good'}`}>{off ? `The course's CIA is ${f2(d.ciaMarks)}: the parts add up to ${f2(d.maxTotal)}` : `Matches the course's CIA of ${f2(d.ciaMarks)}`}</span>}
-        {d.canCourse && (
-          <form className="pills" style={{ alignItems: 'center', marginLeft: 'auto' }} onSubmit={saveMax}>
-            <label style={{ fontSize: 14 }}>Attendance out of <input type="number" min="0" step="0.5" value={max.attendanceMax} style={{ width: 70, height: 34 }} onChange={(e) => setMax({ ...max, attendanceMax: e.target.value })} /></label>
-            <label style={{ fontSize: 14 }}>Grace up to <input type="number" min="0" step="0.5" value={max.graceMax} style={{ width: 70, height: 34 }} onChange={(e) => setMax({ ...max, graceMax: e.target.value })} /></label>
-            <button type="submit" className="btn small" disabled={busy}>Save</button>
-          </form>
-        )}
+      <div className="card">
+        <h3 style={{ margin: '0 0 8px' }}>Internal mark scheme{!d.schemeSaved && <span className="chip" style={{ marginLeft: 8, fontSize: 12 }}>suggested, not saved yet</span>}</h3>
+        <form onSubmit={saveScheme}>
+          <table className="grid-tbl">
+            <thead><tr><th>Parameter</th><th className="c">Marks</th><th>Assessments taken</th><th>When there are several</th>{d.hasInternalGroup && <th className="c">Attainment weight</th>}</tr></thead>
+            <tbody>
+              <tr>
+                <td><b>Attendance</b></td>
+                <td className="c">{d.canScheme ? <input aria-label="Attendance marks" type="number" min="0" step="0.5" value={sch.attendanceMax} style={{ width: 76, height: 30 }} onChange={(e) => setSch({ ...sch, attendanceMax: e.target.value })} /> : f2(d.attendanceMax)}</td>
+                <td className="muted">Entered by each division's faculty below</td><td />{d.hasInternalGroup && <td className="c muted">not used</td>}
+              </tr>
+              {d.cols.map((c) => (
+                <tr key={c.key}>
+                  <td><b>{c.name}</b></td>
+                  <td className="c">{d.canScheme ? <input aria-label={`${c.name} marks`} type="number" min="0" step="0.5" value={sch.tools[c.key].marks} style={{ width: 76, height: 30 }} onChange={(e) => setTool(c.key, { marks: e.target.value })} /> : f2(c.outOf)}</td>
+                  <td>{c.assessments.length ? c.assessments.map((a) => <span key={a._id} className={`chip ${a.counted ? 'good' : ''}`} style={{ marginRight: 4 }} title={a.counted ? 'Marks in: counted' : 'No marks yet: not counted'}>{a.name}</span>) : <span className="muted">No assessment yet</span>}</td>
+                  <td>{d.canScheme ? <select aria-label={`${c.name}: how its assessments combine`} value={sch.tools[c.key].method} onChange={(e) => setTool(c.key, { method: e.target.value })} style={{ height: 30 }}><option value="average">Average</option><option value="best">Best</option></select> : (c.method === 'best' ? 'Best' : 'Average')}</td>
+                  {d.hasInternalGroup && <td className="c">{attW[c.key] !== undefined ? f2(attW[c.key]) : (schToolSum > 0 ? '0' : '–')}</td>}
+                </tr>
+              ))}
+              <tr>
+                <td>Grace <span className="muted">(over the maximum)</span></td>
+                <td className="c">{d.canScheme ? <input aria-label="Grace marks up to" type="number" min="0" step="0.5" value={sch.graceMax} style={{ width: 76, height: 30 }} onChange={(e) => setSch({ ...sch, graceMax: e.target.value })} /> : f2(d.graceMax)}</td>
+                <td className="muted">Up to this, entered below</td><td />{d.hasInternalGroup && <td />}
+              </tr>
+              <tr><td><b>Total</b></td><td className="c"><b>{f2(d.canScheme ? schTotal : d.maxTotal)}</b></td>
+                <td colSpan={d.hasInternalGroup ? 3 : 2}>{d.ciaMarks !== null && (Math.abs(d.ciaMarks - (d.canScheme ? schTotal : d.maxTotal)) > 0.001
+                  ? <span className="chip bad">Must add up to the course's CIA of {f2(d.ciaMarks)}</span>
+                  : <span className="chip good">Matches the course's CIA of {f2(d.ciaMarks)}</span>)}</td></tr>
+            </tbody>
+          </table>
+          {!d.cols.length && <p className="muted">This course's tools have no internal tool. Add them under <Link to={`/course/${oid}/tools${q}`}>Tools and weights</Link>.</p>}
+          {d.canScheme && (
+            <div className="pills" style={{ alignItems: 'center', marginTop: 8 }}>
+              {d.hasInternalGroup && <label style={{ fontSize: 14, display: 'flex', alignItems: 'center', gap: 6 }}><input type="checkbox" checked={sch.syncWeights} onChange={(e) => setSch({ ...sch, syncWeights: e.target.checked })} /> Use these proportions as the weights of the Internal tools in the attainment</label>}
+              <button type="submit" className="btn primary" disabled={busy} style={{ marginLeft: 'auto' }}>Save scheme</button>
+            </div>
+          )}
+        </form>
       </div>
       <div className="card">
         <div className="table-wrap" style={{ border: 0, maxHeight: 640 }}>
@@ -66,7 +95,7 @@ export default function Internal() {
                 <tr key={r.student}>
                   <td>{r.regNo}</td><td>{r.name}</td>
                   <td className="c">{d.canDiv ? <input aria-label={`Attendance of ${r.regNo}`} type="number" min="0" max={d.attendanceMax} step="0.5" value={v(r, 'attendance')} style={{ width: 64, height: 30 }} onChange={(e) => put(r, 'attendance', e.target.value)} /> : f2(r.attendance)}</td>
-                  {counted.map((c) => <td key={c._id} className="c">{f2(r.vals[c._id])}</td>)}
+                  {counted.map((c) => <td key={c._id} className="c" title={(r.parts?.[c.key] || []).map((p) => `${p.name}: ${p.pct === null ? 'absent (0)' : `${p.pct}%`}`).join('\n')}>{f2(r.vals[c._id])}</td>)}
                   {d.graceMax > 0 && <td className="c">{d.canDiv ? <input aria-label={`Grace marks of ${r.regNo}`} type="number" min="0" max={d.graceMax} step="0.5" value={v(r, 'grace')} style={{ width: 64, height: 30 }} onChange={(e) => put(r, 'grace', e.target.value)} /> : f2(r.grace)}</td>}
                   <td className="c"><b>{f2(r.total)}</b></td>
                 </tr>
