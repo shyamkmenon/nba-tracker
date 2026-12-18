@@ -24,6 +24,9 @@ const departmentSchema = new mongoose.Schema({
   vision: { type: String, default: '' },
   mission: { type: String, default: '' },          // one point per line
   isActive: { type: Boolean, default: true },
+  // a department with no programme of its own (first year / basic sciences: maths, physics …): HoD, staff and courses,
+  // but no vision, mission, PEOs or PSOs; its courses map COs to POs only
+  noOutcomes: { type: Boolean, default: false },
   coTargetLevel: { type: Number, default: 2, min: 0, max: 3 },  // the set attainment level for every CO (SAR 3.7.2)
   // CO cut-off: a student "achieves" a question when scoring at least this % of its marks. Set by the PC for the
   // department; null = the institution's rule. Each course's coordinator may change it per CO (Offering.coCutoffs).

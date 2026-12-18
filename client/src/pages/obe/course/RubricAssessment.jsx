@@ -208,7 +208,7 @@ function Marks({ d, oid, aid, onSaved }) {
   const qs = (ev) => { const u = new URLSearchParams(); if (d.div) u.set('div', d.div); if (ev) u.set('evaluator', ev); const t = u.toString(); return t ? `?${t}` : ''; };
   const load = (ev = evaluator) => api(`/obe/offerings/${oid}/assess/${aid}/rubric/marks${qs(ev)}`).then((r) => {
     // a division with a panel: open the first evaluator's marks
-    if (ev === null && r.panel?.length) { setEvaluator(r.panel[0].id); return load(r.panel[0].id); }
+    if (ev === null && r.panel?.length) { const first = r.myEvaluator || r.panel[0].id; setEvaluator(first); return load(first); }
     if (ev && !r.panel?.some((e) => e.id === ev)) { setEvaluator(null); return load(null); }
     setM(r); setEdit({}); setNews([]);
     return undefined;
@@ -252,8 +252,9 @@ function Marks({ d, oid, aid, onSaved }) {
       {m.panel?.length > 0 && (
         <div className="pills panel-tabs" role="tablist" aria-label="Evaluator" style={{ alignItems: 'center' }}>
           <span className="muted" style={{ fontSize: 13 }}>Marks of</span>
-          {m.panel.map((e) => <button type="button" key={e.id} role="tab" aria-selected={evaluator === e.id} className={`btn small ${evaluator === e.id ? 'primary' : ''}`} onClick={() => pickEvaluator(e.id)}>{e.name}</button>)}
-          <button type="button" role="tab" aria-selected={!evaluator} className={`btn small ${!evaluator ? 'primary' : ''}`} onClick={() => pickEvaluator('')}>Average (final)</button>
+          {m.panel.map((e) => <button type="button" key={e.id} role="tab" aria-selected={evaluator === e.id} className={`btn small ${evaluator === e.id ? 'primary' : ''}`} onClick={() => pickEvaluator(e.id)}>{e.name}{e.id === m.myEvaluator ? ' (you)' : ''}</button>)}
+          {!m.onlyMine && <button type="button" role="tab" aria-selected={!evaluator} className={`btn small ${!evaluator ? 'primary' : ''}`} onClick={() => pickEvaluator('')}>Average (final)</button>}
+          {m.onlyMine && <span className="muted" style={{ fontSize: 13 }}>You see and enter only your own marks; the faculty see the panel's average.</span>}
         </div>
       )}
       {m.panel?.length > 0 && !evaluator && <p className="muted" style={{ fontSize: 13, margin: 0 }}>The average of the {m.panel.length} evaluators: this is the mark used for the internal marks and the attainment. Choose an evaluator above to enter their marks.</p>}
@@ -263,7 +264,7 @@ function Marks({ d, oid, aid, onSaved }) {
       <p style={{ margin: 0 }}><b>{word} {it.qno.replace(/^\D+/, '')}{it.title ? `: ${it.title}` : ''}</b> <span className="muted" style={{ fontSize: 13 }}>{coText(it)} · {set.name} · out of {n2(it.maxMarks)}</span></p>
       <div className="table-wrap" style={{ border: 0, maxHeight: 560 }}>
         <table className="grid-tbl">
-          <thead><tr><th>Register No</th><th>Name</th>{set.criteria.map((c) => <th key={c.key} className="c">{c.label}<div className="muted" style={{ fontSize: 11, fontWeight: 400 }}>/ {n2(c.max)}</div></th>)}<th className="c">Total</th>{m.panel?.length > 0 && !evaluator && <th className="c">Marked by</th>}<th className="c" title={`${d.methods[a.rubric?.method] || ''}, converted`}>Mark / {n2(a.rubric?.outOf)}</th></tr></thead>
+          <thead><tr><th>Register No</th><th>Name</th>{set.criteria.map((c) => <th key={c.key} className="c">{c.label}<div className="muted" style={{ fontSize: 11, fontWeight: 400 }}>/ {n2(c.max)}</div></th>)}<th className="c">Total</th>{m.panel?.length > 0 && !evaluator && <th className="c">Marked by</th>}{!m.onlyMine && <th className="c" title={`${d.methods[a.rubric?.method] || ''}, converted`}>Mark / {n2(a.rubric?.outOf)}</th>}</tr></thead>
           <tbody>
             {m.rows.map((r) => (
               <tr key={r.student}>
@@ -274,7 +275,7 @@ function Marks({ d, oid, aid, onSaved }) {
                 })}
                 <td className="c"><b>{rowTotal((k) => val(r.student, k))}</b></td>
                 {m.panel?.length > 0 && !evaluator && <td className="c">{r.marked?.[it._id] ?? 0} / {m.panel.length}</td>}
-                <td className="c">{f2(r.final)}</td>
+                {!m.onlyMine && <td className="c">{f2(r.final)}</td>}
               </tr>
             ))}
             {!ro && news.map((x, i) => (
@@ -298,7 +299,7 @@ function Marks({ d, oid, aid, onSaved }) {
       {!ro && (
         <div className="pills" style={{ alignItems: 'center' }}>
           <button type="button" className="btn primary" disabled={busy || !dirty} onClick={send}>Save marks of {it.qno}{evName ? ` by ${evName}` : ''}</button>
-          <button type="button" className="btn" onClick={() => setNews([...news, { _k: uid(), regNo: '', name: '', scores: {} }])}>Add a student</button>
+          {!m.onlyMine && <button type="button" className="btn" onClick={() => setNews([...news, { _k: uid(), regNo: '', name: '', scores: {} }])}>Add a student</button>}
           <span className="muted" style={{ fontSize: 13 }}>Leave a box empty if the student did not do the {word.toLowerCase()}.</span>
         </div>
       )}

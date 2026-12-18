@@ -1,6 +1,7 @@
 // OBE set-up: institution, calculation rules, departments and their admins, the NBA outcome set
 // (WKs, POs, competencies, PIs), each department's PSOs / PEOs, course categories and schemes.
 // Super admin: everything. Department admin: their own department's vision, mission, PSOs and PEOs.
+import { clearDepartmentFlags } from '../../services/obe/deptFlags.js';
 import { Router } from 'express';
 import bcrypt from 'bcryptjs';
 import { z } from 'zod';
@@ -74,11 +75,13 @@ router.get('/departments', asyncHandler(async (req, res) => {
 
 router.post('/departments', superOnly, validate(z.object({
   code: z.string().trim().regex(/^[A-Za-z][A-Za-z0-9-]{1,9}$/, 'Use 2 to 10 letters or digits, e.g. CSE'),
-  name: z.string().trim().min(3)
+  name: z.string().trim().min(3),
+  noOutcomes: z.boolean().default(false)
 })), asyncHandler(async (req, res) => {
   const code = req.body.code.toUpperCase();
   if (await Department.exists({ code })) throw httpError(409, `${code} already exists.`);
-  const d = await Department.create({ code, name: req.body.name });
+  const d = await Department.create({ code, name: req.body.name, noOutcomes: req.body.noOutcomes });
+  clearDepartmentFlags();
   const set = await OutcomeSet.findOne({ isActive: true });
   if (set) await DepartmentOutcomes.create({ department: d._id, outcomeSet: set._id, outcomes: [] });
   res.status(201).json(await deptView(d));
@@ -87,7 +90,8 @@ router.post('/departments', superOnly, validate(z.object({
 router.patch('/departments/:id', validate(z.object({
   name: z.string().trim().min(3).optional(), vision: z.string().max(4000).optional(),
   mission: z.string().max(8000).optional(), isActive: z.boolean().optional(),
-  obeTargetPct: z.union([z.coerce.number().min(1).max(100), z.null()]).optional()
+  obeTargetPct: z.union([z.coerce.number().min(1).max(100), z.null()]).optional(),
+  noOutcomes: z.boolean().optional()
 })), asyncHandler(async (req, res) => {
   const d = await Department.findById(req.params.id);
   if (!d) throw httpError(404, 'Department not found.');
@@ -100,7 +104,10 @@ router.patch('/departments/:id', validate(z.object({
   if (req.body.obeTargetPct !== undefined) d.obeTargetPct = req.body.obeTargetPct;
   if (isSuper && name !== undefined) d.name = name;
   if (isSuper && isActive !== undefined) d.isActive = isActive;
+  // first year / basic sciences: no vision, mission, PEOs or PSOs (the super admin decides)
+  if (isSuper && req.body.noOutcomes !== undefined) d.noOutcomes = req.body.noOutcomes;
   await d.save();
+  clearDepartmentFlags();
   res.json(await deptView(d));
 }));
 

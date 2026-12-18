@@ -42,12 +42,13 @@ export default function MyDepartment() {
     <>
       <div className="page-head"><div><h1>{dept.code} · {dept.name}</h1><p className="sub">Outcome set: {data.set.name}</p></div></div>
       {msg && <div className={`notice ${msg.t}`} role="status">{msg.m}</div>}
-      <form className="card" onSubmit={saveText}>
+      {dept.noOutcomes && <div className="notice info">This department (e.g. first year / basic sciences) has no vision, mission, PEOs or PSOs of its own. Its courses map their COs to the POs only, and the course file leaves these sections out. The super admin can change this on the Departments page.</div>}
+      {!dept.noOutcomes && <form className="card" onSubmit={saveText}>
         <h2>Department vision and mission</h2>
         <label className="field">Vision<textarea rows={3} disabled={!edit} value={dept.vision} onChange={(e) => setDept({ ...dept, vision: e.target.value })} /></label>
         <label className="field">Mission (one point per line)<textarea rows={4} disabled={!edit} value={dept.mission} onChange={(e) => setDept({ ...dept, mission: e.target.value })} /></label>
         {edit && <button type="submit" className="btn primary" style={{ alignSelf: 'flex-start' }}>Save</button>}
-      </form>
+      </form>}
       <form className="card" onSubmit={saveCutoff}>
         <h2>CO cut-off for the department's courses</h2>
         <p className="muted" style={{ margin: 0, fontSize: 14 }}>A student achieves a CO in a question, assignment or experiment when they score at least this % of its marks (normally 65%). Every course of the department uses it; a course coordinator can change it for single COs of their course. Faculty cannot change it. Leave it empty to use the institution's rule.</p>
@@ -57,11 +58,11 @@ export default function MyDepartment() {
         </div>
       </form>
       <div className="pills" role="tablist">
-        <button type="button" role="tab" aria-selected={tab === 'pso'} className={`pill ${tab === 'pso' ? 'on' : ''}`} onClick={() => setTab('pso')}>PSOs and PEOs ({own.length})</button>
+        {!dept.noOutcomes && <button type="button" role="tab" aria-selected={tab === 'pso'} className={`pill ${tab === 'pso' ? 'on' : ''}`} onClick={() => setTab('pso')}>PSOs and PEOs ({own.length})</button>}
         <button type="button" role="tab" aria-selected={tab === 'po'} className={`pill ${tab === 'po' ? 'on' : ''}`} onClick={() => setTab('po')}>POs ({pos.length}, set by the super admin)</button>
       </div>
-      {tab === 'pso' && <OutcomeEditor outcomes={own} types={['PSO', 'PEO']} endpoint={`/obe/departments/${id}/outcomes`} canEdit={edit} onChange={load} setMsg={setMsg} />}
-      {tab === 'po' && <OutcomeEditor outcomes={pos} types={['PO']} endpoint={`/obe/departments/${id}/outcomes`} wks={data.set.wks} canEdit={false} onChange={load} setMsg={setMsg} />}
+      {tab === 'pso' && !dept.noOutcomes && <OutcomeEditor outcomes={own} types={['PSO', 'PEO']} endpoint={`/obe/departments/${id}/outcomes`} canEdit={edit} onChange={load} setMsg={setMsg} />}
+      {(tab === 'po' || dept.noOutcomes) && <OutcomeEditor outcomes={pos} types={['PO']} endpoint={`/obe/departments/${id}/outcomes`} wks={data.set.wks} canEdit={false} onChange={load} setMsg={setMsg} />}
     </>
   );
 }
