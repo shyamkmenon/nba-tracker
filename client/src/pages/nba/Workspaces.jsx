@@ -1,9 +1,12 @@
 // NBA criterion workspaces: every sub-criterion of C1–C9 for the selected CAY, one tab per criterion, with its owner,
-// deadline, records and status, and the percentage of completion.
+// deadline, records and status, and the percentage of completion. Each sub-criterion opens in place (an accordion):
+// the ones a faculty member owns are open from the start; the rest (a criterion coordinator's others, and all of
+// them for the PC / HoD who see the whole department) open on a click.
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { api } from '../../api.js';
 import { useCay, relYears } from '../../components/nba/Cay.jsx';
+import { WorkspaceView } from './Workspace.jsx';
 
 const fmtDay = (d) => (d ? new Date(`${d}T00:00:00Z`).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' }) : '');
 
@@ -20,9 +23,13 @@ export default function Workspaces() {
   const [tab, setTabState] = useState(() => { try { return sessionStorage.getItem('nba-tab') || ''; } catch { return ''; } });
   const setTab = (code) => { setTabState(code); try { sessionStorage.setItem('nba-tab', code); } catch { /* ignore */ } };
   const [busy, setBusy] = useState(false);
+  // sub-criteria opened in place (code → true / false); once opened, a workspace stays mounted so its unsaved
+  // changes survive closing the row
+  const [open, setOpen] = useState({});
+  const [seen, setSeen] = useState({});
   const dept = params.get('id') || '';
   const load = () => api(`/nba-work?cay=${encodeURIComponent(cay)}${dept ? `&department=${dept}` : ''}`).then((r) => { setD(r); setErr(''); }).catch((e) => setErr(e.message));
-  useEffect(() => { load(); setSel([]); }, [cay, dept]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { load(); setSel([]); setOpen({}); setSeen({}); }, [cay, dept]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const show = useMemo(() => {
     if (!d) return [];
@@ -60,6 +67,13 @@ export default function Workspaces() {
   const cur = d.criteria.find((c) => c.code === tab) || d.criteria[0];
   const c = show.find((x) => x.code === cur.code) || { ...cur, subs: [] };
   const n = (st) => cur.subs.filter((s) => s.status === st).length;
+  // open from the start: the sub-criteria the faculty member owns (a criterion coordinator's others stay closed)
+  const ownOf = new Set(allSubs.filter((s) => s.owner?._id === d.me).map((s) => s.code));
+  const isOpen = (code) => open[code] ?? Boolean(d.limited && ownOf.has(code));
+  // a row that is or was open keeps its workspace mounted (hidden when closed)
+  const keep = (codes) => setSeen((x) => ({ ...x, ...Object.fromEntries(codes.map((k) => [k, true])) }));
+  const setOpenOne = (code, v) => { setOpen((o) => ({ ...o, [code]: v })); keep([code]); };
+  const setOpenAll = (v) => { keep(c.subs.filter((s) => v || isOpen(s.code)).map((s) => s.code)); setOpen((o) => ({ ...o, ...Object.fromEntries(c.subs.map((s) => [s.code, v])) })); };
   const setView = async (k, v) => {
     setBusy(true);
     try { const r = await api('/nba-work/view', { method: 'PUT', body: { department: d.department, ...d.view, [k]: v } }); setMsg({ t: 'ok', m: r.message }); await load(); } catch (e) { setMsg({ t: 'error', m: e.message }); } finally { setBusy(false); }
@@ -144,28 +158,36 @@ export default function Workspaces() {
           </span>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, maxWidth: 420 }}><div className="score-bar" style={{ flex: 1 }}><span style={{ width: `${completion(cur.subs)}%` }} /></div><b>{completion(cur.subs)}% complete</b></div>
-        <div className="table-wrap" style={{ border: 0 }}>
-          <table className="ws-table">
-            <thead><tr>
-              {d.canReview && <th style={{ width: 34 }}><input type="checkbox" aria-label={`Select all of ${c.code}`} checked={c.subs.length > 0 && c.subs.every((s) => sel.includes(s.code))} onChange={(e) => setSel(e.target.checked ? [...new Set([...sel, ...c.subs.map((s) => s.code)])] : sel.filter((x) => !c.subs.some((s) => s.code === x)))} /></th>}
-              <th style={{ width: 70 }}>Code</th><th>Sub-criterion</th><th className="num">Max</th><th>Owner</th><th>Deadline</th><th title="Records with a status / all records">Records</th><th>Status</th>
-            </tr></thead>
-            <tbody>
-              {c.subs.map((s) => (
-                <tr key={s.code}>
-                  {d.canReview && <td><input type="checkbox" aria-label={`Select ${s.code}`} checked={sel.includes(s.code)} onChange={() => toggle(s.code)} /></td>}
-                  <td><b><Link to={`/nba/${s.code}`}>{s.code}</Link></b></td>
-                  <td><Link to={`/nba/${s.code}`} style={{ color: 'inherit', textDecoration: 'none' }}>{s.title}</Link>{s.status === 'returned' && s.remarks && <div style={{ fontSize: 12, color: 'var(--bad)' }}>Remark: {s.remarks}</div>}</td>
-                  <td className="num">{s.maxMarks}</td>
-                  <td>{s.owner ? s.owner.name : <span className="muted">—</span>}</td>
-                  <td style={{ whiteSpace: 'nowrap', color: s.deadline?.overdue ? 'var(--bad)' : undefined, fontWeight: s.deadline?.overdue ? 600 : undefined }}>{s.deadline ? fmtDay(s.deadline.date) : <span className="muted">—</span>}{s.deadline?.overdue && <div style={{ fontSize: 12 }}>{-s.deadline.daysLeft} day(s) late</div>}</td>
-                  <td style={{ whiteSpace: 'nowrap', fontSize: 13 }}>{s.records?.total ? <Link to={`/nba/${s.code}#records`} style={{ color: s.records.notSet ? 'var(--muted)' : 'var(--good)' }} title={`${s.records.available} available, ${s.records.notAvailable} not available, ${s.records.notSet} not set`}>{s.records.total - s.records.notSet}/{s.records.total}{s.records.notAvailable ? <span style={{ color: 'var(--bad)' }}> · {s.records.notAvailable} n/a</span> : null}</Link> : <span className="muted">—</span>}</td>
-                  <td><span className={`st st-${s.status}`}>{d.statusText[s.status]}</span></td>
-                </tr>
-              ))}
-              {!c.subs.length && <tr><td colSpan={8} className="empty">{filtering ? 'No sub-criterion of this criterion matches the filter.' : 'Nothing here.'}</td></tr>}
-            </tbody>
-          </table>
+        <div className="pills" style={{ justifyContent: 'space-between', alignItems: 'center' }}>
+          <span className="muted" style={{ fontSize: 13 }}>{d.limited && c.subs.some((s) => ownOf.has(s.code)) ? `Your sub-criteria are open below: fill them here.${c.subs.some((s) => !ownOf.has(s.code)) ? ' Open any other to see or update it.' : ''}` : 'Open a sub-criterion to see and update it here.'}</span>
+          {c.subs.length > 1 && <span className="pills"><button type="button" className="btn small" onClick={() => setOpenAll(true)}>Open all</button><button type="button" className="btn small" onClick={() => setOpenAll(false)}>Close all</button></span>}
+        </div>
+        <div className={`ws-acc${d.canReview ? ' sel' : ''}`}>
+          <div className="ws-row ws-headrow">
+            {d.canReview && <span><input type="checkbox" aria-label={`Select all of ${c.code}`} checked={c.subs.length > 0 && c.subs.every((s) => sel.includes(s.code))} onChange={(e) => setSel(e.target.checked ? [...new Set([...sel, ...c.subs.map((s) => s.code)])] : sel.filter((x) => !c.subs.some((s) => s.code === x)))} /></span>}
+            <span>Sub-criterion</span><span className="num">Max</span><span>Owner</span><span>Deadline</span><span title="Records with a status / all records">Records</span><span>Status</span>
+          </div>
+          {c.subs.map((s) => {
+            const on = isOpen(s.code);
+            return (
+              <div key={s.code} className={`ws-item${on ? ' open' : ''}`}>
+                <div className="ws-row">
+                  {d.canReview && <span><input type="checkbox" aria-label={`Select ${s.code}`} checked={sel.includes(s.code)} onChange={() => toggle(s.code)} /></span>}
+                  <button type="button" className="ws-toggle" aria-expanded={on} onClick={() => setOpenOne(s.code, !on)}>
+                    <span className="ws-caret" aria-hidden="true">{on ? '▾' : '▸'}</span>
+                    <span><b>{s.code}</b> {s.title}{s.status === 'returned' && s.remarks && <span style={{ display: 'block', fontSize: 12, color: 'var(--bad)' }}>Remark: {s.remarks}</span>}</span>
+                  </button>
+                  <span className="num" data-l="Max">{s.maxMarks}</span>
+                  <span data-l="Owner">{s.owner ? s.owner.name : <span className="muted">—</span>}</span>
+                  <span data-l="Deadline" style={{ whiteSpace: 'nowrap', color: s.deadline?.overdue ? 'var(--bad)' : undefined, fontWeight: s.deadline?.overdue ? 600 : undefined }}>{s.deadline ? fmtDay(s.deadline.date) : <span className="muted">—</span>}{s.deadline?.overdue && <span style={{ display: 'block', fontSize: 12 }}>{-s.deadline.daysLeft} day(s) late</span>}</span>
+                  <span data-l="Records" style={{ whiteSpace: 'nowrap', fontSize: 13 }}>{s.records?.total ? <span style={{ color: s.records.notSet ? 'var(--muted)' : 'var(--good)' }} title={`${s.records.available} available, ${s.records.notAvailable} not available, ${s.records.notSet} not set`}>{s.records.total - s.records.notSet}/{s.records.total}{s.records.notAvailable ? <span style={{ color: 'var(--bad)' }}> · {s.records.notAvailable} n/a</span> : null}</span> : <span className="muted">—</span>}</span>
+                  <span><span className={`st st-${s.status}`}>{d.statusText[s.status]}</span></span>
+                </div>
+                {(on || seen[s.code]) && <div className="ws-body" hidden={!on}><WorkspaceView code={s.code} cay={d.cay} dept={dept} embedded onChanged={load} /></div>}
+              </div>
+            );
+          })}
+          {!c.subs.length && <p className="empty">{filtering ? 'No sub-criterion of this criterion matches the filter.' : 'Nothing here.'}</p>}
         </div>
       </section>
     </>
