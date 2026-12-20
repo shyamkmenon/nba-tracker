@@ -3,6 +3,10 @@ import { Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth.jsx';
 import Footer from '../components/Footer.jsx';
 
+// the college's email domain: people type only the part before it (a full address typed or pasted is used as it is)
+const DOMAIN = 'sahrdaya.ac.in';
+const fullEmail = (x) => { const v = String(x || '').trim().toLowerCase(); return v.includes('@') ? v : `${v}@${DOMAIN}`; };
+
 const FEATURES = [
   ['M4 5h16v14H4z M8 9h8 M8 13h5', 'Criterion workspaces', 'Every NBA Tier-I sub-criterion with its records, data and SAR answer.'],
   ['M5 19V9 M12 19V5 M19 19v-7', 'OBE attainment', 'Course files, CO–PO mapping and attainment worked out for you.'],
@@ -22,7 +26,7 @@ export default function Login() {
   async function submit(e) {
     e.preventDefault();
     setBusy(true); setError('');
-    try { await login(email, password); navigate('/'); } catch (err) { setError(err.message); } finally { setBusy(false); }
+    try { await login(fullEmail(email), password); navigate('/'); } catch (err) { setError(err.message); } finally { setBusy(false); }
   }
 
   return (
@@ -55,11 +59,15 @@ export default function Login() {
         <form className="login-card" onSubmit={submit}>
           <div>
             <h2>Sign in</h2>
-            <p className="muted">Welcome back. Use your college email to continue.</p>
+            <p className="muted">Welcome back. Sign in with your college email.</p>
           </div>
           {error && <div className="notice error" role="alert">{error}</div>}
-          <label className="field">Email
-            <input type="email" required autoComplete="username" placeholder="name@sahrdaya.ac.in" value={email} onChange={(e) => setEmail(e.target.value)} />
+          <label className="field">College email
+            <span className="mail">
+              <input type="text" required inputMode="email" autoComplete="username" autoCapitalize="none" spellCheck={false} placeholder="your.name" aria-describedby="mail-domain"
+                value={email} onChange={(e) => setEmail(e.target.value.replace(/\s/g, ''))} />
+              {!email.includes('@') && <span className="mail-domain" id="mail-domain">@{DOMAIN}</span>}
+            </span>
           </label>
           <label className="field">Password
             <span className="pw">
