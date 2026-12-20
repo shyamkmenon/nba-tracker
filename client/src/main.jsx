@@ -7,8 +7,10 @@ import './styles.css';
 import './themes.css';
 import './course-ui.css';
 import { applyTheme } from './theme.js';
+import { loadBranding } from './branding.js';
 
 applyTheme();   // R8.1: the colour theme this browser chose
+loadBranding(); // the college's logos, favicon and sign-in texts
 
 createRoot(document.getElementById('root')).render(
   <React.StrictMode>

@@ -38,6 +38,7 @@ import facultyReportRoutes from './routes/facultyReports.js';
 import obeNbaRoutes from './routes/obe/nba.js';
 import cronRoutes from './routes/cron.js';
 import courseBookRoutes from './routes/obe/courseBook.js';
+import brandingRoutes from './routes/branding.js';
 
 export function createApp() {
   const app = express();
@@ -55,6 +56,7 @@ export function createApp() {
   app.get('/api/health', (_req, res) => res.json({ ok: true, app: APP_VERSION, db: DB_VERSION }));
   app.use('/api/auth', authRoutes);
   app.use('/api/cron', cronRoutes);   // daily reminders, started by Cloud Scheduler (needs CRON_SECRET)
+  app.use('/api/branding', brandingRoutes);   // logos, favicon, sign-in texts: read by anyone, changed by the super admin
 
   // Everything below needs a signed-in user.
   app.use('/api', authenticate);

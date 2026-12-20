@@ -69,7 +69,8 @@ async function sectionPdf(part) {
 
 async function facingPdf(f) {
   const content = [
-    { text: f.institution, fontSize: 17, bold: true, alignment: 'center', margin: [0, 30, 0, 2] },
+    // the college's logo (it carries the name) in place of the name, unless the super admin turned it off
+    f.logo ? { image: f.logo.dataUri, fit: [380, 120], alignment: 'center', margin: [0, 16, 0, 2] } : { text: f.institution, fontSize: 17, bold: true, alignment: 'center', margin: [0, 30, 0, 2] },
     f.address ? { text: f.address, fontSize: 10, alignment: 'center', color: '#444' } : null,
     { text: `Department of ${f.department}`, fontSize: 13, alignment: 'center', margin: [0, 8, 0, 0] },
     { canvas: [{ type: 'line', x1: 0, y1: 0, x2: 515, y2: 0, lineWidth: 1.2, lineColor: BLUE }], margin: [0, 16, 0, 0] },

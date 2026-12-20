@@ -1,6 +1,7 @@
 // Course file, results and attainment part (mounted at /api/obe/offerings/:oid):
 //   university result and exit survey (course/results.php), attainment runs and the attainment report
 //   (attainment.php), and gap analysis (gaps.php). Calculation rules are in services/obe/attainmentBuild.js.
+import { logoHtml } from '../../services/branding.js';
 import { Router } from 'express';
 import crypto from 'node:crypto';
 import path from 'node:path';
@@ -516,7 +517,9 @@ router.get('/attainment/report', asyncHandler(async (req, res) => {
   const when = new Date(run.runAt);
   const stamp = `${when.getFullYear()}-${String(when.getMonth() + 1).padStart(2, '0')}-${String(when.getDate()).padStart(2, '0')} ${String(when.getHours()).padStart(2, '0')}:${String(when.getMinutes()).padStart(2, '0')}`;
   const divText = sc.div === null ? (sc.multi ? `all divisions (${sc.letters.join(', ')})` : sc.letters[0]) : sc.div;
-  let b = `<p style="text-align:center;font-family:Calibri,Arial;font-size:13pt;font-weight:bold;margin:0">${esc(ctx.institutionName)}</p>`
+  // the college's logo (it carries the name) in place of the name, unless the super admin turned it off
+  const logoTag = await logoHtml(req);
+  let b = (logoTag || `<p style="text-align:center;font-family:Calibri,Arial;font-size:13pt;font-weight:bold;margin:0">${esc(ctx.institutionName)}</p>`)
     + `<p style="text-align:center;font-family:Calibri,Arial;font-size:11pt;margin:0 0 6pt">Department of ${esc(dept?.name || '')}</p>`
     + '<p style="text-align:center;font-family:Calibri,Arial;font-size:14pt;font-weight:bold;color:#1F4E8C;margin:4pt 0 4pt">Course Attainment Report</p>'
     + P(`<b>Course:</b> ${esc(`${off.course?.code} ${off.course?.name}`)} &nbsp; <b>Category:</b> ${esc(off.category?.name || '')} &nbsp; <b>Semester:</b> ${off.semesterNo}`

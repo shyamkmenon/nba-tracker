@@ -1,5 +1,6 @@
 // R4: the QAR evaluation report as a PDF, made in the browser with jsPDF + AutoTable (client/public/vendor), in the
 // layout of the IQAC sheet: front page (audit details, marks summary, signatures) and one table per criterion.
+import { exportLogoDataUrl } from '../../branding.js';
 import { fmt } from '../../../../shared/qarEval.js';
 
 let loading = null;
@@ -38,8 +39,10 @@ export async function makePdf({ result, state, institute = '', kindLabel = '', d
   const m = (k) => A(state[`m:${k}`] || '');
   const date = state['m:date'] ? state['m:date'].split('-').reverse().join('-') : '';
 
-  // front page
-  const y = 24;
+  // front page (the college's logo on top, unless the super admin turned it off)
+  const logo = await exportLogoDataUrl();
+  if (logo) { const h = 17; const w = Math.min(105, (logo.w / logo.h) * h); doc.addImage(logo.url, 'PNG', (W - w) / 2, 8, w, (w / logo.w) * logo.h); }
+  const y = logo ? 34 : 24;
   doc.setFont('helvetica', 'bold'); doc.setFontSize(15); doc.setTextColor(31, 58, 95);
   doc.text('QAR AUDITOR EVALUATION SHEET - UG Engineering Program', W / 2, y, { align: 'center' });
   doc.setFont('helvetica', 'normal'); doc.setFontSize(9.5); doc.setTextColor(60);

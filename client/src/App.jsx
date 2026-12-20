@@ -2,6 +2,7 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import { useAuth } from './auth.jsx';
 import Layout from './components/Layout.jsx';
 import Login from './pages/Login.jsx';
+import Branding from './pages/Branding.jsx';
 import Dashboard from './pages/Dashboard.jsx';
 import Tasks from './pages/Tasks.jsx';
 import Criteria from './pages/Criteria.jsx';
@@ -95,6 +96,7 @@ export default function App() {
         <Route path="permissions" element={<Permissions />} />
         <Route path="evidence" element={<Evidence />} />
         <Route path="settings" element={<Settings />} />
+        <Route path="branding" element={<Branding />} />
         <Route path="users" element={<Users />} />
         <Route path="obe/institution" element={<Institution />} />
         <Route path="obe/departments" element={<Departments />} />

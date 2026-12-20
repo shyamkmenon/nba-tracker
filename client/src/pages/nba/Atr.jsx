@@ -2,6 +2,7 @@
 // is a row. The criterion coordinator writes the action taken, a deadline and the responsible person; then each
 // criterion goes: PC verifies → HoD verifies → IQAC adds remarks → principal responds → closed. Any verifier can
 // return it to the coordinator. Deadlines bring reminders until the action is marked done.
+import { exportLogoDataUrl } from '../../branding.js';
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { api, downloadFile, fmtDate } from '../../api.js';
@@ -113,11 +114,16 @@ async function atrPdf(d) {
   const A = (t) => String(t ?? '').replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[–—]/g, '-').replace(/[^\x00-\xFF]/g, '-');
   const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
   const W = doc.internal.pageSize.getWidth(); const M = 12;
-  doc.setFont('helvetica', 'bold'); doc.setFontSize(13); doc.text(A(d.institute), W / 2, 16, { align: 'center' });
-  doc.setFontSize(11); doc.text(A(`Department of ${d.meta.dept || ''}`), W / 2, 22, { align: 'center' });
-  doc.setFontSize(12); doc.setTextColor(31, 58, 95); doc.text('ACTION TAKEN REPORT ON QAR AUDIT', W / 2, 29, { align: 'center' }); doc.setTextColor(0);
+  // the college's logo (it carries the name) in place of the name, unless the super admin turned it off
+  const logo = await exportLogoDataUrl();
+  let o = 0;
+  doc.setFont('helvetica', 'bold');
+  if (logo) { const h = 18; const w = Math.min(110, (logo.w / logo.h) * h); doc.addImage(logo.url, 'PNG', (W - w) / 2, 7, w, (w / logo.w) * logo.h); o = 12; }
+  else { doc.setFontSize(13); doc.text(A(d.institute), W / 2, 16, { align: 'center' }); }
+  doc.setFontSize(11); doc.text(A(`Department of ${d.meta.dept || ''}`), W / 2, 22 + o, { align: 'center' });
+  doc.setFontSize(12); doc.setTextColor(31, 58, 95); doc.text('ACTION TAKEN REPORT ON QAR AUDIT', W / 2, 29 + o, { align: 'center' }); doc.setTextColor(0);
   const L = { fontStyle: 'bold', fillColor: [242, 244, 247] }; const m = d.meta;
-  doc.autoTable({ startY: 33, margin: { left: M, right: M }, theme: 'grid', styles: { fontSize: 8.5, cellPadding: 1.6, textColor: 0, lineColor: [0, 0, 0], lineWidth: 0.2 },
+  doc.autoTable({ startY: 33 + o, margin: { left: M, right: M }, theme: 'grid', styles: { fontSize: 8.5, cellPadding: 1.6, textColor: 0, lineColor: [0, 0, 0], lineWidth: 0.2 },
     body: [[{ content: 'Name of Auditee', styles: L }, A(m.auditee), { content: 'Program / Degree', styles: L }, A(m.prog)], [{ content: 'Date of Audit', styles: L }, m.date ? m.date.split('-').reverse().join('-') : '', { content: 'Department', styles: L }, A(m.dept)], [{ content: 'Reporting Period', styles: L }, A(`From: ${m.from}    To: ${m.to}`), { content: 'Academic Year and Semester', styles: L }, A(m.ay)], [{ content: 'Auditor 1 Name', styles: L }, A(m.aud1), { content: 'Auditor 2 Name', styles: L }, A(m.aud2)]] });
   const body = [];
   for (const s of d.sections) {

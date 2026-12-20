@@ -27,6 +27,7 @@ import { saveFile, openFile } from '../../services/storage.js';
 import { templateLeaves } from '../../services/obe/toolTree.js';
 import { renderBookPdf } from '../../services/obe/bookPdf.js';
 import { renderBookDocx } from '../../services/obe/bookDocx.js';
+import { exportLogo } from '../../services/branding.js';
 
 const router = Router({ mergeParams: true });
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 50 * 1024 * 1024, files: 1 } });
@@ -75,7 +76,7 @@ async function buildBook(ctx) {
   const ltpc = [course.L, course.T, course.P, course.R].every((v) => v === null || v === undefined) ? (course.ltpc || '') : [course.L, course.T, course.P, course.R].map((v) => v ?? 0).join('-');
 
   const facing = {
-    institution: ctx.institutionName, address: '', department: dept.name || '', code: course.code || '', name: course.name || '', year, semester: off.semesterNo,
+    institution: ctx.institutionName, logo: await exportLogo(), address: '', department: dept.name || '', code: course.code || '', name: course.name || '', year, semester: off.semesterNo,
     rows: [
       ['Course code', course.code || ''], ['Course name', course.name || ''],
       ['Course category', off.category?.name || ''], ['Course type', course.courseType ? `${course.courseType.code} – ${course.courseType.name}` : '–'],
