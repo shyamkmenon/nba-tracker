@@ -10,6 +10,7 @@
 //   PUT    /api/nba-records/settings                     change switches
 //   POST   /api/nba-records/settings/template/:key       the department's own template for a record
 //   DELETE /api/nba-records/settings/template/:key       back to the built-in template
+import { logoHtml } from '../services/branding.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import { Router } from 'express';
@@ -161,7 +162,7 @@ router.get('/template/:key', asyncHandler(async (req, res) => {
   const prog = await Program.findOne({ department: sc.dept.code }).select('name').lean();
   res.setHeader('Content-Type', 'application/msword');
   res.setHeader('Content-Disposition', `attachment; filename="${templateName(rec)}"`);
-  res.send(templateDoc(rec, { institute: inst?.name, department: sc.dept.name, deptCode: sc.dept.code, program: prog?.name || `B.Tech ${sc.dept.name}`, cay: sc.cay }));
+  res.send(templateDoc(rec, { logoTag: await logoHtml(req), institute: inst?.name, department: sc.dept.name, deptCode: sc.dept.code, program: prog?.name || `B.Tech ${sc.dept.name}`, cay: sc.cay }));
 }));
 
 // ------------------------------------------------------------------ summary and export

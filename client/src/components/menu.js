@@ -74,6 +74,7 @@ export const MENU = [
     items: [
       { to: '/settings', label: 'Tracker settings', hint: 'Semesters, calendars, task templates, reminders', roles: ['superadmin', 'hod', 'coordinator'] },
       { to: '/permissions', label: 'Action control matrix', hint: 'Which role may do which action in each NBA / QAR section', roles: ['superadmin', 'iqac', 'principal'] },
+      { to: '/branding', label: 'Branding', hint: 'College logo, favicon, sign-in page, footer, logo on exported documents', roles: ['superadmin'] },
       { to: '/users', label: 'Users and roles', hint: 'Accounts, roles and duties', roles: ['superadmin', 'hod', 'coordinator'] },
       { to: '/system-check', label: 'Go-live check', hint: 'Settings, structure, people and data needed before real use', roles: ['superadmin', 'principal', 'iqac', 'hod', 'dept_admin'] }
     ]

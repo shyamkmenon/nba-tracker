@@ -1,6 +1,7 @@
 // OBE → NBA (mounted at /api/obe/nba): the course-level tables of the QAR / SAR for one department and year
 // (1.3.2, 1.4.1, 1.4.2, 3.7.1, 3.7.2, 3.8.1, 8.1.1, 8.1.2), as a page, a Word file, or saved to the evidence vault
 // (P.5, P.15, P.12) so the NBA dashboard counts them. Also the CO set level and the course-file task counts.
+import { logoHtml } from '../../services/branding.js';
 import { outcomesFor } from '../../services/obe/deptOutcomes.js';
 import { Router } from 'express';
 import mongoose from 'mongoose';
@@ -110,7 +111,9 @@ async function document(req, src) {
   const H = (s) => `<h2 style="font-family:Calibri,Arial;color:#1F4E8C;font-size:13pt;margin:14pt 0 6pt">${esc(s)}</h2>`;
   const P = (s) => `<p style="font-family:Calibri,Arial;font-size:10pt;margin:3pt 0">${s}</p>`;
   const period = `${sc.yearLabel}${sc.term ? `, ${sc.term} semester` : ''}`;
-  let b = `<p style="text-align:center;font-family:Calibri,Arial;font-size:13pt;font-weight:bold;margin:0">${esc(inst?.name || '')}</p>`
+  // the college's logo (it carries the name) in place of the name, unless the super admin turned it off
+  const logoTag = await logoHtml(req);
+  let b = (logoTag || `<p style="text-align:center;font-family:Calibri,Arial;font-size:13pt;font-weight:bold;margin:0">${esc(inst?.name || '')}</p>`)
     + `<p style="text-align:center;font-family:Calibri,Arial;font-size:11pt;margin:0 0 6pt">Department of ${esc(sc.dept.name)}</p>`
     + `<p style="text-align:center;font-family:Calibri,Arial;font-size:14pt;font-weight:bold;color:#1F4E8C;margin:4pt 0 4pt">${esc(pack ? pack.title : 'Course-level tables for the QAR / SAR')}</p>`
     + P(`<b>Academic year:</b> ${esc(period)} &nbsp; <b>Course files:</b> ${T.summary.courses} (${T.summary.withRun} with a final attainment run) &nbsp; <b>Set attainment level for every CO:</b> ${coTarget}`);

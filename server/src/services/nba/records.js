@@ -101,7 +101,7 @@ export function templateDoc(rec, ctx = {}) {
   const kv = [['Program', ctx.program || '[UG Program name]'], ['Academic Year', ctx.cay || '20__ - 20__'], ['NBA Criterion', `${sec.no} ${sec.title}`],
     ['Evaluation criteria', row.criterion], ['Related file', null], ['Document Ref. No.', `[${ctx.deptCode || 'Dept'}/NBA/C${sec.no}/___]`], ['Date', '__ / __ / ____']];
   const css = 'body{font-family:Calibri,Arial,sans-serif;font-size:11pt}h1{font-size:16pt;color:#243b53;text-align:center}h2{font-size:13pt;color:#243b53;margin-top:14pt}table{border-collapse:collapse;width:100%;margin-bottom:8pt}td,th{border:1px solid #555;padding:4pt;vertical-align:top;font-size:10pt}th{background:#e8eef6}';
-  const body = `<p style="text-align:center"><b>${esc(ctx.institute || '[Name of the Institute]')}</b><br>Department of ${esc(ctx.department || '[Name of the Department]')}</p>
+  const body = `${ctx.logoTag || ''}<p style="text-align:center">${ctx.logoTag ? '' : `<b>${esc(ctx.institute || '[Name of the Institute]')}</b><br>`}Department of ${esc(ctx.department || '[Name of the Department]')}</p>
 <h1>${esc(rec.name)}</h1>
 <table>${kv.map(([k, v]) => `<tr><td style="width:30%;background:#eef2f7"><b>${k}</b></td><td>${v === null ? pf : esc(v)}</td></tr>`).join('')}</table>
 <h2>1. Purpose</h2><p>To keep evidence for NBA ${esc(sec.no)} (${esc(sec.title)}): ${esc(row.item)}.</p>

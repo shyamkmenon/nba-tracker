@@ -5,6 +5,7 @@
 // The document is made from scratch (no template): body XML from the QAR helpers (para, run, makeTable), the styles of
 // the department's QAR template when available (same fonts and headings), and a header / footer with page numbers.
 import JSZip from 'jszip';
+import { exportLogo, logoParagraphXml, addLogoToZip } from '../branding.js';
 import { para, run, makeTable, xmlEsc } from '../qar/docx.js';
 
 const f = (x) => (x === null || x === undefined || x === '' ? '–' : String(x));
@@ -73,7 +74,9 @@ export async function buildSar(input) {
   const { institute = {}, department = {}, cay, criteria = [] } = input;
   let body = '';
   // cover
-  body += para([run(institute.name || '', { bold: true, size: 32 })], { align: 'center', before: 1800, after: 200 });
+  // the college's logo (it carries the name) in place of the name, unless the super admin turned it off
+  const logo = await exportLogo();
+  body += logo ? para('', { before: 1200, after: 0 }) + logoParagraphXml(logo, { maxWcm: 14, maxHcm: 4, after: 300 }) : para([run(institute.name || '', { bold: true, size: 32 })], { align: 'center', before: 1800, after: 200 });
   body += para([run('Self-Assessment Report (SAR)', { bold: true, size: 44 })], { align: 'center', after: 120 });
   body += para([run('NBA accreditation — Tier-I (2026 manual)', { size: 26 })], { align: 'center', after: 600 });
   body += para([run(input.programme || department.name || '', { bold: true, size: 28 })], { align: 'center', after: 120 });
@@ -141,6 +144,7 @@ export async function buildSar(input) {
   zip.file('word/styles.xml', styles);
   zip.file('word/header1.xml', header);
   zip.file('word/footer1.xml', footer);
+  await addLogoToZip(zip, logo);
   return zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' });
 }
 

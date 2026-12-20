@@ -2,6 +2,7 @@
 // a front page (audit details, marks summary, grades, signatures), then one table per criterion
 // (S.N. | Sub-criteria | Max | Evaluation guidelines | Marks | Total | Observations of evaluators) with signatures.
 import JSZip from 'jszip';
+import { exportLogo, logoParagraphXml, addLogoToZip } from '../branding.js';
 import { run, para, xmlEsc } from './docx.js';
 import { fmt, META_FIELDS } from '../../../../shared/qarEval.js';
 
@@ -47,7 +48,9 @@ export async function buildEvaluationDocx({ result, state, institute = '', kindL
   const date = m('date') ? m('date').split('-').reverse().join('-') : '';
   const HEAD = 'F0F2F5';
   let body = '';
-  // front page
+  // front page (the college's logo on top, unless the super admin turned it off)
+  const logo = await exportLogo();
+  body += logoParagraphXml(logo, { maxWcm: 11, maxHcm: 2.6, after: 100 });
   body += para([run('QAR AUDITOR EVALUATION SHEET — UG Engineering Program', { bold: true, size: 30, color: '1F3A5F' })], { align: 'center', before: 0, after: 60 });
   body += para([run(`${institute} | NBA Accreditation | Prepared & Owned by IQAC`, { size: 19, color: '444444' })], { align: 'center', after: 20 });
   body += para([run(`Part B — Program Assessment Worksheet (Program Level Criteria, to be assessed by Evaluator) | UG Engineering Tier-I${kindLabel ? ` | ${kindLabel}` : ''}${status === 'final' ? '' : ' | DRAFT'}`, { size: 19, color: '444444' })], { align: 'center', after: 200 });
@@ -112,13 +115,14 @@ export async function buildEvaluationDocx({ result, state, institute = '', kindL
   zip.file('word/styles.xml', styles);
   zip.file('word/header1.xml', header);
   zip.file('word/footer1.xml', footer);
+  await addLogoToZip(zip, logo);
   return zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' });
 }
 
 export { META_FIELDS };
 
 /** A .docx package around a body (A4 landscape) with a running header and page numbers. */
-export async function packDocx(body, { headerLeft = '', headerRight = '' } = {}) {
+export async function packDocx(body, { headerLeft = '', headerRight = '', logo = null } = {}) {
   const NS = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"';
   const sect = '<w:sectPr><w:headerReference w:type="default" r:id="rIdH"/><w:footerReference w:type="default" r:id="rIdF"/><w:pgSz w:w="16838" w:h="11906" w:orient="landscape"/><w:pgMar w:top="900" w:right="680" w:bottom="800" w:left="680" w:header="400" w:footer="400" w:gutter="0"/></w:sectPr>';
   const doc = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document ${NS}><w:body>${body}${sect}</w:body></w:document>`;
@@ -134,5 +138,6 @@ export async function packDocx(body, { headerLeft = '', headerRight = '' } = {})
   zip.file('word/styles.xml', styles);
   zip.file('word/header1.xml', header);
   zip.file('word/footer1.xml', footer);
+  await addLogoToZip(zip, logo);
   return zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' });
 }
