@@ -5,6 +5,7 @@ import { menuFor, whereIs } from './menu.js';
 import { CayProvider, CaySelect } from './nba/Cay.jsx';
 import { api, fmtDate } from '../api.js';
 import { THEMES, getTheme, applyTheme } from '../theme.js';
+import Footer from './Footer.jsx';
 
 /** Closes a pop-up when you click outside it or press Escape. */
 function useDismiss(ref, active, close) {
@@ -253,6 +254,7 @@ export default function Layout() {
           </div>
           <Outlet />
         </main>
+        <Footer />
       </div>
     </CayProvider>
   );
