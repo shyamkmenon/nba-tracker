@@ -1,7 +1,7 @@
 // NBA criterion workspaces: every sub-criterion of C1–C9 for the selected CAY, one tab per criterion, with its owner,
 // deadline, records and status, and the percentage of completion. Each sub-criterion opens in place (an accordion):
-// open from the start for the faculty who see only their own (owners, criterion coordinators), closed for the
-// PC / HoD and the others who see the whole department.
+// the ones a faculty member owns are open from the start; the rest (a criterion coordinator's others, and all of
+// them for the PC / HoD who see the whole department) open on a click.
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { api } from '../../api.js';
@@ -67,7 +67,9 @@ export default function Workspaces() {
   const cur = d.criteria.find((c) => c.code === tab) || d.criteria[0];
   const c = show.find((x) => x.code === cur.code) || { ...cur, subs: [] };
   const n = (st) => cur.subs.filter((s) => s.status === st).length;
-  const isOpen = (code) => open[code] ?? Boolean(d.limited);
+  // open from the start: the sub-criteria the faculty member owns (a criterion coordinator's others stay closed)
+  const ownOf = new Set(allSubs.filter((s) => s.owner?._id === d.me).map((s) => s.code));
+  const isOpen = (code) => open[code] ?? Boolean(d.limited && ownOf.has(code));
   // a row that is or was open keeps its workspace mounted (hidden when closed)
   const keep = (codes) => setSeen((x) => ({ ...x, ...Object.fromEntries(codes.map((k) => [k, true])) }));
   const setOpenOne = (code, v) => { setOpen((o) => ({ ...o, [code]: v })); keep([code]); };
@@ -157,7 +159,7 @@ export default function Workspaces() {
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, maxWidth: 420 }}><div className="score-bar" style={{ flex: 1 }}><span style={{ width: `${completion(cur.subs)}%` }} /></div><b>{completion(cur.subs)}% complete</b></div>
         <div className="pills" style={{ justifyContent: 'space-between', alignItems: 'center' }}>
-          <span className="muted" style={{ fontSize: 13 }}>{d.limited ? 'Your sub-criteria are open below: fill them here.' : 'Open a sub-criterion to see and update it here.'}</span>
+          <span className="muted" style={{ fontSize: 13 }}>{d.limited && c.subs.some((s) => ownOf.has(s.code)) ? `Your sub-criteria are open below: fill them here.${c.subs.some((s) => !ownOf.has(s.code)) ? ' Open any other to see or update it.' : ''}` : 'Open a sub-criterion to see and update it here.'}</span>
           {c.subs.length > 1 && <span className="pills"><button type="button" className="btn small" onClick={() => setOpenAll(true)}>Open all</button><button type="button" className="btn small" onClick={() => setOpenAll(false)}>Close all</button></span>}
         </div>
         <div className={`ws-acc${d.canReview ? ' sel' : ''}`}>
