@@ -117,11 +117,19 @@ function FormSection({ sec, rows, values, ro, setVal, shared }) {
   );
 }
 
+/** The page of one sub-criterion (/nba/:code). */
 export default function Workspace() {
   const { code } = useParams();
   const { cay } = useCay();
   const [params] = useSearchParams();
-  const dept = params.get('id') || '';
+  return <WorkspaceView code={code} cay={cay} dept={params.get('id') || ''} />;
+}
+
+/**
+ * One sub-criterion's workspace. embedded: shown inside the list of criterion workspaces (an accordion row), so
+ * without the back link and page heading; onChanged tells the list to refresh its status, owner and records.
+ */
+export function WorkspaceView({ code, cay, dept, embedded = false, onChanged }) {
   const [d, setD] = useState(null);
   const [err, setErr] = useState('');
   const [msg, setMsg] = useState(null);
@@ -140,7 +148,7 @@ export default function Workspace() {
   }).catch((e) => setErr(e.message));
   useEffect(() => { setD(null); load(); }, [code, cay, dept]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (err) return <><p><Link to="/nba">← All criterion workspaces</Link></p><div className="notice error">{err}</div></>;
+  if (err) return <>{!embedded && <p><Link to="/nba">← All criterion workspaces</Link></p>}<div className="notice error">{err}</div></>;
   if (!d || !form) return <div className="empty">Loading…</div>;
 
   const W = d.workspace; const ro = !d.can.edit;
@@ -151,7 +159,7 @@ export default function Workspace() {
   });
   async function save(mode) {
     setBusy(true); setMsg(null);
-    try { const r = await api(`/nba-work/${encodeURIComponent(code)}`, { method: 'PUT', body: body(mode) }); setMsg({ t: 'ok', m: r.message }); await load(); }
+    try { const r = await api(`/nba-work/${encodeURIComponent(code)}`, { method: 'PUT', body: body(mode) }); setMsg({ t: 'ok', m: r.message }); await load(); onChanged?.(); }
     catch (e) { setMsg({ t: 'error', m: e.message, list: e.errors }); if (mode === 'submit') await load(); }
     finally { setBusy(false); }
   }
@@ -161,18 +169,18 @@ export default function Workspace() {
     try {
       await api(`/nba-work/${encodeURIComponent(code)}`, { method: 'PUT', body: body('save') });
       const r = await api(`/nba-work/${encodeURIComponent(code)}/import`, { method: 'POST', body: { department: d.department, cay: d.cay } });
-      setMsg({ t: r.count ? 'ok' : 'info', m: r.message }); await load();
+      setMsg({ t: r.count ? 'ok' : 'info', m: r.message }); await load(); onChanged?.();
     } catch (e) { setMsg({ t: 'error', m: e.message, list: e.errors }); }
     finally { setBusy(false); }
   }
   async function review(action) {
     setBusy(true); setMsg(null);
-    try { const r = await api(`/nba-work/${encodeURIComponent(code)}/review`, { method: 'POST', body: { department: d.department, cay: d.cay, action, remarks: remark } }); setMsg({ t: 'ok', m: r.message }); setRemark(''); await load(); }
+    try { const r = await api(`/nba-work/${encodeURIComponent(code)}/review`, { method: 'POST', body: { department: d.department, cay: d.cay, action, remarks: remark } }); setMsg({ t: 'ok', m: r.message }); setRemark(''); await load(); onChanged?.(); }
     catch (e) { setMsg({ t: 'error', m: e.message }); }
     finally { setBusy(false); }
   }
   async function setOwner(owner) {
-    try { const r = await api(`/nba-work/${encodeURIComponent(code)}/owner`, { method: 'PUT', body: { department: d.department, cay: d.cay, owner: owner || null } }); setMsg({ t: 'ok', m: r.message }); await load(); }
+    try { const r = await api(`/nba-work/${encodeURIComponent(code)}/owner`, { method: 'PUT', body: { department: d.department, cay: d.cay, owner: owner || null } }); setMsg({ t: 'ok', m: r.message }); await load(); onChanged?.(); }
     catch (e) { setMsg({ t: 'error', m: e.message }); }
   }
   const setPart = (part, k, v) => setForm({ ...form, partMarks: { ...form.partMarks, [part]: { ...form.partMarks[part], [k]: v } } });
@@ -202,6 +210,12 @@ export default function Workspace() {
 
   return (
     <>
+      {embedded ? (
+        <div className="pills" style={{ justifyContent: 'space-between', alignItems: 'center' }}>
+          <span className="muted" style={{ fontSize: 13 }}>{d.criterion.maxMarks} marks · CAY {d.cay} · <Link to={`/nba/${encodeURIComponent(d.criterion.code)}${dept ? `?id=${dept}` : ''}`}>Open on its own page ↗</Link></span>
+          {V.marks && <span className="muted" style={{ fontSize: 13 }}>Expected: <b style={{ color: 'var(--navy)', fontSize: 16 }}>{Math.round(live * 100) / 100}</b> / {d.criterion.maxMarks}</span>}
+        </div>
+      ) : <>
       <p style={{ margin: 0 }}><Link to="/nba">← All criterion workspaces</Link></p>
       <div className="page-head">
         <div>
@@ -213,6 +227,7 @@ export default function Workspace() {
           {V.marks && <span className="muted" style={{ fontSize: 13 }}>Expected: <b style={{ color: 'var(--navy)', fontSize: 18 }}>{Math.round(live * 100) / 100}</b> / {d.criterion.maxMarks}</span>}
         </div>
       </div>
+      </>}
 
       {msg && <div className={`notice ${msg.t}`} role="status">{msg.m}{msg.list?.length > 0 && <ul style={{ margin: '6px 0 0', paddingLeft: 20 }}>{msg.list.map((x) => <li key={x}>{x}</li>)}</ul>}</div>}
       {W.status === 'returned' && W.remarks && <div className="notice error"><b>Returned for correction:</b> {W.remarks}</div>}

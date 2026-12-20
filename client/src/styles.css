@@ -267,6 +267,29 @@ td { padding: 12px 16px; border-top: 1px solid var(--line-2); vertical-align: to
 .crit-card.is-open { padding-bottom: 14px; }
 .crit-chips { display: inline-flex; gap: 6px; align-items: center; flex-wrap: wrap; font-size: 13px; }
 .ws-table td, .ws-table th { vertical-align: middle; }
+/* criterion workspaces: each sub-criterion is an accordion row that opens its workspace in place */
+.ws-acc { display: flex; flex-direction: column; border-top: 1px solid var(--line); }
+.ws-row { display: grid; grid-template-columns: minmax(0, 1fr) 50px 170px 120px 90px 130px; gap: 12px; align-items: center; padding: 10px 4px; }
+.ws-acc.sel .ws-row { grid-template-columns: 28px minmax(0, 1fr) 50px 170px 120px 90px 130px; }
+.ws-row .num { text-align: right; }
+.ws-headrow { font-size: 13px; font-weight: 600; color: var(--muted); border-bottom: 1px solid var(--line); }
+.ws-item { border-bottom: 1px solid var(--line); }
+.ws-item.open > .ws-row { background: #EEF5F3; }
+.ws-toggle { display: flex; gap: 8px; align-items: flex-start; text-align: left; background: none; border: 0; padding: 0; font: inherit; color: inherit; cursor: pointer; }
+.ws-toggle b { color: var(--navy); }
+.ws-toggle:hover b { text-decoration: underline; }
+.ws-caret { width: 16px; flex: none; color: var(--navy); font-size: 15px; line-height: 1.4; }
+.ws-body { display: flex; flex-direction: column; gap: 14px; padding: 14px 4px 18px 26px; border-top: 1px dashed var(--line); }
+.ws-body[hidden] { display: none; }
+.ws-body .card { box-shadow: none; }
+@media (max-width: 820px) {
+  .ws-headrow { display: none; }
+  .ws-row, .ws-acc.sel .ws-row { grid-template-columns: auto 1fr; }
+  .ws-row > .ws-toggle { grid-column: 1 / -1; }
+  .ws-acc.sel .ws-row > .ws-toggle { grid-column: 2 / -1; }
+  .ws-row > [data-l]::before { content: attr(data-l) ': '; color: var(--muted); font-size: 12px; }
+  .ws-body { padding-left: 4px; }
+}
 .ws-table td.num, .ws-table th.num { text-align: right; white-space: nowrap; }
 .kind { font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 99px; background: var(--line-2); color: var(--muted); white-space: nowrap; }
 .kind.form { background: var(--accent-soft); color: var(--accent-dark); }
