@@ -2,6 +2,7 @@
 // the table Criterion | Sub Criterion | Auditor Remarks | Action Taken | Remarks by IQAC | Principal Response, and the
 // sign-off (prepared by, approved by HoD, IQAC coordinator, principal) with the names and dates from the flow.
 import { run, para } from './docx.js';
+import { exportLogo, logoParagraphXml } from '../branding.js';
 import { table, packDocx } from './evalDocx.js';
 
 const day = (d) => (d ? new Date(d).toISOString().slice(0, 10).split('-').reverse().join('-') : '');
@@ -14,7 +15,9 @@ const day = (d) => (d ? new Date(d).toISOString().slice(0, 10).split('-').revers
 export async function buildAtrDocx(input) {
   const { institute = '', deptName = '', meta = {}, rows = [], critTitles = {}, sign = {}, kindLabel = '' } = input;
   let body = '';
-  body += para([run(institute, { bold: true, size: 28 })], { align: 'center', after: 40 });
+  // the college's logo (it carries the name) in place of the name, unless the super admin turned it off
+  const logo = await exportLogo();
+  body += logo ? logoParagraphXml(logo, { maxWcm: 12, maxHcm: 2.8, after: 60 }) : para([run(institute, { bold: true, size: 28 })], { align: 'center', after: 40 });
   body += para([run(`Department of ${deptName || '_______________________'}`, { bold: true, size: 24 })], { align: 'center', after: 80 });
   body += para([run('ACTION TAKEN REPORT ON QAR AUDIT', { bold: true, size: 26, color: '1F3A5F' })], { align: 'center', after: 40 });
   if (kindLabel) body += para([run(kindLabel, { size: 18, color: '555555' })], { align: 'center', after: 160 });
@@ -48,5 +51,5 @@ export async function buildAtrDocx(input) {
     [{ t: '\n\n' }, { t: '\n\n' }],
     [{ t: `IQAC Coordinator: ${who(sign.iqac)}`, bold: true }, { t: `Principal: ${who(sign.principal)}`, bold: true }]
   ], { size: 19 }).replace(/<w:tblBorders>[\s\S]*?<\/w:tblBorders>/, blank);
-  return packDocx(body, { headerLeft: `${institute} — Action Taken Report on QAR Audit`, headerRight: `${meta.ay || ''}` });
+  return packDocx(body, { headerLeft: `${institute} — Action Taken Report on QAR Audit`, headerRight: `${meta.ay || ''}`, logo });
 }

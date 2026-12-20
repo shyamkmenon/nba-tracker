@@ -89,7 +89,9 @@ export async function renderBookDocx(book) {
   const sections = [{
     properties: props(false),
     children: [
-      para(f.institution, { center: true, size: 17, bold: true, before: 600 }),
+      // the college's logo (it carries the name) in place of the name, unless the super admin turned it off
+      f.logo ? (() => { const k = Math.min(500 / f.logo.w, 160 / f.logo.h); return new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 360, after: 40 }, children: [new ImageRun({ type: 'png', data: f.logo.buf, transformation: { width: Math.round(f.logo.w * k), height: Math.round(f.logo.h * k) } })] }); })()
+        : para(f.institution, { center: true, size: 17, bold: true, before: 600 }),
       ...(f.address ? [para(f.address, { center: true, size: 10, color: '444444' })] : []),
       para(`Department of ${f.department}`, { center: true, size: 13, before: 120 }),
       para('COURSE FILE', { center: true, size: 26, bold: true, color: BLUE, before: 900, after: 120 }),

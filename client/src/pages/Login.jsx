@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth.jsx';
 import Footer from '../components/Footer.jsx';
+import { useBranding, brandImg } from '../branding.js';
 
 // the college's email domain: people type only the part before it (a full address typed or pasted is used as it is)
 const DOMAIN = 'sahrdaya.ac.in';
@@ -15,6 +16,7 @@ const FEATURES = [
 
 export default function Login() {
   const { user, login } = useAuth();
+  const brand = useBranding();
   const navigate = useNavigate();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -33,25 +35,19 @@ export default function Login() {
     <div className="login">
       <section className="login-side">
         <div className="login-brand">
-          <span className="login-mark" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="26" height="26"><path fill="currentColor" d="M12 3 1 8.5 12 14l9-4.5V16h2V8.5L12 3zm-6 9.7V16c0 1.9 2.7 3.5 6 3.5s6-1.6 6-3.5v-3.3L12 16l-6-3.3z" /></svg>
-          </span>
-          <span>
-            <b>Sahrdaya College of Engineering &amp; Technology</b>
-            <small>Autonomous · Department of Computer Science &amp; Engineering</small>
-          </span>
+          <img src={brandImg('logo-light', brand)} alt={brand.copyright} />
         </div>
         <div className="login-hero">
-          <h1>NBA Tracker</h1>
-          <p>Accreditation work for the department in one place: from course files to the Self Assessment Report.</p>
-          <ul className="login-features">
+          <h1>{brand.appName}</h1>
+          <p>{brand.tagline}</p>
+          {brand.showFeatures && <ul className="login-features">
             {FEATURES.map(([d, t, s]) => (
               <li key={t}>
                 <span className="ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20"><path d={d} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg></span>
                 <span><b>{t}</b><small>{s}</small></span>
               </li>
             ))}
-          </ul>
+          </ul>}
         </div>
       </section>
 
