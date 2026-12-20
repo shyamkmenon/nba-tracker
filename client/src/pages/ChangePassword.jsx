@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { api } from '../api.js';
 import { useAuth } from '../auth.jsx';
+import Footer from '../components/Footer.jsx';
 
 export default function ChangePassword({ forced = false }) {
   const { user, setUser, logout } = useAuth();
@@ -27,5 +28,5 @@ export default function ChangePassword({ forced = false }) {
       <div className="pills"><button type="submit" className="btn primary">Save new password</button>{forced && <button type="button" className="btn" onClick={logout}>Sign out</button>}</div>
     </form>
   );
-  return forced ? <div style={{ display: 'grid', placeItems: 'center', minHeight: '100vh', padding: 16 }}>{form}</div> : form;
+  return forced ? <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}><div style={{ flex: 1, display: 'grid', placeItems: 'center', padding: 16 }}>{form}</div><Footer /></div> : form;
 }
